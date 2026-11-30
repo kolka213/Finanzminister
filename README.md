@@ -21,12 +21,14 @@ Die App läuft dann unter http://localhost:8080, die API unter http://localhost:
 ### Produktivbetrieb
 
 ```bash
+cp .env.example .env   # eigenes Passwort bei DB_PASSWORD eintragen
 docker compose up -d
 ./mvnw package
 java -jar target/quarkus-app/quarkus-run.jar
 ```
 
-Die Datenbankverbindung lässt sich über `DB_URL`, `DB_USER` und `DB_PASSWORD` anpassen.
+Docker Compose und Quarkus lesen `DB_USER` und `DB_PASSWORD` aus der `.env`. Die Datenbankadresse lässt sich über `DB_URL` ändern.
+Die `.env` ist in `.gitignore` eingetragen und wird nicht eingecheckt.
 
 ## Umsätze importieren
 
