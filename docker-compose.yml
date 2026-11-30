@@ -1,13 +1,14 @@
 # Datenbank für den Produktivbetrieb (java -jar target/quarkus-app/quarkus-run.jar)
+# Zugangsdaten kommen aus der Datei .env (Vorlage: .env.example), die nicht eingecheckt wird.
 services:
   postgres:
     image: postgres:16
     environment:
       POSTGRES_DB: finanzminister
-      POSTGRES_USER: finanzminister
-      POSTGRES_PASSWORD: finanzminister
+      POSTGRES_USER: ${DB_USER:-finanzminister}
+      POSTGRES_PASSWORD: ${DB_PASSWORD:?DB_PASSWORD in .env setzen}
     ports:
-      - "5432:5432"
+      - "127.0.0.1:5432:5432"
     volumes:
       - finanzminister-data:/var/lib/postgresql/data
 
