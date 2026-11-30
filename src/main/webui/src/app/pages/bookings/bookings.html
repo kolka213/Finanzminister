@@ -28,6 +28,12 @@
     Suche
     <input type="search" [(ngModel)]="search" (ngModelChange)="filterChanged()" placeholder="Empfänger oder Verwendungszweck" />
   </label>
+  @if (contractId !== null) {
+    <div class="chip">
+      Nur Zahlungen eines Vertrags
+      <button type="button" class="secondary" (click)="clearContract()">Filter entfernen</button>
+    </div>
+  }
 </section>
 
 @if (result(); as page) {

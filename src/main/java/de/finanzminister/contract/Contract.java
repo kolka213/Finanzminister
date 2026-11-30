@@ -59,6 +59,12 @@ public class Contract {
     @Column(name = "last_seen")
     private LocalDate lastSeen;
 
+    @Column(name = "detection_key", length = 200, unique = true)
+    private String detectionKey;
+
+    @Column(nullable = false)
+    private boolean ignored;
+
     protected Contract() {
     }
 
@@ -68,12 +74,42 @@ public class Contract {
         this.billingInterval = billingInterval;
     }
 
+    public Contract(final String detectionKey, final String name, final BigDecimal expectedAmount,
+            final BillingInterval billingInterval) {
+        this(name, expectedAmount, billingInterval);
+        this.detectionKey = detectionKey;
+    }
+
     public Long getId() {
         return this.id;
     }
 
     public String getName() {
         return this.name;
+    }
+
+    public void setName(final String name) {
+        this.name = name;
+    }
+
+    public Optional<String> getDetectionKey() {
+        return Optional.ofNullable(this.detectionKey);
+    }
+
+    public boolean isIgnored() {
+        return this.ignored;
+    }
+
+    public void setIgnored(final boolean ignored) {
+        this.ignored = ignored;
+    }
+
+    public void setExpectedAmount(final BigDecimal expectedAmount) {
+        this.expectedAmount = expectedAmount;
+    }
+
+    public void setBillingInterval(final BillingInterval billingInterval) {
+        this.billingInterval = billingInterval;
     }
 
     public Optional<String> getCounterpartyName() {
@@ -135,5 +171,21 @@ public class Contract {
     public void markSeen(final LocalDate date) {
         this.firstSeen = this.getFirstSeen().filter(first -> first.isBefore(date)).orElse(date);
         this.lastSeen = this.getLastSeen().filter(last -> last.isAfter(date)).orElse(date);
+    }
+
+    public void setSeen(final LocalDate firstSeen, final LocalDate lastSeen) {
+        this.firstSeen = firstSeen;
+        this.lastSeen = lastSeen;
+    }
+
+    /**
+     * Voraussichtlich nächste Abbuchung, ausgehend von der letzten.
+     */
+    public Optional<LocalDate> getNextDue() {
+        return this.getLastSeen().map(this.billingInterval::next);
+    }
+
+    public BigDecimal getMonthlyCost() {
+        return this.billingInterval.toMonthly(this.expectedAmount);
     }
 }

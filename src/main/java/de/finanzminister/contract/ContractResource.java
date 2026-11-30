@@ -1,0 +1,41 @@
+package de.finanzminister.contract;
+
+import jakarta.validation.Valid;
+import jakarta.ws.rs.GET;
+import jakarta.ws.rs.PATCH;
+import jakarta.ws.rs.POST;
+import jakarta.ws.rs.Path;
+import jakarta.ws.rs.PathParam;
+import jakarta.ws.rs.core.Response;
+
+@Path("/contracts")
+public class ContractResource {
+
+    private final ContractService contractService;
+    private final ContractDetectionService detectionService;
+
+    public ContractResource(final ContractService contractService, final ContractDetectionService detectionService) {
+        this.contractService = contractService;
+        this.detectionService = detectionService;
+    }
+
+    @GET
+    public ContractOverview overview() {
+        return this.contractService.overview();
+    }
+
+    @POST
+    @Path("/detect")
+    public ContractOverview detect() {
+        this.detectionService.detect();
+        return this.contractService.overview();
+    }
+
+    @PATCH
+    @Path("/{id}")
+    public Response update(@PathParam("id") final long id, @Valid final UpdateContractRequest request) {
+        return this.contractService.update(id, request)
+                .map(contract -> Response.ok(contract).build())
+                .orElseGet(() -> Response.status(Response.Status.NOT_FOUND).build());
+    }
+}
