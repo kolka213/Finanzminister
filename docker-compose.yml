@@ -1,0 +1,15 @@
+# Datenbank für den Produktivbetrieb (java -jar target/quarkus-app/quarkus-run.jar)
+services:
+  postgres:
+    image: postgres:16
+    environment:
+      POSTGRES_DB: finanzminister
+      POSTGRES_USER: finanzminister
+      POSTGRES_PASSWORD: finanzminister
+    ports:
+      - "5432:5432"
+    volumes:
+      - finanzminister-data:/var/lib/postgresql/data
+
+volumes:
+  finanzminister-data:

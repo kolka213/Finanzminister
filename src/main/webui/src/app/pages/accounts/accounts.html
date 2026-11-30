@@ -1,0 +1,57 @@
+<h1>Konten</h1>
+
+<section class="card">
+  <h2>Neues Konto</h2>
+  <form [formGroup]="form" (ngSubmit)="submit()" class="account-form">
+    <label>
+      Name
+      <input formControlName="name" placeholder="z. B. Girokonto Ospa" />
+    </label>
+    <label>
+      IBAN (optional)
+      <input formControlName="iban" placeholder="DE.." />
+    </label>
+    <label>
+      Importformat
+      <select formControlName="bankFormat">
+        @for (format of formats; track format) {
+          <option [value]="format">{{ formatLabels[format] }}</option>
+        }
+      </select>
+    </label>
+    <button type="submit">Anlegen</button>
+  </form>
+  @if (error(); as message) {
+    <p class="error">{{ message }}</p>
+  }
+</section>
+
+<section class="card">
+  <h2>Deine Konten</h2>
+  @if (accounts().length === 0) {
+    <p class="muted">Noch keine Konten angelegt.</p>
+  } @else {
+    <table>
+      <thead>
+        <tr>
+          <th>Name</th>
+          <th>IBAN</th>
+          <th>Format</th>
+          <th></th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (account of accounts(); track account.id) {
+          <tr>
+            <td>{{ account.name }}</td>
+            <td class="mono">{{ account.iban ?? '–' }}</td>
+            <td>{{ formatLabels[account.bankFormat] }}</td>
+            <td class="actions">
+              <button type="button" class="secondary" (click)="remove(account)">Löschen</button>
+            </td>
+          </tr>
+        }
+      </tbody>
+    </table>
+  }
+</section>

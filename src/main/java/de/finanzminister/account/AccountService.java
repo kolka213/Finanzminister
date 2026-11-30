@@ -1,0 +1,45 @@
+package de.finanzminister.account;
+
+import de.finanzminister.common.ConflictException;
+import jakarta.enterprise.context.ApplicationScoped;
+import jakarta.transaction.Transactional;
+import java.util.List;
+import java.util.Optional;
+
+@ApplicationScoped
+public class AccountService {
+
+    private final AccountRepository accountRepository;
+
+    public AccountService(final AccountRepository accountRepository) {
+        this.accountRepository = accountRepository;
+    }
+
+    public List<AccountDto> listAll() {
+        return this.accountRepository.listAll().stream()
+                .map(AccountDto::from)
+                .toList();
+    }
+
+    public Optional<AccountDto> findById(final long id) {
+        return this.accountRepository.findByIdOptional(id).map(AccountDto::from);
+    }
+
+    @Transactional
+    public AccountDto create(final CreateAccountRequest request) {
+        final CreateAccountRequest normalized = request.normalized();
+        Optional.ofNullable(normalized.iban())
+                .flatMap(this.accountRepository::findByIban)
+                .ifPresent(existing -> {
+                    throw new ConflictException("Ein Konto mit dieser IBAN existiert bereits");
+                });
+        final Account account = new Account(normalized.name(), normalized.iban(), normalized.bankFormat());
+        this.accountRepository.persist(account);
+        return AccountDto.from(account);
+    }
+
+    @Transactional
+    public boolean delete(final long id) {
+        return this.accountRepository.deleteById(id);
+    }
+}
