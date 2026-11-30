@@ -20,6 +20,33 @@ label {
 
 .actions {
   text-align: right;
+  white-space: nowrap;
+
+  .upload {
+    display: inline-flex;
+    flex-direction: row;
+    padding: 8px 16px;
+    margin-right: 8px;
+    border-radius: 8px;
+    background: var(--accent);
+    color: #fff;
+    font-size: 1rem;
+    cursor: pointer;
+
+    &.busy {
+      opacity: 0.6;
+    }
+
+    input {
+      display: none;
+    }
+  }
+}
+
+.result td {
+  font-size: 0.9rem;
+  color: var(--accent);
+  background: var(--accent-soft);
 }
 
 .error {

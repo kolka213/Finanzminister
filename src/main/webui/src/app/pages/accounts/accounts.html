@@ -47,9 +47,29 @@
             <td class="mono">{{ account.iban ?? '–' }}</td>
             <td>{{ formatLabels[account.bankFormat] }}</td>
             <td class="actions">
+              @if (account.bankFormat !== 'MANUAL') {
+                <label class="upload" [class.busy]="importing() === account.id">
+                  {{ importing() === account.id ? 'Importiere…' : 'CSV importieren' }}
+                  <input type="file" accept=".csv,text/csv" (change)="importFile(account, $event)" />
+                </label>
+              }
               <button type="button" class="secondary" (click)="remove(account)">Löschen</button>
             </td>
           </tr>
+          @if (importResults()[account.id]; as result) {
+            <tr class="result">
+              <td colspan="4">
+                {{ result.imported }} neue Umsätze importiert
+                @if (result.duplicates > 0) {
+                  , {{ result.duplicates }} schon vorhanden
+                }
+                @if (result.uncategorized > 0) {
+                  , {{ result.uncategorized }} ohne Kategorie
+                }
+                · <a [routerLink]="['/umsaetze']" [queryParams]="{ accountId: account.id }">Umsätze ansehen</a>
+              </td>
+            </tr>
+          }
         }
       </tbody>
     </table>

@@ -28,6 +28,16 @@ java -jar target/quarkus-app/quarkus-run.jar
 
 Die Datenbankverbindung lässt sich über `DB_URL`, `DB_USER` und `DB_PASSWORD` anpassen.
 
+## Umsätze importieren
+
+1. Unter **Konten** ein Konto anlegen und das passende Importformat wählen. Die IBAN angeben, damit Überweisungen zwischen eigenen Konten als Umbuchung erkannt werden.
+2. Exportdatei der Bank über **CSV importieren** hochladen:
+   - **Sparkasse / Ospa:** Online-Banking → Umsätze → Export „Excel (CSV-CAMT V2)“
+   - **Trade Republic:** Transaktionsexport als CSV
+3. Mehrfaches Importieren derselben Datei ist unproblematisch, Duplikate werden erkannt. Vorgemerkte Umsätze werden beim nächsten Import durch die gebuchten ersetzt.
+
+Umsätze werden über Regeln automatisch kategorisiert (Standardregeln in `V3__default_rules.sql`). Wer in der Umsatzliste eine Kategorie ändert, legt damit eine eigene Regel an, die auch alle ähnlichen Umsätze umsortiert.
+
 ## Tests
 
 ```bash

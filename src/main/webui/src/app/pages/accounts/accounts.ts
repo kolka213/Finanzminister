@@ -1,12 +1,13 @@
 import { HttpErrorResponse } from '@angular/common/http';
 import { Component, OnInit, inject, signal } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
+import { RouterLink } from '@angular/router';
 import { AccountService } from '../../api/account.service';
-import { Account, BANK_FORMAT_LABELS, BankFormat } from '../../api/models';
+import { Account, BANK_FORMAT_LABELS, BankFormat, ImportResult } from '../../api/models';
 
 @Component({
   selector: 'app-accounts',
-  imports: [ReactiveFormsModule],
+  imports: [ReactiveFormsModule, RouterLink],
   templateUrl: './accounts.html',
   styleUrl: './accounts.scss',
 })
@@ -16,6 +17,8 @@ export class AccountsPage implements OnInit {
 
   protected readonly accounts = signal<Account[]>([]);
   protected readonly error = signal<string | null>(null);
+  protected readonly importing = signal<number | null>(null);
+  protected readonly importResults = signal<Record<number, ImportResult>>({});
   protected readonly formatLabels = BANK_FORMAT_LABELS;
   protected readonly formats = Object.keys(BANK_FORMAT_LABELS) as BankFormat[];
 
@@ -45,6 +48,28 @@ export class AccountsPage implements OnInit {
         },
         error: (err: HttpErrorResponse) => this.error.set(this.describe(err)),
       });
+  }
+
+  protected importFile(account: Account, event: Event): void {
+    const input = event.target as HTMLInputElement;
+    const file = input.files?.item(0);
+    if (!file) {
+      return;
+    }
+    this.importing.set(account.id);
+    this.error.set(null);
+    this.accountService.importFile(account.id, file).subscribe({
+      next: (result) => {
+        this.importResults.update((results) => ({ ...results, [account.id]: result }));
+        this.importing.set(null);
+        input.value = '';
+      },
+      error: (err: HttpErrorResponse) => {
+        this.error.set(err.error?.message ?? 'Import fehlgeschlagen.');
+        this.importing.set(null);
+        input.value = '';
+      },
+    });
   }
 
   protected remove(account: Account): void {

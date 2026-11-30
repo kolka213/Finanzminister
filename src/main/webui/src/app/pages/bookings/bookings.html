@@ -1,0 +1,114 @@
+<h1>Umsätze</h1>
+
+<section class="card filters">
+  <label>
+    Konto
+    <select [(ngModel)]="accountId" (ngModelChange)="filterChanged()">
+      <option [ngValue]="null">Alle Konten</option>
+      @for (account of accounts(); track account.id) {
+        <option [ngValue]="account.id">{{ account.name }}</option>
+      }
+    </select>
+  </label>
+  <label>
+    Kategorie
+    <select [(ngModel)]="category" (ngModelChange)="filterChanged()">
+      <option value="">Alle Kategorien</option>
+      <option [value]="uncategorizedValue">Ohne Kategorie</option>
+      @for (cat of categories(); track cat.id) {
+        <option [value]="cat.id">{{ cat.name }}</option>
+      }
+    </select>
+  </label>
+  <label>
+    Monat
+    <input type="month" [(ngModel)]="month" (ngModelChange)="filterChanged()" />
+  </label>
+  <label class="search">
+    Suche
+    <input type="search" [(ngModel)]="search" (ngModelChange)="filterChanged()" placeholder="Empfänger oder Verwendungszweck" />
+  </label>
+</section>
+
+@if (result(); as page) {
+  <section class="summary">
+    <div class="stat">
+      <span class="muted">Einnahmen</span>
+      <strong class="positive">{{ page.income | currency: 'EUR' }}</strong>
+    </div>
+    <div class="stat">
+      <span class="muted">Ausgaben</span>
+      <strong class="negative">{{ page.expenses | currency: 'EUR' }}</strong>
+    </div>
+    <div class="stat">
+      <span class="muted">Saldo</span>
+      <strong>{{ page.income + page.expenses | currency: 'EUR' }}</strong>
+    </div>
+    <div class="stat">
+      <span class="muted">Umsätze</span>
+      <strong>{{ page.totalCount }}</strong>
+    </div>
+  </section>
+
+  @if (notice(); as message) {
+    <p class="notice">{{ message }}</p>
+  }
+
+  <section class="card list">
+    @if (page.items.length === 0) {
+      <p class="muted">Keine Umsätze gefunden. Importiere eine Datei unter „Konten“.</p>
+    } @else {
+      <table>
+        <thead>
+          <tr>
+            <th>Datum</th>
+            <th>Empfänger / Zweck</th>
+            <th>Kategorie</th>
+            <th class="amount">Betrag</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (booking of page.items; track booking.id) {
+            <tr>
+              <td class="date">{{ booking.bookingDate | date: 'dd.MM.yy' }}</td>
+              <td class="details">
+                <div class="title">
+                  {{ title(booking) }}
+                  @if (booking.status === 'PENDING') {
+                    <span class="badge">vorgemerkt</span>
+                  }
+                </div>
+                <div class="purpose muted" [title]="booking.purpose ?? ''">{{ booking.purpose }}</div>
+                <div class="account muted">{{ booking.accountName }}</div>
+              </td>
+              <td>
+                <div class="category">
+                  <span class="dot" [style.background]="booking.categoryColor ?? 'transparent'"></span>
+                  <select
+                    [ngModel]="booking.categoryId === null ? '' : '' + booking.categoryId"
+                    (ngModelChange)="changeCategory(booking, $event)"
+                  >
+                    <option value="">Ohne Kategorie</option>
+                    @for (cat of categories(); track cat.id) {
+                      <option [value]="'' + cat.id">{{ cat.name }}</option>
+                    }
+                  </select>
+                </div>
+              </td>
+              <td class="amount" [class.positive]="booking.amount > 0" [class.negative]="booking.amount < 0">
+                {{ booking.amount | currency: booking.currency }}
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+      <div class="pager">
+        <button type="button" class="secondary" [disabled]="page.page === 0" (click)="goTo(page.page - 1)">Zurück</button>
+        <span class="muted">Seite {{ page.page + 1 }} von {{ pageCount() }}</span>
+        <button type="button" class="secondary" [disabled]="page.page + 1 >= pageCount()" (click)="goTo(page.page + 1)">
+          Weiter
+        </button>
+      </div>
+    }
+  </section>
+}

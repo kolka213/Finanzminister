@@ -76,3 +76,5 @@ src/main/webui/.angular/
 # Echte Bankdaten nie committen
 /import/
 *.CSV
+*.csv
+!src/test/resources/import/*.csv

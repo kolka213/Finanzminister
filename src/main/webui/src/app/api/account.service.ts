@@ -1,7 +1,7 @@
 import { HttpClient } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
 import { Observable } from 'rxjs';
-import { Account, CreateAccountRequest } from './models';
+import { Account, CreateAccountRequest, ImportResult } from './models';
 
 @Injectable({ providedIn: 'root' })
 export class AccountService {
@@ -17,5 +17,11 @@ export class AccountService {
 
   delete(id: number): Observable<void> {
     return this.http.delete<void>(`/api/accounts/${id}`);
+  }
+
+  importFile(id: number, file: File): Observable<ImportResult> {
+    const form = new FormData();
+    form.append('file', file, file.name);
+    return this.http.post<ImportResult>(`/api/accounts/${id}/import`, form);
   }
 }
