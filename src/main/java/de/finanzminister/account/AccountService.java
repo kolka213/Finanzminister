@@ -3,6 +3,7 @@ package de.finanzminister.account;
 import de.finanzminister.common.ConflictException;
 import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.transaction.Transactional;
+import java.time.LocalDate;
 import java.util.List;
 import java.util.Optional;
 
@@ -36,6 +37,16 @@ public class AccountService {
         final Account account = new Account(normalized.name(), normalized.iban(), normalized.bankFormat());
         this.accountRepository.persist(account);
         return AccountDto.from(account);
+    }
+
+    @Transactional
+    public Optional<AccountDto> updateBalance(final long id, final UpdateBalanceRequest request) {
+        return this.accountRepository.findByIdOptional(id)
+                .map(account -> {
+                    account.setBalance(request.balance(),
+                            Optional.ofNullable(request.balanceDate()).orElseGet(LocalDate::now));
+                    return AccountDto.from(account);
+                });
     }
 
     @Transactional

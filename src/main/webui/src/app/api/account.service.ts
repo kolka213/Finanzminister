@@ -19,6 +19,10 @@ export class AccountService {
     return this.http.delete<void>(`/api/accounts/${id}`);
   }
 
+  updateBalance(id: number, balance: number, balanceDate: string): Observable<Account> {
+    return this.http.put<Account>(`/api/accounts/${id}/balance`, { balance, balanceDate });
+  }
+
   importFile(id: number, file: File): Observable<ImportResult> {
     const form = new FormData();
     form.append('file', file, file.name);

@@ -53,3 +53,15 @@ label {
   color: var(--negative);
   margin-top: 8px;
 }
+
+.balance {
+  input {
+    width: 130px;
+    text-align: right;
+  }
+
+  span {
+    display: block;
+    font-size: 0.75rem;
+  }
+}

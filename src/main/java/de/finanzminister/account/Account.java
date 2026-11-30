@@ -8,6 +8,8 @@ import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
 import jakarta.persistence.Table;
+import java.math.BigDecimal;
+import java.time.LocalDate;
 import java.time.OffsetDateTime;
 import java.util.Optional;
 
@@ -34,6 +36,12 @@ public class Account {
 
     @Column(name = "created_at", nullable = false)
     private OffsetDateTime createdAt;
+
+    @Column(precision = 15, scale = 2)
+    private BigDecimal balance;
+
+    @Column(name = "balance_date")
+    private LocalDate balanceDate;
 
     protected Account() {
     }
@@ -71,5 +79,21 @@ public class Account {
 
     public OffsetDateTime getCreatedAt() {
         return this.createdAt;
+    }
+
+    public Optional<BigDecimal> getBalance() {
+        return Optional.ofNullable(this.balance);
+    }
+
+    public Optional<LocalDate> getBalanceDate() {
+        return Optional.ofNullable(this.balanceDate);
+    }
+
+    /**
+     * Setzt den Kontostand zum Stichtag. Der Verlauf wird daraus über die Umsätze berechnet.
+     */
+    public void setBalance(final BigDecimal balance, final LocalDate balanceDate) {
+        this.balance = balance;
+        this.balanceDate = balanceDate;
     }
 }

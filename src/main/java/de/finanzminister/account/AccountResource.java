@@ -4,6 +4,7 @@ import jakarta.validation.Valid;
 import jakarta.ws.rs.DELETE;
 import jakarta.ws.rs.GET;
 import jakarta.ws.rs.POST;
+import jakarta.ws.rs.PUT;
 import jakarta.ws.rs.Path;
 import jakarta.ws.rs.PathParam;
 import jakarta.ws.rs.core.Response;
@@ -36,6 +37,14 @@ public class AccountResource {
     public Response create(@Valid final CreateAccountRequest request) {
         final AccountDto created = this.accountService.create(request);
         return Response.created(URI.create("/api/accounts/" + created.id())).entity(created).build();
+    }
+
+    @PUT
+    @Path("/{id}/balance")
+    public Response updateBalance(@PathParam("id") final long id, @Valid final UpdateBalanceRequest request) {
+        return this.accountService.updateBalance(id, request)
+                .map(account -> Response.ok(account).build())
+                .orElseGet(() -> Response.status(Response.Status.NOT_FOUND).build());
     }
 
     @DELETE

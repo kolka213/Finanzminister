@@ -2,12 +2,13 @@ import { HttpErrorResponse } from '@angular/common/http';
 import { Component, OnInit, inject, signal } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { RouterLink } from '@angular/router';
+import { DatePipe } from '@angular/common';
 import { AccountService } from '../../api/account.service';
 import { Account, BANK_FORMAT_LABELS, BankFormat, ImportResult } from '../../api/models';
 
 @Component({
   selector: 'app-accounts',
-  imports: [ReactiveFormsModule, RouterLink],
+  imports: [ReactiveFormsModule, RouterLink, DatePipe],
   templateUrl: './accounts.html',
   styleUrl: './accounts.scss',
 })
@@ -70,6 +71,15 @@ export class AccountsPage implements OnInit {
         input.value = '';
       },
     });
+  }
+
+  protected saveBalance(account: Account, value: number): void {
+    if (Number.isNaN(value) || value === account.balance) {
+      return;
+    }
+    const today = new Date();
+    const date = `${today.getFullYear()}-${String(today.getMonth() + 1).padStart(2, '0')}-${String(today.getDate()).padStart(2, '0')}`;
+    this.accountService.updateBalance(account.id, value, date).subscribe(() => this.reload());
   }
 
   protected remove(account: Account): void {

@@ -7,6 +7,8 @@ export interface Account {
   bankFormat: BankFormat;
   currency: string;
   createdAt: string;
+  balance: number | null;
+  balanceDate: string | null;
 }
 
 export interface CreateAccountRequest {
@@ -147,4 +149,36 @@ export interface BudgetOverview {
   budgets: Budget[];
   totalLimit: number;
   totalSpent: number;
+}
+
+export interface MonthlyCashflow {
+  month: string;
+  income: number;
+  expenses: number;
+  net: number;
+}
+
+export interface CategorySpending {
+  categoryId: number | null;
+  name: string;
+  color: string;
+  amount: number;
+}
+
+export interface BalancePoint {
+  date: string;
+  balance: number;
+}
+
+export interface Dashboard {
+  from: string;
+  to: string;
+  income: number;
+  expenses: number;
+  savingsRate: number | null;
+  monthlyFixedCosts: number;
+  uncategorizedCount: number;
+  months: MonthlyCashflow[];
+  categories: CategorySpending[];
+  balances: BalancePoint[];
 }
