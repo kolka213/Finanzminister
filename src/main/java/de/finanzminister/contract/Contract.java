@@ -1,0 +1,139 @@
+package de.finanzminister.contract;
+
+import de.finanzminister.category.Category;
+import jakarta.persistence.Column;
+import jakarta.persistence.Entity;
+import jakarta.persistence.EnumType;
+import jakarta.persistence.Enumerated;
+import jakarta.persistence.FetchType;
+import jakarta.persistence.GeneratedValue;
+import jakarta.persistence.GenerationType;
+import jakarta.persistence.Id;
+import jakarta.persistence.JoinColumn;
+import jakarta.persistence.ManyToOne;
+import jakarta.persistence.Table;
+import java.math.BigDecimal;
+import java.time.LocalDate;
+import java.util.Optional;
+
+/**
+ * Wiederkehrende Zahlung wie ein Abo, eine Versicherung oder ein Kredit.
+ */
+@Entity
+@Table(name = "contract")
+public class Contract {
+
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    private Long id;
+
+    @Column(nullable = false, length = 120)
+    private String name;
+
+    @Column(name = "counterparty_name", length = 200)
+    private String counterpartyName;
+
+    @Column(name = "creditor_id", length = 40)
+    private String creditorId;
+
+    @Column(name = "mandate_reference", length = 80)
+    private String mandateReference;
+
+    @Column(name = "expected_amount", nullable = false, precision = 15, scale = 2)
+    private BigDecimal expectedAmount;
+
+    @Enumerated(EnumType.STRING)
+    @Column(name = "billing_interval", nullable = false, length = 20)
+    private BillingInterval billingInterval;
+
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "category_id")
+    private Category category;
+
+    @Column(nullable = false)
+    private boolean active = true;
+
+    @Column(name = "first_seen")
+    private LocalDate firstSeen;
+
+    @Column(name = "last_seen")
+    private LocalDate lastSeen;
+
+    protected Contract() {
+    }
+
+    public Contract(final String name, final BigDecimal expectedAmount, final BillingInterval billingInterval) {
+        this.name = name;
+        this.expectedAmount = expectedAmount;
+        this.billingInterval = billingInterval;
+    }
+
+    public Long getId() {
+        return this.id;
+    }
+
+    public String getName() {
+        return this.name;
+    }
+
+    public Optional<String> getCounterpartyName() {
+        return Optional.ofNullable(this.counterpartyName);
+    }
+
+    public void setCounterpartyName(final String counterpartyName) {
+        this.counterpartyName = counterpartyName;
+    }
+
+    public Optional<String> getCreditorId() {
+        return Optional.ofNullable(this.creditorId);
+    }
+
+    public void setCreditorId(final String creditorId) {
+        this.creditorId = creditorId;
+    }
+
+    public Optional<String> getMandateReference() {
+        return Optional.ofNullable(this.mandateReference);
+    }
+
+    public void setMandateReference(final String mandateReference) {
+        this.mandateReference = mandateReference;
+    }
+
+    public BigDecimal getExpectedAmount() {
+        return this.expectedAmount;
+    }
+
+    public BillingInterval getBillingInterval() {
+        return this.billingInterval;
+    }
+
+    public Optional<Category> getCategory() {
+        return Optional.ofNullable(this.category);
+    }
+
+    public void setCategory(final Category category) {
+        this.category = category;
+    }
+
+    public boolean isActive() {
+        return this.active;
+    }
+
+    public void setActive(final boolean active) {
+        this.active = active;
+    }
+
+    public Optional<LocalDate> getFirstSeen() {
+        return Optional.ofNullable(this.firstSeen);
+    }
+
+    public Optional<LocalDate> getLastSeen() {
+        return Optional.ofNullable(this.lastSeen);
+    }
+
+    public void markSeen(final LocalDate date) {
+        this.firstSeen = this.getFirstSeen().filter(first -> first.isBefore(date)).orElse(date);
+        this.lastSeen = this.getLastSeen().filter(last -> last.isAfter(date)).orElse(date);
+    }
+}
