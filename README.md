@@ -38,14 +38,8 @@ Unterstützt werden PostgreSQL (Standard) und MySQL ab 8.4. Die Datenbankart ste
 DB_KIND=mysql ./mvnw quarkus:dev   # Dev Services starten MySQL per Docker
 ```
 
-Für den Produktivbetrieb in der `.env` zusätzlich setzen:
-
-```
-DB_KIND=mysql
-DB_URL=jdbc:mysql://localhost:3306/finanzminister
-```
-
-Dann `docker compose up -d mysql`, `./mvnw package` und die App wie oben starten.
+Für den Produktivbetrieb `DB_KIND=mysql` in die `.env` eintragen, dann `docker compose up -d mysql`, `./mvnw package` und die App wie oben starten.
+Ohne `DB_URL` verbindet sich die App mit `localhost:3306/finanzminister`.
 Ein Umzug bestehender Daten zwischen PostgreSQL und MySQL ist nicht vorgesehen.
 
 ## Umsätze importieren
