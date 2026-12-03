@@ -6,7 +6,7 @@ import java.util.List;
 import java.util.Optional;
 
 /**
- * Ein erkannter wiederkehrender Zahlungsstrom.
+ * A detected recurring stream of payments.
  */
 public record ContractCandidate(String key, String name, BillingInterval interval, BigDecimal expectedAmount,
         LocalDate firstSeen, LocalDate lastSeen, List<Long> bookingIds, Optional<Long> categoryId,

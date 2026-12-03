@@ -9,7 +9,7 @@ echarts.use([BarChart, LineChart, GridComponent, LegendComponent, TooltipCompone
 export type ChartOption = echarts.EChartsCoreOption;
 
 /**
- * Dünne Hülle um ECharts: rendert die übergebenen Optionen und passt die Größe automatisch an.
+ * Thin wrapper around ECharts: renders the given options and resizes automatically.
  */
 @Component({
   selector: 'app-chart',
@@ -19,7 +19,7 @@ export type ChartOption = echarts.EChartsCoreOption;
 export class ChartComponent implements OnDestroy {
   readonly option = input.required<ChartOption>();
   readonly height = input<number>(280);
-  /** Index des angeklickten Datenpunkts. */
+  /** Index of the clicked data point. */
   readonly pointClick = output<number>();
 
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);

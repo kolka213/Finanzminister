@@ -14,7 +14,7 @@ import java.math.BigDecimal;
 import java.time.OffsetDateTime;
 
 /**
- * Monatliches Ausgabenlimit für eine Kategorie.
+ * Monthly spending limit for a category.
  */
 @Entity
 @Table(name = "budget")

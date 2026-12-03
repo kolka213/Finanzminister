@@ -15,8 +15,8 @@ import jakarta.persistence.Table;
 import java.time.OffsetDateTime;
 
 /**
- * Regel, die Umsätze anhand eines Feldes automatisch einer Kategorie zuordnet.
- * Niedrigere Priorität gewinnt.
+ * Rule that automatically assigns bookings to a category based on one field.
+ * A lower priority wins.
  */
 @Entity
 @Table(name = "category_rule")

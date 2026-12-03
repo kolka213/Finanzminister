@@ -5,7 +5,7 @@ import java.io.InputStream;
 import java.util.List;
 
 /**
- * Liest die Exportdatei einer Bank in ein einheitliches Format.
+ * Reads a bank's export file into a common format.
  */
 public interface BookingParser {
 

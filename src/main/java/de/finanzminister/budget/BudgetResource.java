@@ -21,7 +21,7 @@ public class BudgetResource {
     }
 
     /**
-     * @param month Monat im Format {@code 2026-11}, Standard ist der aktuelle Monat
+     * @param month month in the format {@code 2026-11}, defaults to the current month
      */
     @GET
     public BudgetOverview overview(@QueryParam("month") final String month) {

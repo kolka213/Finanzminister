@@ -8,7 +8,7 @@ import java.util.List;
 @ApplicationScoped
 public class RuleService {
 
-    /** Eigene Regeln gehen den Standardregeln vor. */
+    /** User rules take precedence over the default rules. */
     static final int USER_RULE_PRIORITY = 10;
 
     private final CategoryRuleRepository ruleRepository;
@@ -22,7 +22,7 @@ public class RuleService {
     }
 
     /**
-     * Legt eine eigene Regel an oder ändert die Kategorie einer gleichlautenden Regel.
+     * Creates a user rule or changes the category of an identical existing rule.
      */
     @Transactional
     public CategoryRule upsert(final RuleSuggestion suggestion, final Category category) {

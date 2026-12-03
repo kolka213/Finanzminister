@@ -1,6 +1,6 @@
 /**
- * Farben für Diagramme. Kategorische Reihen folgen einer festen, auf Farbsehschwächen geprüften Reihenfolge.
- * Texte nutzen immer die Texttöne der Oberfläche, nie die Reihenfarbe.
+ * Colors for charts. Categorical series follow a fixed order that has been checked for color vision deficiencies.
+ * Text always uses the UI text colors, never the series color.
  */
 export interface ChartTheme {
   dark: boolean;
@@ -48,7 +48,7 @@ function euroFormat(locale: string, kind: 'full' | 'whole' | 'compact'): Intl.Nu
   return created;
 }
 
-/** Gleiche Schrift wie die Oberfläche, damit ECharts Beschriftungen korrekt vermisst. */
+/** Same font as the UI, so ECharts measures labels correctly. */
 export const CHART_FONT = "system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif";
 
 export function formatEuro(value: number, locale: string): string {

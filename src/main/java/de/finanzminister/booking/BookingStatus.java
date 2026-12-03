@@ -1,8 +1,8 @@
 package de.finanzminister.booking;
 
 public enum BookingStatus {
-    /** Von der Bank gebucht. */
+    /** Booked by the bank. */
     BOOKED,
-    /** Nur vorgemerkt, kann sich noch ändern oder wegfallen. */
+    /** Pending only; may still change or disappear. */
     PENDING
 }

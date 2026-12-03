@@ -5,7 +5,7 @@ import java.time.LocalDate;
 import java.util.Optional;
 
 /**
- * Schlanke Sicht auf eine Abbuchung für die Vertragserkennung.
+ * Lean view of a debit for contract detection.
  */
 public record Payment(Long bookingId, LocalDate date, BigDecimal amount, String counterpartyName,
         String counterpartyIban, String purpose, String creditorId, String mandateReference, Long categoryId) {

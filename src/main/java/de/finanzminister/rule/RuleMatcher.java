@@ -10,7 +10,7 @@ import java.util.regex.Pattern;
 import java.util.regex.PatternSyntaxException;
 
 /**
- * Prüft, ob eine Regel auf einen Umsatz passt. Vergleiche ignorieren Groß- und Kleinschreibung.
+ * Checks whether a rule matches a booking. Comparisons ignore case.
  */
 public final class RuleMatcher {
 

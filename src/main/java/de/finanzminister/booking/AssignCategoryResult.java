@@ -3,9 +3,9 @@ package de.finanzminister.booking;
 import de.finanzminister.rule.RuleDto;
 
 /**
- * @param booking       der geänderte Umsatz
- * @param rule          die angelegte Regel, falls eine entstanden ist
- * @param recategorized Anzahl weiterer Umsätze, deren Kategorie sich durch die Regel geändert hat
+ * @param booking       the changed booking
+ * @param rule          the created rule, if one was created
+ * @param recategorized number of other bookings whose category changed because of the rule
  */
 public record AssignCategoryResult(BookingDto booking, RuleDto rule, int recategorized) {
 }

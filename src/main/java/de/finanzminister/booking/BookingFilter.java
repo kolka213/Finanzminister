@@ -4,7 +4,7 @@ import java.time.LocalDate;
 import java.util.Optional;
 
 /**
- * Filter für die Umsatzliste. Alle Kriterien sind optional.
+ * Filter for the booking list. All criteria are optional.
  */
 public record BookingFilter(Optional<Long> accountId, Optional<Long> categoryId, Optional<Long> contractId,
         boolean uncategorized,

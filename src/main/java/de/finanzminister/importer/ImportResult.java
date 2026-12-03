@@ -1,13 +1,13 @@
 package de.finanzminister.importer;
 
 /**
- * Ergebnis eines Dateiimports.
+ * Result of a file import.
  *
- * @param total           Umsätze in der Datei
- * @param imported        neu gespeicherte Umsätze
- * @param duplicates      übersprungene, bereits vorhandene Umsätze
- * @param pendingReplaced ersetzte vorgemerkte Umsätze aus früheren Importen
- * @param uncategorized   neue Umsätze ohne Kategorie
+ * @param total           bookings in the file
+ * @param imported        newly stored bookings
+ * @param duplicates      skipped bookings that already existed
+ * @param pendingReplaced replaced pending bookings from earlier imports
+ * @param uncategorized   new bookings without a category
  */
 public record ImportResult(int total, int imported, int duplicates, int pendingReplaced, int uncategorized) {
 }

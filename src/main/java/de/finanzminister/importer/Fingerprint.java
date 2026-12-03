@@ -9,7 +9,7 @@ import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
 /**
- * Erzeugt einen stabilen Schlüssel pro Umsatz, damit ein erneuter Import keine Duplikate anlegt.
+ * Creates a stable key per booking so that importing again does not create duplicates.
  */
 public final class Fingerprint {
 
@@ -17,8 +17,8 @@ public final class Fingerprint {
     }
 
     /**
-     * Liefert die ID der Bank, falls vorhanden, sonst einen Hash über die Umsatzdaten.
-     * Gleiche Umsätze innerhalb einer Datei werden über {@code occurrence} unterschieden.
+     * Returns the bank's ID if present, otherwise a hash over the booking data.
+     * Identical bookings within one file are told apart by {@code occurrence}.
      */
     public static String of(final ParsedBooking booking, final int occurrence) {
         return booking.externalIdOptional()

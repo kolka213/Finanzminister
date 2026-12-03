@@ -20,8 +20,8 @@ import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
 /**
- * Kennzahlen für das Dashboard. Umbuchungen zwischen eigenen Konten und Wertpapiergeschäfte
- * zählen nicht als Einnahme oder Ausgabe.
+ * Key figures for the dashboard. Transfers between own accounts and securities transactions
+ * do not count as income or expenses.
  */
 @ApplicationScoped
 public class DashboardService {
@@ -113,7 +113,7 @@ public class DashboardService {
     }
 
     /**
-     * Rechnet den Kontostand vom Stichtag über die gebuchten Umsätze auf jedes Monatsende zurück bzw. vor.
+     * Calculates the balance at each month end backwards or forwards from the reference date using the booked transactions.
      */
     private List<BalancePoint> balances(final YearMonth fromMonth, final YearMonth toMonth) {
         final List<Account> accounts = this.accountRepository.listAll().stream()

@@ -14,12 +14,12 @@ import java.util.stream.Collectors;
 import java.util.stream.IntStream;
 
 /**
- * Erkennt Verträge und Abos in Abbuchungen.
+ * Detects contracts and subscriptions in debits.
  *
- * <p>Abbuchungen werden nach Lastschriftmandat, Händler bei Zahlungsdiensten oder Empfänger gruppiert.
- * Eine Gruppe gilt als Vertrag, wenn sie mindestens drei Zahlungen in einem regelmäßigen Abstand enthält.
- * Ohne Lastschriftmandat müssen außerdem die Beträge nahezu gleich sein, damit z. B. Einkäufe im selben
- * Supermarkt nicht als Vertrag erkannt werden.
+ * <p>Debits are grouped by direct debit mandate, by merchant for payment services, or by payee.
+ * A group counts as a contract if it contains at least three payments at a regular interval.
+ * Without a direct debit mandate the amounts must also be nearly equal, so that e.g. purchases at the same
+ * supermarket are not detected as a contract.
  */
 public final class ContractDetector {
 

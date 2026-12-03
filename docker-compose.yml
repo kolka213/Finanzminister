@@ -1,5 +1,5 @@
-# Datenbank für den Produktivbetrieb (java -jar target/quarkus-app/quarkus-run.jar)
-# Zugangsdaten kommen aus der Datei .env (Vorlage: .env.example), die nicht eingecheckt wird.
+# Database for production use (java -jar target/quarkus-app/quarkus-run.jar)
+# Credentials come from the .env file (template: .env.example), which is not checked in.
 services:
   postgres:
     image: postgres:16

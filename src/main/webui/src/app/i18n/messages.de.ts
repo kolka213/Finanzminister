@@ -1,6 +1,6 @@
 import { Messages } from './messages.en';
 
-/** Deutsche Texte. Muss dieselben Schlüssel wie die englischen Texte haben (prüft der Compiler). */
+/** German texts. Must have the same keys as the English texts (checked by the compiler). */
 export const DE: Messages = {
   app: {
     toggleMenu: 'Menü umschalten',

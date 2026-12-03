@@ -3,10 +3,10 @@ package de.finanzminister.dashboard;
 import java.math.BigDecimal;
 
 /**
- * Einnahmen und Ausgaben eines Monats ohne Umbuchungen und Wertpapiergeschäfte.
+ * Income and expenses of a month, excluding transfers and securities transactions.
  *
- * @param month    Monat im Format {@code 2026-11}
- * @param expenses als positiver Betrag
+ * @param month    month in the format {@code 2026-11}
+ * @param expenses as a positive amount
  */
 public record MonthlyCashflow(String month, BigDecimal income, BigDecimal expenses, BigDecimal net) {
 }

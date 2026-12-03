@@ -1,7 +1,7 @@
 package de.finanzminister.account;
 
 /**
- * Exportformat, mit dem Umsätze eines Kontos importiert werden.
+ * Export format used to import the bookings of an account.
  */
 public enum BankFormat {
     SPARKASSE_CSV_CAMT_V2,

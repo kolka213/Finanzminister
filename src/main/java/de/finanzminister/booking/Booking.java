@@ -20,7 +20,7 @@ import java.time.OffsetDateTime;
 import java.util.Optional;
 
 /**
- * Ein einzelner Umsatz auf einem Konto.
+ * A single booking (transaction) on an account.
  */
 @Entity
 @Table(name = "booking")
@@ -228,7 +228,7 @@ public class Booking {
     }
 
     /**
-     * Setzt die Kategorie automatisch, aber nur wenn sie nicht manuell gewählt wurde.
+     * Sets the category automatically, but only if it was not chosen manually.
      */
     public void assignCategoryAutomatically(final Category category) {
         if (!this.categoryManual) {

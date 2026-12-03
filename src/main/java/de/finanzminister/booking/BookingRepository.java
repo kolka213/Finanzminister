@@ -22,7 +22,7 @@ public class BookingRepository implements PanacheRepository<Booking> {
     }
 
     /**
-     * Löscht vorgemerkte Umsätze im Zeitraum. Sie werden beim nächsten Import gebucht oder erneut vorgemerkt geliefert.
+     * Deletes pending bookings in the period. The next import delivers them as booked or as pending again.
      */
     public long deletePending(final long accountId, final LocalDate from, final LocalDate to) {
         return this.delete("account.id = ?1 and status = ?2 and bookingDate between ?3 and ?4",

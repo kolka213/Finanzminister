@@ -11,8 +11,8 @@ import java.time.LocalDate;
 import java.util.List;
 
 /**
- * Speichert erkannte Verträge und verknüpft die zugehörigen Umsätze.
- * Vom Nutzer umbenannte oder ausgeblendete Verträge behalten ihre Einstellungen.
+ * Stores detected contracts and links their bookings.
+ * Contracts the user renamed or hid keep their settings.
  */
 @ApplicationScoped
 public class ContractDetectionService {
@@ -32,7 +32,7 @@ public class ContractDetectionService {
     }
 
     /**
-     * @return Anzahl der erkannten Verträge
+     * @return number of detected contracts
      */
     @Transactional
     public int detect() {

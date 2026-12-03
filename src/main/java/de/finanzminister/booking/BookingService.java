@@ -95,7 +95,7 @@ public class BookingService {
     }
 
     /**
-     * Baut die WHERE-Klausel samt Parametern aus dem Filter.
+     * Builds the WHERE clause and its parameters from the filter.
      */
     private record Where(String clause, Map<String, Object> params) {
 

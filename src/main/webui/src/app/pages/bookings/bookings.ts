@@ -58,7 +58,7 @@ export class BookingsPage implements OnInit {
     this.reload();
   }
 
-  /** Anzahl gesetzter Filter neben der Suche, für den Filter-Knopf auf dem Handy. */
+  /** Number of active filters besides the search, for the filter button on phones. */
   protected activeFilters(): number {
     return [this.accountId !== null, this.category !== '', this.month !== '', this.contractId !== null].filter(
       Boolean,

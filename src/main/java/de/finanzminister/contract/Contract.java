@@ -17,7 +17,7 @@ import java.time.LocalDate;
 import java.util.Optional;
 
 /**
- * Wiederkehrende Zahlung wie ein Abo, eine Versicherung oder ein Kredit.
+ * Recurring payment such as a subscription, an insurance or a loan.
  */
 @Entity
 @Table(name = "contract")
@@ -179,7 +179,7 @@ public class Contract {
     }
 
     /**
-     * Voraussichtlich nächste Abbuchung, ausgehend von der letzten.
+     * Expected next debit, based on the last one.
      */
     public Optional<LocalDate> getNextDue() {
         return this.getLastSeen().map(this.billingInterval::next);

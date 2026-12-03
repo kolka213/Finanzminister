@@ -90,7 +90,7 @@ public class Account {
     }
 
     /**
-     * Setzt den Kontostand zum Stichtag. Der Verlauf wird daraus über die Umsätze berechnet.
+     * Sets the balance as of the reference date. The balance history is calculated from it using the bookings.
      */
     public void setBalance(final BigDecimal balance, final LocalDate balanceDate) {
         this.balance = balance;
