@@ -21,6 +21,7 @@ public class BookingResource {
     @GET
     public BookingPage search(@QueryParam("accountId") final Long accountId,
             @QueryParam("categoryId") final Long categoryId,
+            @QueryParam("contractId") final Long contractId,
             @QueryParam("uncategorized") @DefaultValue("false") final boolean uncategorized,
             @QueryParam("from") final LocalDate from,
             @QueryParam("to") final LocalDate to,
@@ -28,6 +29,7 @@ public class BookingResource {
             @QueryParam("page") @DefaultValue("0") final int page,
             @QueryParam("size") @DefaultValue("50") final int size) {
         final BookingFilter filter = new BookingFilter(Optional.ofNullable(accountId), Optional.ofNullable(categoryId),
+                Optional.ofNullable(contractId),
                 uncategorized, Optional.ofNullable(from), Optional.ofNullable(to), Optional.ofNullable(search));
         return this.bookingService.search(filter, page, size);
     }

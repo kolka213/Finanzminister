@@ -1,0 +1,89 @@
+<div class="header">
+  <h1>Verträge & Abos</h1>
+  <button type="button" class="secondary" (click)="detect()">Neu erkennen</button>
+</div>
+
+@if (overview(); as data) {
+  <section class="summary">
+    <div class="stat">
+      <span class="muted">Fixkosten pro Monat</span>
+      <strong>{{ data.monthlyFixedCosts | currency: 'EUR' }}</strong>
+    </div>
+    <div class="stat">
+      <span class="muted">Pro Jahr</span>
+      <strong>{{ data.monthlyFixedCosts * 12 | currency: 'EUR' }}</strong>
+    </div>
+    <div class="stat">
+      <span class="muted">Erkannte Verträge</span>
+      <strong>{{ data.contracts.length - hiddenCount() }}</strong>
+    </div>
+  </section>
+
+  <section class="card list">
+    @if (visible().length === 0) {
+      <p class="muted">
+        Noch keine Verträge erkannt. Verträge werden beim Import aus wiederkehrenden Abbuchungen erkannt, dafür braucht
+        es mindestens drei Zahlungen.
+      </p>
+    } @else {
+      <table>
+        <thead>
+          <tr>
+            <th>Vertrag</th>
+            <th>Rhythmus</th>
+            <th>Nächste Abbuchung</th>
+            <th class="amount">Betrag</th>
+            <th class="amount">pro Monat</th>
+            <th></th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (contract of visible(); track contract.id) {
+            <tr [class.hidden]="contract.ignored" [class.inactive]="!contract.active">
+              <td>
+                @if (editingId() === contract.id) {
+                  <input
+                    class="name-input"
+                    [(ngModel)]="editName"
+                    (keyup.enter)="saveName(contract)"
+                    (blur)="saveName(contract)"
+                  />
+                } @else {
+                  <button type="button" class="link name" (click)="startEdit(contract)" title="Umbenennen">
+                    {{ contract.name }}
+                  </button>
+                }
+                <div class="meta muted">
+                  @if (contract.categoryName) {
+                    <span class="dot" [style.background]="contract.categoryColor"></span>{{ contract.categoryName }} ·
+                  }
+                  <a [routerLink]="['/umsaetze']" [queryParams]="{ contractId: contract.id }"
+                    >{{ contract.bookingCount }} Zahlungen</a
+                  >
+                  @if (!contract.active) {
+                    · <span class="badge">beendet?</span>
+                  }
+                </div>
+              </td>
+              <td>{{ intervalLabels[contract.interval] }}</td>
+              <td class="date">{{ contract.nextDue | date: 'dd.MM.yyyy' }}</td>
+              <td class="amount">{{ contract.expectedAmount | currency: 'EUR' }}</td>
+              <td class="amount strong">{{ contract.monthlyCost | currency: 'EUR' }}</td>
+              <td class="actions">
+                <button type="button" class="secondary" (click)="toggleHidden(contract)">
+                  {{ contract.ignored ? 'Einblenden' : 'Ausblenden' }}
+                </button>
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    }
+    @if (hiddenCount() > 0) {
+      <label class="toggle muted">
+        <input type="checkbox" [ngModel]="showHidden()" (ngModelChange)="showHidden.set($event)" />
+        {{ hiddenCount() }} ausgeblendete anzeigen
+      </label>
+    }
+  </section>
+}

@@ -4,6 +4,7 @@ import de.finanzminister.account.Account;
 import de.finanzminister.account.AccountRepository;
 import de.finanzminister.booking.Booking;
 import de.finanzminister.booking.BookingRepository;
+import de.finanzminister.contract.ContractDetectionService;
 import de.finanzminister.rule.CategorizationService;
 import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.enterprise.inject.Instance;
@@ -23,13 +24,16 @@ public class ImportService {
     private final AccountRepository accountRepository;
     private final BookingRepository bookingRepository;
     private final CategorizationService categorizationService;
+    private final ContractDetectionService contractDetectionService;
     private final Instance<BookingParser> parsers;
 
     public ImportService(final AccountRepository accountRepository, final BookingRepository bookingRepository,
-            final CategorizationService categorizationService, final Instance<BookingParser> parsers) {
+            final CategorizationService categorizationService,
+            final ContractDetectionService contractDetectionService, final Instance<BookingParser> parsers) {
         this.accountRepository = accountRepository;
         this.bookingRepository = bookingRepository;
         this.categorizationService = categorizationService;
+        this.contractDetectionService = contractDetectionService;
         this.parsers = parsers;
     }
 
@@ -67,6 +71,7 @@ public class ImportService {
 
         created.forEach(categorizer::apply);
         this.bookingRepository.persist(created);
+        this.contractDetectionService.detect();
 
         final int uncategorized = (int) created.stream().filter(booking -> booking.getCategory().isEmpty()).count();
         return new ImportResult(parsed.size(), created.size(), parsed.size() - created.size(), pendingReplaced,

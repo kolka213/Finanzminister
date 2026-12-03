@@ -12,7 +12,7 @@ Lokale Finanzverwaltung (Finanzguru-Klon) mit Quarkus-Backend und Angular-Fronte
 
 ## Struktur
 
-Pakete nach Fachlichkeit unter `de.finanzminister`: `account`, `booking`, `category`, `rule`, `contract`, `budget`, `common`.
+Pakete nach Fachlichkeit unter `de.finanzminister`: `account`, `booking`, `importer`, `category`, `rule`, `contract`, `budget`, `common`.
 Schemaänderungen nur per neuer Flyway-Migration in `src/main/resources/db/migration`.
 
 ## Daten

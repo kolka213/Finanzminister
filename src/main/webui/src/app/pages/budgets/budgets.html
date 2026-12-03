@@ -1,0 +1,85 @@
+<div class="header">
+  <h1>Budgets</h1>
+  <input type="month" [(ngModel)]="month" (ngModelChange)="reload()" />
+</div>
+
+@if (overview(); as data) {
+  <section class="summary">
+    <div class="stat">
+      <span class="muted">Ausgegeben</span>
+      <strong>{{ data.totalSpent | currency: 'EUR' }}</strong>
+    </div>
+    <div class="stat">
+      <span class="muted">Budget gesamt</span>
+      <strong>{{ data.totalLimit | currency: 'EUR' }}</strong>
+    </div>
+    <div class="stat">
+      <span class="muted">Übrig</span>
+      <strong [class.negative]="data.totalLimit - data.totalSpent < 0">
+        {{ data.totalLimit - data.totalSpent | currency: 'EUR' }}
+      </strong>
+    </div>
+  </section>
+
+  <section class="card">
+    @if (data.budgets.length === 0) {
+      <p class="muted">Noch keine Budgets. Lege unten ein Monatslimit für eine Ausgabenkategorie fest.</p>
+    }
+    @for (budget of data.budgets; track budget.id) {
+      <div class="budget">
+        <div class="row">
+          <a
+            class="name"
+            [routerLink]="['/umsaetze']"
+            [queryParams]="{ category: budget.categoryId, from: monthRange().from, to: monthRange().to }"
+          >
+            <span class="dot" [style.background]="budget.categoryColor"></span>{{ budget.categoryName }}
+          </a>
+          <span class="numbers">
+            <strong>{{ budget.spent | currency: 'EUR' }}</strong>
+            <span class="muted">von</span>
+            <input
+              class="limit"
+              type="number"
+              min="1"
+              step="10"
+              [ngModel]="budget.monthlyLimit"
+              (change)="updateLimit(budget, $any($event.target).valueAsNumber)"
+            />
+            <span class="muted">€</span>
+          </span>
+        </div>
+        <div class="bar" [attr.aria-label]="budget.percent + ' Prozent'">
+          <div class="fill" [class]="level(budget)" [style.width.%]="budget.percent > 100 ? 100 : budget.percent"></div>
+        </div>
+        <div class="row small">
+          <span class="muted" [class.negative]="budget.remaining < 0">
+            @if (budget.remaining >= 0) {
+              noch {{ budget.remaining | currency: 'EUR' }} übrig
+            } @else {
+              {{ -budget.remaining | currency: 'EUR' }} überschritten
+            }
+          </span>
+          <button type="button" class="link" (click)="remove(budget)">Entfernen</button>
+        </div>
+      </div>
+    }
+  </section>
+
+  <section class="card">
+    <h2>Budget hinzufügen</h2>
+    <div class="add">
+      <select [(ngModel)]="newCategoryId">
+        <option [ngValue]="null">Kategorie wählen</option>
+        @for (category of availableCategories(); track category.id) {
+          <option [ngValue]="category.id">{{ category.name }}</option>
+        }
+      </select>
+      <input type="number" min="1" step="10" placeholder="Limit pro Monat in €" [(ngModel)]="newLimit" />
+      <button type="button" (click)="add()">Hinzufügen</button>
+    </div>
+    @if (error(); as message) {
+      <p class="negative">{{ message }}</p>
+    }
+  </section>
+}

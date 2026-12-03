@@ -1,0 +1,81 @@
+package de.finanzminister.budget;
+
+import de.finanzminister.category.Category;
+import de.finanzminister.category.CategoryKind;
+import de.finanzminister.category.CategoryRepository;
+import de.finanzminister.common.BadRequestMessageException;
+import jakarta.enterprise.context.ApplicationScoped;
+import jakarta.persistence.Tuple;
+import jakarta.transaction.Transactional;
+import jakarta.ws.rs.NotFoundException;
+import java.math.BigDecimal;
+import java.math.RoundingMode;
+import java.time.YearMonth;
+import java.util.List;
+import java.util.Map;
+import java.util.stream.Collectors;
+
+@ApplicationScoped
+public class BudgetService {
+
+    private static final BigDecimal HUNDRED = BigDecimal.valueOf(100);
+
+    private final BudgetRepository budgetRepository;
+    private final CategoryRepository categoryRepository;
+
+    public BudgetService(final BudgetRepository budgetRepository, final CategoryRepository categoryRepository) {
+        this.budgetRepository = budgetRepository;
+        this.categoryRepository = categoryRepository;
+    }
+
+    public BudgetOverview overview(final YearMonth month) {
+        final Map<Long, BigDecimal> spentByCategory = this.spentByCategory(month);
+        final List<BudgetDto> budgets = this.budgetRepository.listWithCategory().stream()
+                .map(budget -> this.toDto(budget,
+                        spentByCategory.getOrDefault(budget.getCategory().getId(), BigDecimal.ZERO)))
+                .toList();
+        return new BudgetOverview(month.toString(), budgets,
+                budgets.stream().map(BudgetDto::monthlyLimit).reduce(BigDecimal.ZERO, BigDecimal::add),
+                budgets.stream().map(BudgetDto::spent).reduce(BigDecimal.ZERO, BigDecimal::add));
+    }
+
+    @Transactional
+    public Budget save(final SaveBudgetRequest request) {
+        final Category category = this.categoryRepository.findByIdOptional(request.categoryId())
+                .filter(candidate -> candidate.getKind() == CategoryKind.EXPENSE)
+                .orElseThrow(() -> new BadRequestMessageException("Budgets gibt es nur für Ausgabenkategorien"));
+        final Budget budget = this.budgetRepository.findByCategory(category.getId())
+                .orElseGet(() -> new Budget(category, request.monthlyLimit()));
+        budget.setMonthlyLimit(request.monthlyLimit());
+        this.budgetRepository.persist(budget);
+        return budget;
+    }
+
+    @Transactional
+    public void delete(final long id) {
+        if (!this.budgetRepository.deleteById(id)) {
+            throw new NotFoundException("Budget nicht gefunden");
+        }
+    }
+
+    private BudgetDto toDto(final Budget budget, final BigDecimal spent) {
+        final BigDecimal limit = budget.getMonthlyLimit();
+        final int percent = spent.multiply(HUNDRED).divide(limit, 0, RoundingMode.HALF_UP).intValue();
+        return new BudgetDto(budget.getId(), budget.getCategory().getId(), budget.getCategory().getName(),
+                budget.getCategory().getColor(), limit, spent, limit.subtract(spent), percent);
+    }
+
+    /**
+     * Nettoausgaben je Kategorie im Monat, mindestens 0.
+     */
+    private Map<Long, BigDecimal> spentByCategory(final YearMonth month) {
+        return this.budgetRepository.getEntityManager()
+                .createQuery("select b.category.id, sum(b.amount) from Booking b where b.category is not null "
+                        + "and b.bookingDate between :from and :to group by b.category.id", Tuple.class)
+                .setParameter("from", month.atDay(1))
+                .setParameter("to", month.atEndOfMonth())
+                .getResultList().stream()
+                .collect(Collectors.toMap(row -> row.get(0, Long.class),
+                        row -> row.get(1, BigDecimal.class).negate().max(BigDecimal.ZERO)));
+    }
+}

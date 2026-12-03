@@ -105,6 +105,10 @@ public class BookingService {
                 conditions.add("b.account.id = :accountId");
                 params.put("accountId", id);
             });
+            filter.contractId().ifPresent(id -> {
+                conditions.add("b.contract.id = :contractId");
+                params.put("contractId", id);
+            });
             if (filter.uncategorized()) {
                 conditions.add("b.category is null");
             } else {

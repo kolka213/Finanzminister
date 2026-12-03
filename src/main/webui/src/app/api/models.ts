@@ -66,6 +66,7 @@ export interface BookingPage {
 export interface BookingQuery {
   accountId?: number | null;
   categoryId?: number | null;
+  contractId?: number | null;
   uncategorized?: boolean;
   from?: string | null;
   to?: string | null;
@@ -96,4 +97,54 @@ export interface AssignCategoryResult {
   booking: Booking;
   rule: Rule | null;
   recategorized: number;
+}
+
+export type BillingInterval = 'WEEKLY' | 'MONTHLY' | 'QUARTERLY' | 'HALF_YEARLY' | 'YEARLY';
+
+export const INTERVAL_LABELS: Record<BillingInterval, string> = {
+  WEEKLY: 'wöchentlich',
+  MONTHLY: 'monatlich',
+  QUARTERLY: 'vierteljährlich',
+  HALF_YEARLY: 'halbjährlich',
+  YEARLY: 'jährlich',
+};
+
+export interface Contract {
+  id: number;
+  name: string;
+  categoryId: number | null;
+  categoryName: string | null;
+  categoryColor: string | null;
+  interval: BillingInterval;
+  expectedAmount: number;
+  monthlyCost: number;
+  firstSeen: string | null;
+  lastSeen: string | null;
+  nextDue: string | null;
+  active: boolean;
+  ignored: boolean;
+  bookingCount: number;
+}
+
+export interface ContractOverview {
+  contracts: Contract[];
+  monthlyFixedCosts: number;
+}
+
+export interface Budget {
+  id: number;
+  categoryId: number;
+  categoryName: string;
+  categoryColor: string;
+  monthlyLimit: number;
+  spent: number;
+  remaining: number;
+  percent: number;
+}
+
+export interface BudgetOverview {
+  month: string;
+  budgets: Budget[];
+  totalLimit: number;
+  totalSpent: number;
 }

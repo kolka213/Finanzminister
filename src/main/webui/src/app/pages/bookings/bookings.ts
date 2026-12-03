@@ -29,6 +29,7 @@ export class BookingsPage implements OnInit {
   protected readonly notice = signal<string | null>(null);
 
   protected accountId: number | null = null;
+  protected contractId: number | null = null;
   protected category: string = '';
   protected month: string = '';
   protected search: string = '';
@@ -45,12 +46,22 @@ export class BookingsPage implements OnInit {
     const params = this.route.snapshot.queryParamMap;
     this.accountId = params.has('accountId') ? Number(params.get('accountId')) : null;
     this.category = params.get('category') ?? '';
+    this.contractId = params.has('contractId') ? Number(params.get('contractId')) : null;
+    const from = params.get('from');
+    if (from) {
+      this.month = from.slice(0, 7);
+    }
     this.reload();
   }
 
   protected filterChanged(): void {
     this.page = 0;
     this.reload();
+  }
+
+  protected clearContract(): void {
+    this.contractId = null;
+    this.filterChanged();
   }
 
   protected goTo(page: number): void {
@@ -81,6 +92,7 @@ export class BookingsPage implements OnInit {
       .search({
         accountId: this.accountId,
         categoryId: this.category && this.category !== UNCATEGORIZED ? Number(this.category) : null,
+        contractId: this.contractId,
         uncategorized: this.category === UNCATEGORIZED,
         from,
         to,
