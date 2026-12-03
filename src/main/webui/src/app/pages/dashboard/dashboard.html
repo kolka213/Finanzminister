@@ -1,0 +1,106 @@
+<div class="header">
+  <h1>Dashboard</h1>
+  <div class="periods" role="group" aria-label="Zeitraum">
+    @for (option of periods; track option.id) {
+      <button
+        type="button"
+        [class.active]="period === option.id"
+        (click)="period = option.id; reload()"
+      >
+        {{ option.label }}
+      </button>
+    }
+  </div>
+</div>
+
+@if (data(); as d) {
+  <section class="tiles">
+    <div class="stat">
+      <span class="muted">Einnahmen</span>
+      <strong>{{ d.income | currency: 'EUR' }}</strong>
+    </div>
+    <div class="stat">
+      <span class="muted">Ausgaben</span>
+      <strong>{{ d.expenses | currency: 'EUR' }}</strong>
+    </div>
+    <div class="stat">
+      <span class="muted">Sparquote</span>
+      <strong>{{ d.savingsRate === null ? '–' : d.savingsRate + ' %' }}</strong>
+    </div>
+    <div class="stat">
+      <span class="muted">Fixkosten pro Monat</span>
+      <strong><a routerLink="/vertraege">{{ d.monthlyFixedCosts | currency: 'EUR' }}</a></strong>
+    </div>
+  </section>
+
+  @if (d.uncategorizedCount > 0) {
+    <p class="hint">
+      {{ d.uncategorizedCount }} Umsätze im Zeitraum haben noch keine Kategorie.
+      <a [routerLink]="['/umsaetze']" [queryParams]="{ category: 'none' }">Jetzt zuordnen</a>
+    </p>
+  }
+
+  <section class="card">
+    <div class="card-header">
+      <h2>Einnahmen und Ausgaben pro Monat</h2>
+      <button type="button" class="link" (click)="showTable.set(!showTable())">
+        {{ showTable() ? 'Diagramm' : 'Als Tabelle' }}
+      </button>
+    </div>
+    <p class="muted note">Ohne Umbuchungen zwischen eigenen Konten und ohne Wertpapierkäufe und -verkäufe.</p>
+    @if (showTable()) {
+      <table>
+        <thead>
+          <tr>
+            <th>Monat</th>
+            <th class="num">Einnahmen</th>
+            <th class="num">Ausgaben</th>
+            <th class="num">Überschuss</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (month of d.months; track month.month) {
+            <tr>
+              <td>{{ monthLabel(month.month, true) }}</td>
+              <td class="num">{{ month.income | currency: 'EUR' }}</td>
+              <td class="num">{{ month.expenses | currency: 'EUR' }}</td>
+              <td class="num">{{ month.net | currency: 'EUR' }}</td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    } @else if (cashflowOption(); as option) {
+      <app-chart [option]="option" [height]="300" />
+    }
+  </section>
+
+  <div class="grid">
+    <section class="card">
+      <h2>Ausgaben nach Kategorie</h2>
+      @if (categoryOption(); as option) {
+        <app-chart [option]="option" [height]="categoryRows().length * 30 + 16" (pointClick)="chartClick($event)" />
+        <p class="muted note">Klick auf einen Balken zeigt die Umsätze der Kategorie.</p>
+      } @else {
+        <p class="muted">Keine Ausgaben im Zeitraum.</p>
+      }
+    </section>
+
+    <section class="card">
+      <h2>Kontostand</h2>
+      @if (balanceOption(); as option) {
+        <app-chart [option]="option" [height]="260" />
+        @if (d.balances.length > 0) {
+          <p class="muted note">
+            Stand {{ d.balances[d.balances.length - 1].date | date: 'dd.MM.yyyy' }}:
+            <strong class="current">{{ d.balances[d.balances.length - 1].balance | currency: 'EUR' }}</strong>
+          </p>
+        }
+      } @else {
+        <p class="muted">
+          Trage unter <a routerLink="/konten">Konten</a> den aktuellen Kontostand ein. Der Verlauf wird dann aus deinen
+          Umsätzen zurückgerechnet.
+        </p>
+      }
+    </section>
+  </div>
+}

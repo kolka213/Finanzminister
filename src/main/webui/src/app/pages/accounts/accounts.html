@@ -37,6 +37,7 @@
           <th>Name</th>
           <th>IBAN</th>
           <th>Format</th>
+          <th>Kontostand</th>
           <th></th>
         </tr>
       </thead>
@@ -46,6 +47,18 @@
             <td>{{ account.name }}</td>
             <td class="mono">{{ account.iban ?? '–' }}</td>
             <td>{{ formatLabels[account.bankFormat] }}</td>
+            <td class="balance">
+              <input
+                type="number"
+                step="0.01"
+                placeholder="aktuell in €"
+                [value]="account.balance ?? ''"
+                (change)="saveBalance(account, $any($event.target).valueAsNumber)"
+              />
+              @if (account.balanceDate) {
+                <span class="muted">Stand {{ account.balanceDate | date: 'dd.MM.yy' }}</span>
+              }
+            </td>
             <td class="actions">
               @if (account.bankFormat !== 'MANUAL') {
                 <label class="upload" [class.busy]="importing() === account.id">
@@ -58,7 +71,7 @@
           </tr>
           @if (importResults()[account.id]; as result) {
             <tr class="result">
-              <td colspan="4">
+              <td colspan="5">
                 {{ result.imported }} neue Umsätze importiert
                 @if (result.duplicates > 0) {
                   , {{ result.duplicates }} schon vorhanden
