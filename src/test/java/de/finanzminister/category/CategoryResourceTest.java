@@ -1,6 +1,7 @@
 package de.finanzminister.category;
 
 import static io.restassured.RestAssured.given;
+import static org.hamcrest.Matchers.equalTo;
 import static org.hamcrest.Matchers.greaterThanOrEqualTo;
 import static org.hamcrest.Matchers.hasItems;
 
@@ -17,6 +18,8 @@ class CategoryResourceTest {
                 .then()
                 .statusCode(200)
                 .body("size()", greaterThanOrEqualTo(20))
-                .body("name", hasItems("Lebensmittel", "Versicherungen", "Wertpapiere & Sparpläne"));
+                .body("name", hasItems("Lebensmittel", "Versicherungen", "Wertpapiere & Sparpläne"))
+                .body("find { it.name == 'Lebensmittel' }.code", equalTo("GROCERIES"))
+                .body("findAll { it.code != null }.size()", equalTo(22));
     }
 }

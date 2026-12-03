@@ -1,13 +1,14 @@
 import { CurrencyPipe, DatePipe } from '@angular/common';
-import { Component, OnInit, computed, inject, signal } from '@angular/core';
+import { Component, LOCALE_ID, OnInit, computed, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
 import { DashboardService } from '../../api/dashboard.service';
 import { CategorySpending, Dashboard } from '../../api/models';
 import { ChartComponent, ChartOption } from '../../shared/chart';
+import { I18n } from '../../i18n/i18n';
+import { TranslatePipe } from '../../i18n/translate.pipe';
 import { CHART_FONT, currentChartTheme, formatEuro, formatEuroShort, tooltipStyle } from '../../shared/chart-theme';
 
-const MONTH_NAMES = ['Jan', 'Feb', 'Mär', 'Apr', 'Mai', 'Jun', 'Jul', 'Aug', 'Sep', 'Okt', 'Nov', 'Dez'];
 const MAX_CATEGORIES = 10;
 
 interface Period {
@@ -18,33 +19,40 @@ interface Period {
 
 @Component({
   selector: 'app-dashboard',
-  imports: [ChartComponent, CurrencyPipe, DatePipe, FormsModule, RouterLink],
+  imports: [ChartComponent, CurrencyPipe, DatePipe, FormsModule, RouterLink, TranslatePipe],
   templateUrl: './dashboard.html',
   styleUrl: './dashboard.scss',
 })
 export class DashboardPage implements OnInit {
   private readonly dashboardService = inject(DashboardService);
   private readonly router = inject(Router);
+  private readonly i18n = inject(I18n);
+  private readonly locale = inject(LOCALE_ID);
+  private readonly monthNames = new Intl.DateTimeFormat(this.locale, { month: 'short' });
 
   protected readonly periods: Period[] = [
-    { id: '3', label: '3 Monate', months: 3 },
-    { id: '6', label: '6 Monate', months: 6 },
-    { id: '12', label: '12 Monate', months: 12 },
-    { id: 'year', label: 'Dieses Jahr', months: new Date().getMonth() + 1 },
+    { id: '3', label: this.i18n.t('dashboard.months', { count: 3 }), months: 3 },
+    { id: '6', label: this.i18n.t('dashboard.months', { count: 6 }), months: 6 },
+    { id: '12', label: this.i18n.t('dashboard.months', { count: 12 }), months: 12 },
+    { id: 'year', label: this.i18n.t('dashboard.thisYear'), months: new Date().getMonth() + 1 },
   ];
   protected period = '12';
   protected readonly data = signal<Dashboard | null>(null);
   protected readonly showTable = signal(false);
 
   protected readonly categoryRows = computed<CategorySpending[]>(() => {
-    const categories = this.data()?.categories ?? [];
+    const categories = (this.data()?.categories ?? []).map((category) => ({
+      ...category,
+      name: this.i18n.categoryName(category.categoryId === null ? null : category.name, category.code),
+    }));
     if (categories.length <= MAX_CATEGORIES) {
       return categories;
     }
     const rest = categories.slice(MAX_CATEGORIES - 1);
     const other: CategorySpending = {
       categoryId: -1,
-      name: `Weitere (${rest.length})`,
+      name: this.i18n.t('dashboard.more', { count: rest.length }),
+      code: null,
       color: '#BDBDBD',
       amount: rest.reduce((sum, item) => sum + item.amount, 0),
     };
@@ -75,7 +83,7 @@ export class DashboardPage implements OnInit {
       tooltip: {
         trigger: 'axis',
         axisPointer: { type: 'shadow', shadowStyle: { color: theme.dark ? 'rgba(255,255,255,0.05)' : 'rgba(0,0,0,0.04)' } },
-        valueFormatter: (value: number) => formatEuro(value),
+        valueFormatter: (value: number) => formatEuro(value, this.locale),
         ...tooltipStyle(theme),
       },
       xAxis: {
@@ -88,11 +96,11 @@ export class DashboardPage implements OnInit {
       yAxis: {
         type: 'value',
         splitLine: { lineStyle: { color: theme.grid } },
-        axisLabel: { color: theme.muted, formatter: (value: number) => formatEuroShort(value) },
+        axisLabel: { color: theme.muted, formatter: (value: number) => formatEuroShort(value, this.locale) },
       },
       series: [
-        { ...bar, name: 'Einnahmen', data: data.months.map((month) => month.income) },
-        { ...bar, name: 'Ausgaben', data: data.months.map((month) => month.expenses) },
+        { ...bar, name: this.i18n.t('common.income'), data: data.months.map((month) => month.income) },
+        { ...bar, name: this.i18n.t('common.expenses'), data: data.months.map((month) => month.expenses) },
       ],
     };
   });
@@ -109,7 +117,7 @@ export class DashboardPage implements OnInit {
       grid: { left: 8, right: 72, top: 4, bottom: 4, containLabel: true },
       tooltip: {
         trigger: 'item',
-        formatter: (params: { name: string; value: number }) => `${params.name}<br/><b>${formatEuro(params.value)}</b>`,
+        formatter: (params: { name: string; value: number }) => `${params.name}<br/><b>${formatEuro(params.value, this.locale)}</b>`,
         ...tooltipStyle(theme),
       },
       xAxis: { type: 'value', show: false },
@@ -131,7 +139,7 @@ export class DashboardPage implements OnInit {
             show: true,
             position: 'right',
             color: theme.muted,
-            formatter: (params: { value: number }) => formatEuroShort(params.value),
+            formatter: (params: { value: number }) => formatEuroShort(params.value, this.locale),
           },
         },
       ],
@@ -151,7 +159,7 @@ export class DashboardPage implements OnInit {
       tooltip: {
         trigger: 'axis',
         axisPointer: { type: 'line', lineStyle: { color: theme.muted, type: 'dashed' } },
-        valueFormatter: (value: number) => formatEuro(value),
+        valueFormatter: (value: number) => formatEuro(value, this.locale),
         ...tooltipStyle(theme),
       },
       xAxis: {
@@ -166,11 +174,11 @@ export class DashboardPage implements OnInit {
         type: 'value',
         scale: true,
         splitLine: { lineStyle: { color: theme.grid } },
-        axisLabel: { color: theme.muted, formatter: (value: number) => formatEuroShort(value) },
+        axisLabel: { color: theme.muted, formatter: (value: number) => formatEuroShort(value, this.locale) },
       },
       series: [
         {
-          name: 'Kontostand',
+          name: this.i18n.t('dashboard.balance'),
           type: 'line',
           data: data.balances.map((point) => point.balance),
           lineStyle: { width: 2 },
@@ -215,7 +223,7 @@ export class DashboardPage implements OnInit {
 
   protected monthLabel(month: string, withYear: boolean): string {
     const [year, number] = month.split('-').map(Number);
-    const name = MONTH_NAMES[number - 1];
+    const name = this.monthNames.format(new Date(year, number - 1, 1)).replace('.', '');
     return withYear || number === 1 ? `${name} ${String(year).slice(2)}` : name;
   }
 

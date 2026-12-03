@@ -4,12 +4,13 @@ import de.finanzminister.account.Account;
 import de.finanzminister.account.AccountRepository;
 import de.finanzminister.booking.Booking;
 import de.finanzminister.booking.BookingRepository;
+import de.finanzminister.common.ErrorCode;
+import de.finanzminister.common.ResourceNotFoundException;
 import de.finanzminister.contract.ContractDetectionService;
 import de.finanzminister.rule.CategorizationService;
 import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.enterprise.inject.Instance;
 import jakarta.transaction.Transactional;
-import jakarta.ws.rs.NotFoundException;
 import java.io.InputStream;
 import java.time.LocalDate;
 import java.util.Comparator;
@@ -40,11 +41,11 @@ public class ImportService {
     @Transactional
     public ImportResult importFile(final long accountId, final InputStream input) {
         final Account account = this.accountRepository.findByIdOptional(accountId)
-                .orElseThrow(() -> new NotFoundException("Konto nicht gefunden"));
+                .orElseThrow(() -> new ResourceNotFoundException(ErrorCode.ACCOUNT_NOT_FOUND));
         final BookingParser parser = this.parsers.stream()
                 .filter(candidate -> candidate.format() == account.getBankFormat())
                 .findFirst()
-                .orElseThrow(() -> new ImportException("Für dieses Konto ist kein Importformat hinterlegt"));
+                .orElseThrow(() -> new ImportException(ErrorCode.IMPORT_FORMAT_MISSING));
 
         final List<ParsedBooking> parsed = parser.parse(input);
         if (parsed.isEmpty()) {

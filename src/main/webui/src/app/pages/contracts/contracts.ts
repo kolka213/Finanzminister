@@ -3,18 +3,18 @@ import { Component, OnInit, computed, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
 import { ContractService } from '../../api/contract.service';
-import { Contract, ContractOverview, INTERVAL_LABELS } from '../../api/models';
+import { Contract, ContractOverview } from '../../api/models';
+import { CategoryNamePipe, TranslatePipe } from '../../i18n/translate.pipe';
 
 @Component({
   selector: 'app-contracts',
-  imports: [CurrencyPipe, DatePipe, FormsModule, RouterLink],
+  imports: [CurrencyPipe, DatePipe, FormsModule, RouterLink, TranslatePipe, CategoryNamePipe],
   templateUrl: './contracts.html',
   styleUrl: './contracts.scss',
 })
 export class ContractsPage implements OnInit {
   private readonly contractService = inject(ContractService);
 
-  protected readonly intervalLabels = INTERVAL_LABELS;
   protected readonly overview = signal<ContractOverview | null>(null);
   protected readonly showHidden = signal(false);
   protected readonly editingId = signal<number | null>(null);

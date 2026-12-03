@@ -1,6 +1,6 @@
 <div class="page-header">
-  <h1>Dashboard</h1>
-  <div class="periods" role="group" aria-label="Zeitraum">
+  <h1>{{ 'dashboard.title' | t }}</h1>
+  <div class="periods" role="group" [attr.aria-label]="'dashboard.period' | t">
     @for (option of periods; track option.id) {
       <button
         type="button"
@@ -16,46 +16,46 @@
 @if (data(); as d) {
   <section class="tiles">
     <div class="stat">
-      <span class="muted">Einnahmen</span>
+      <span class="muted">{{ 'common.income' | t }}</span>
       <strong>{{ d.income | currency: 'EUR' }}</strong>
     </div>
     <div class="stat">
-      <span class="muted">Ausgaben</span>
+      <span class="muted">{{ 'common.expenses' | t }}</span>
       <strong>{{ d.expenses | currency: 'EUR' }}</strong>
     </div>
     <div class="stat">
-      <span class="muted">Sparquote</span>
+      <span class="muted">{{ 'dashboard.savingsRate' | t }}</span>
       <strong>{{ d.savingsRate === null ? '–' : d.savingsRate + ' %' }}</strong>
     </div>
     <div class="stat">
-      <span class="muted">Fixkosten pro Monat</span>
+      <span class="muted">{{ 'dashboard.fixedCostsMonthly' | t }}</span>
       <strong><a routerLink="/vertraege">{{ d.monthlyFixedCosts | currency: 'EUR' }}</a></strong>
     </div>
   </section>
 
   @if (d.uncategorizedCount > 0) {
     <p class="hint">
-      {{ d.uncategorizedCount }} Umsätze im Zeitraum haben noch keine Kategorie.
-      <a [routerLink]="['/umsaetze']" [queryParams]="{ category: 'none' }">Jetzt zuordnen</a>
+      {{ 'dashboard.uncategorizedHint' | t: { count: d.uncategorizedCount } }}
+      <a [routerLink]="['/umsaetze']" [queryParams]="{ category: 'none' }">{{ 'dashboard.assignNow' | t }}</a>
     </p>
   }
 
   <section class="card">
     <div class="card-header">
-      <h2>Einnahmen und Ausgaben pro Monat</h2>
+      <h2>{{ 'dashboard.cashflowTitle' | t }}</h2>
       <button type="button" class="link" (click)="showTable.set(!showTable())">
-        {{ showTable() ? 'Diagramm' : 'Als Tabelle' }}
+        {{ (showTable() ? 'dashboard.chart' : 'dashboard.asTable') | t }}
       </button>
     </div>
-    <p class="muted note">Ohne Umbuchungen zwischen eigenen Konten und ohne Wertpapierkäufe und -verkäufe.</p>
+    <p class="muted note">{{ 'dashboard.cashflowNote' | t }}</p>
     @if (showTable()) {
       <table>
         <thead>
           <tr>
-            <th>Monat</th>
-            <th class="num">Einnahmen</th>
-            <th class="num">Ausgaben</th>
-            <th class="num">Überschuss</th>
+            <th>{{ 'dashboard.month' | t }}</th>
+            <th class="num">{{ 'common.income' | t }}</th>
+            <th class="num">{{ 'common.expenses' | t }}</th>
+            <th class="num">{{ 'dashboard.net' | t }}</th>
           </tr>
         </thead>
         <tbody>
@@ -76,29 +76,29 @@
 
   <div class="grid">
     <section class="card">
-      <h2>Ausgaben nach Kategorie</h2>
+      <h2>{{ 'dashboard.byCategory' | t }}</h2>
       @if (categoryOption(); as option) {
         <app-chart [option]="option" [height]="categoryRows().length * 30 + 16" (pointClick)="chartClick($event)" />
-        <p class="muted note">Klick auf einen Balken zeigt die Umsätze der Kategorie.</p>
+        <p class="muted note">{{ 'dashboard.byCategoryNote' | t }}</p>
       } @else {
-        <p class="muted">Keine Ausgaben im Zeitraum.</p>
+        <p class="muted">{{ 'dashboard.noExpenses' | t }}</p>
       }
     </section>
 
     <section class="card">
-      <h2>Kontostand</h2>
+      <h2>{{ 'dashboard.balance' | t }}</h2>
       @if (balanceOption(); as option) {
         <app-chart [option]="option" [height]="260" />
         @if (d.balances.length > 0) {
           <p class="muted note">
-            Stand {{ d.balances[d.balances.length - 1].date | date: 'dd.MM.yyyy' }}:
+            {{ 'dashboard.balanceAsOf' | t: { date: (d.balances[d.balances.length - 1].date | date: 'mediumDate') } }}
             <strong class="current">{{ d.balances[d.balances.length - 1].balance | currency: 'EUR' }}</strong>
           </p>
         }
       } @else {
         <p class="muted">
-          Trage unter <a routerLink="/konten">Konten</a> den aktuellen Kontostand ein. Der Verlauf wird dann aus deinen
-          Umsätzen zurückgerechnet.
+          {{ 'dashboard.balanceHintBefore' | t }} <a routerLink="/konten">{{ 'nav.accounts' | t }}</a
+          >{{ 'dashboard.balanceHintAfter' | t }}
         </p>
       }
     </section>

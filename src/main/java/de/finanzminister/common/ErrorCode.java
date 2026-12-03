@@ -1,0 +1,35 @@
+package de.finanzminister.common;
+
+/**
+ * Stable error codes returned to clients. The message is the English default text; clients can translate the code.
+ * Placeholders like {@code {column}} are filled from the exception's parameters.
+ */
+public enum ErrorCode {
+
+    ACCOUNT_NOT_FOUND("Account not found"),
+    ACCOUNT_IBAN_EXISTS("An account with this IBAN already exists"),
+    BOOKING_NOT_FOUND("Transaction not found"),
+    CATEGORY_NOT_FOUND("Category not found"),
+    BUDGET_NOT_FOUND("Budget not found"),
+    BUDGET_EXPENSE_CATEGORY_ONLY("Budgets can only be set for expense categories"),
+    INVALID_DATE("Invalid date"),
+    IMPORT_NO_FILE("Please select a file"),
+    IMPORT_EMPTY_FILE("The file is empty"),
+    IMPORT_UNREADABLE_FILE("The file could not be read"),
+    IMPORT_MISSING_COLUMN("Required column '{column}' is missing or empty"),
+    IMPORT_INVALID_AMOUNT("Invalid amount: {value}"),
+    IMPORT_INVALID_DATE("Invalid date: {value}"),
+    IMPORT_NOT_SPARKASSE("The file is not a Sparkasse export in CSV-CAMT V2 format"),
+    IMPORT_NOT_TRADE_REPUBLIC("The file is not a Trade Republic transaction export"),
+    IMPORT_FORMAT_MISSING("No import format is configured for this account");
+
+    private final String defaultMessage;
+
+    ErrorCode(final String defaultMessage) {
+        this.defaultMessage = defaultMessage;
+    }
+
+    public String getDefaultMessage() {
+        return this.defaultMessage;
+    }
+}

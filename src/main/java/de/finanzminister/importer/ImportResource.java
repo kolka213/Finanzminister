@@ -1,5 +1,6 @@
 package de.finanzminister.importer;
 
+import de.finanzminister.common.ErrorCode;
 import jakarta.ws.rs.Consumes;
 import jakarta.ws.rs.POST;
 import jakarta.ws.rs.Path;
@@ -27,7 +28,7 @@ public class ImportResource {
     public ImportResult importFile(@PathParam("accountId") final long accountId,
             @RestForm("file") final FileUpload file) {
         final FileUpload upload = Optional.ofNullable(file)
-                .orElseThrow(() -> new ImportException("Bitte eine Datei auswählen"));
+                .orElseThrow(() -> new ImportException(ErrorCode.IMPORT_NO_FILE));
         try (InputStream input = Files.newInputStream(upload.uploadedFile())) {
             return this.importService.importFile(accountId, input);
         } catch (final IOException e) {

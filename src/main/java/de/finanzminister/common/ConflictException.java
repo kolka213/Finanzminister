@@ -1,8 +1,19 @@
 package de.finanzminister.common;
 
-public class ConflictException extends RuntimeException {
+import jakarta.ws.rs.core.Response;
+import java.util.Map;
 
-    public ConflictException(final String message) {
-        super(message);
+/**
+ * The request conflicts with existing data, sent as HTTP 409.
+ */
+public class ConflictException extends ApplicationException {
+
+    public ConflictException(final ErrorCode code) {
+        super(code, Map.of(), null);
+    }
+
+    @Override
+    public Response.Status getStatus() {
+        return Response.Status.CONFLICT;
     }
 }

@@ -1,4 +1,4 @@
-<h1>Umsätze</h1>
+<h1>{{ 'bookings.title' | t }}</h1>
 
 <section class="card filters">
   <div class="search-row">
@@ -7,8 +7,8 @@
       class="search"
       [(ngModel)]="search"
       (ngModelChange)="filterChanged()"
-      placeholder="Empfänger, Zweck suchen"
-      aria-label="Suche"
+      [placeholder]="'bookings.searchPlaceholder' | t"
+      [attr.aria-label]="'bookings.search' | t"
     />
     <button
       type="button"
@@ -17,7 +17,7 @@
       [attr.aria-expanded]="filtersOpen()"
       aria-controls="booking-filters"
     >
-      Filter
+      {{ 'bookings.filter' | t }}
       @if (activeFilters() > 0) {
         <span class="count">{{ activeFilters() }}</span>
       }
@@ -26,37 +26,37 @@
 
   <div id="booking-filters" class="filter-fields" [class.open]="filtersOpen()">
     <label>
-      Konto
+      {{ 'bookings.account' | t }}
       <select [(ngModel)]="accountId" (ngModelChange)="filterChanged()">
-        <option [ngValue]="null">Alle Konten</option>
+        <option [ngValue]="null">{{ 'bookings.allAccounts' | t }}</option>
         @for (account of accounts(); track account.id) {
           <option [ngValue]="account.id">{{ account.name }}</option>
         }
       </select>
     </label>
     <label>
-      Kategorie
+      {{ 'bookings.category' | t }}
       <select [(ngModel)]="category" (ngModelChange)="filterChanged()">
-        <option value="">Alle Kategorien</option>
-        <option [value]="uncategorizedValue">Ohne Kategorie</option>
+        <option value="">{{ 'bookings.allCategories' | t }}</option>
+        <option [value]="uncategorizedValue">{{ 'common.uncategorized' | t }}</option>
         @for (cat of categories(); track cat.id) {
-          <option [value]="cat.id">{{ cat.name }}</option>
+          <option [value]="cat.id">{{ cat.name | categoryName: cat.code }}</option>
         }
       </select>
     </label>
     <label>
-      Monat
+      {{ 'bookings.month' | t }}
       <input type="month" [(ngModel)]="month" (ngModelChange)="filterChanged()" />
     </label>
     @if (activeFilters() > 0) {
-      <button type="button" class="secondary reset" (click)="resetFilters()">Filter zurücksetzen</button>
+      <button type="button" class="secondary reset" (click)="resetFilters()">{{ 'bookings.resetFilters' | t }}</button>
     }
   </div>
 
   @if (contractId !== null) {
     <div class="chip">
-      Nur Zahlungen eines Vertrags
-      <button type="button" class="secondary" (click)="clearContract()">Entfernen</button>
+      {{ 'bookings.contractOnly' | t }}
+      <button type="button" class="secondary" (click)="clearContract()">{{ 'common.remove' | t }}</button>
     </div>
   }
 </section>
@@ -64,19 +64,19 @@
 @if (result(); as page) {
   <section class="tiles">
     <div class="stat">
-      <span class="muted">Einnahmen</span>
+      <span class="muted">{{ 'common.income' | t }}</span>
       <strong class="positive">{{ page.income | currency: 'EUR' }}</strong>
     </div>
     <div class="stat">
-      <span class="muted">Ausgaben</span>
+      <span class="muted">{{ 'common.expenses' | t }}</span>
       <strong class="negative">{{ page.expenses | currency: 'EUR' }}</strong>
     </div>
     <div class="stat">
-      <span class="muted">Saldo</span>
+      <span class="muted">{{ 'bookings.balance' | t }}</span>
       <strong>{{ page.income + page.expenses | currency: 'EUR' }}</strong>
     </div>
     <div class="stat">
-      <span class="muted">Umsätze</span>
+      <span class="muted">{{ 'bookings.count' | t }}</span>
       <strong>{{ page.totalCount }}</strong>
     </div>
   </section>
@@ -87,23 +87,23 @@
 
   <section class="card list">
     @if (page.items.length === 0) {
-      <p class="muted">Keine Umsätze gefunden. Importiere eine Datei unter „Konten“.</p>
+      <p class="muted">{{ 'bookings.empty' | t }}</p>
     } @else {
       <div class="list-head" aria-hidden="true">
-        <span>Datum</span>
-        <span>Empfänger / Zweck</span>
-        <span>Kategorie</span>
-        <span class="amount">Betrag</span>
+        <span>{{ 'bookings.date' | t }}</span>
+        <span>{{ 'bookings.payeePurpose' | t }}</span>
+        <span>{{ 'bookings.category' | t }}</span>
+        <span class="amount">{{ 'bookings.amount' | t }}</span>
       </div>
       <ul class="bookings">
         @for (booking of page.items; track booking.id) {
           <li class="booking">
-            <span class="date">{{ booking.bookingDate | date: 'dd.MM.yy' }}</span>
+            <span class="date">{{ booking.bookingDate | date: 'shortDate' }}</span>
             <div class="details">
               <div class="title">
                 {{ title(booking) }}
                 @if (booking.status === 'PENDING') {
-                  <span class="badge">vorgemerkt</span>
+                  <span class="badge">{{ 'bookings.pending' | t }}</span>
                 }
               </div>
               @if (booking.purpose) {
@@ -117,13 +117,13 @@
             <div class="category">
               <span class="dot" [style.background]="booking.categoryColor ?? 'transparent'"></span>
               <select
-                [attr.aria-label]="'Kategorie für ' + title(booking)"
+                [attr.aria-label]="'bookings.categoryFor' | t: { name: title(booking) }"
                 [ngModel]="booking.categoryId === null ? '' : '' + booking.categoryId"
                 (ngModelChange)="changeCategory(booking, $event)"
               >
-                <option value="">Ohne Kategorie</option>
+                <option value="">{{ 'common.uncategorized' | t }}</option>
                 @for (cat of categories(); track cat.id) {
-                  <option [value]="'' + cat.id">{{ cat.name }}</option>
+                  <option [value]="'' + cat.id">{{ cat.name | categoryName: cat.code }}</option>
                 }
               </select>
             </div>
@@ -131,10 +131,12 @@
         }
       </ul>
       <div class="pager">
-        <button type="button" class="secondary" [disabled]="page.page === 0" (click)="goTo(page.page - 1)">Zurück</button>
-        <span class="muted">Seite {{ page.page + 1 }} von {{ pageCount() }}</span>
+        <button type="button" class="secondary" [disabled]="page.page === 0" (click)="goTo(page.page - 1)">
+          {{ 'bookings.previous' | t }}
+        </button>
+        <span class="muted">{{ 'bookings.pageOf' | t: { page: page.page + 1, pages: pageCount() } }}</span>
         <button type="button" class="secondary" [disabled]="page.page + 1 >= pageCount()" (click)="goTo(page.page + 1)">
-          Weiter
+          {{ 'bookings.next' | t }}
         </button>
       </div>
     }

@@ -4,10 +4,11 @@ import de.finanzminister.category.Category;
 import de.finanzminister.category.CategoryKind;
 import de.finanzminister.category.CategoryRepository;
 import de.finanzminister.common.BadRequestMessageException;
+import de.finanzminister.common.ErrorCode;
+import de.finanzminister.common.ResourceNotFoundException;
 import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.persistence.Tuple;
 import jakarta.transaction.Transactional;
-import jakarta.ws.rs.NotFoundException;
 import java.math.BigDecimal;
 import java.math.RoundingMode;
 import java.time.YearMonth;
@@ -43,7 +44,7 @@ public class BudgetService {
     public Budget save(final SaveBudgetRequest request) {
         final Category category = this.categoryRepository.findByIdOptional(request.categoryId())
                 .filter(candidate -> candidate.getKind() == CategoryKind.EXPENSE)
-                .orElseThrow(() -> new BadRequestMessageException("Budgets gibt es nur für Ausgabenkategorien"));
+                .orElseThrow(() -> new BadRequestMessageException(ErrorCode.BUDGET_EXPENSE_CATEGORY_ONLY));
         final Budget budget = this.budgetRepository.findByCategory(category.getId())
                 .orElseGet(() -> new Budget(category, request.monthlyLimit()));
         budget.setMonthlyLimit(request.monthlyLimit());
@@ -54,7 +55,7 @@ public class BudgetService {
     @Transactional
     public void delete(final long id) {
         if (!this.budgetRepository.deleteById(id)) {
-            throw new NotFoundException("Budget nicht gefunden");
+            throw new ResourceNotFoundException(ErrorCode.BUDGET_NOT_FOUND);
         }
     }
 
@@ -62,7 +63,7 @@ public class BudgetService {
         final BigDecimal limit = budget.getMonthlyLimit();
         final int percent = spent.multiply(HUNDRED).divide(limit, 0, RoundingMode.HALF_UP).intValue();
         return new BudgetDto(budget.getId(), budget.getCategory().getId(), budget.getCategory().getName(),
-                budget.getCategory().getColor(), limit, spent, limit.subtract(spent), percent);
+                budget.getCategory().getCode().orElse(null), budget.getCategory().getColor(), limit, spent, limit.subtract(spent), percent);
     }
 
     /**

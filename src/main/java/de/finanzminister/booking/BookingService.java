@@ -2,6 +2,8 @@ package de.finanzminister.booking;
 
 import de.finanzminister.category.Category;
 import de.finanzminister.category.CategoryRepository;
+import de.finanzminister.common.ErrorCode;
+import de.finanzminister.common.ResourceNotFoundException;
 import de.finanzminister.rule.CategorizationService;
 import de.finanzminister.rule.CategoryRule;
 import de.finanzminister.rule.RuleDto;
@@ -12,7 +14,6 @@ import jakarta.persistence.EntityManager;
 import jakarta.persistence.Tuple;
 import jakarta.persistence.TypedQuery;
 import jakarta.transaction.Transactional;
-import jakarta.ws.rs.NotFoundException;
 import java.math.BigDecimal;
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -73,10 +74,10 @@ public class BookingService {
     @Transactional
     public AssignCategoryResult assignCategory(final long bookingId, final AssignCategoryRequest request) {
         final Booking booking = this.bookingRepository.findByIdOptional(bookingId)
-                .orElseThrow(() -> new NotFoundException("Umsatz nicht gefunden"));
+                .orElseThrow(() -> new ResourceNotFoundException(ErrorCode.BOOKING_NOT_FOUND));
         final Optional<Category> category = Optional.ofNullable(request.categoryId())
                 .map(id -> this.categoryRepository.findByIdOptional(id)
-                        .orElseThrow(() -> new NotFoundException("Kategorie nicht gefunden")));
+                        .orElseThrow(() -> new ResourceNotFoundException(ErrorCode.CATEGORY_NOT_FOUND)));
         booking.assignCategoryManually(category.orElse(null));
 
         final Optional<CategoryRule> rule = category

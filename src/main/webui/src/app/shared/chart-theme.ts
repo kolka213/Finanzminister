@@ -28,20 +28,35 @@ export function currentChartTheme(): ChartTheme {
   };
 }
 
-const euro = new Intl.NumberFormat('de-DE', { style: 'currency', currency: 'EUR' });
-const euroWhole = new Intl.NumberFormat('de-DE', { maximumFractionDigits: 0 });
-const euroCompact = new Intl.NumberFormat('de-DE', { notation: 'compact', maximumFractionDigits: 1 });
+const formatters = new Map<string, Intl.NumberFormat>();
+
+/** Cached number formats per locale and kind, so charts format numbers like the rest of the UI. */
+function euroFormat(locale: string, kind: 'full' | 'whole' | 'compact'): Intl.NumberFormat {
+  const id = `${locale}|${kind}`;
+  const cached = formatters.get(id);
+  if (cached) {
+    return cached;
+  }
+  const options: Intl.NumberFormatOptions =
+    kind === 'full'
+      ? { style: 'currency', currency: 'EUR' }
+      : kind === 'whole'
+        ? { style: 'currency', currency: 'EUR', maximumFractionDigits: 0 }
+        : { style: 'currency', currency: 'EUR', notation: 'compact', maximumFractionDigits: 1 };
+  const created = new Intl.NumberFormat(locale, options);
+  formatters.set(id, created);
+  return created;
+}
 
 /** Gleiche Schrift wie die Oberfläche, damit ECharts Beschriftungen korrekt vermisst. */
 export const CHART_FONT = "system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif";
 
-export function formatEuro(value: number): string {
-  return euro.format(value);
+export function formatEuro(value: number, locale: string): string {
+  return euroFormat(locale, 'full').format(value);
 }
 
-export function formatEuroShort(value: number): string {
-  const formatted = Math.abs(value) >= 100000 ? euroCompact.format(value) : euroWhole.format(value);
-  return `${formatted} €`;
+export function formatEuroShort(value: number, locale: string): string {
+  return euroFormat(locale, Math.abs(value) >= 100000 ? 'compact' : 'whole').format(value);
 }
 
 export function tooltipStyle(theme: ChartTheme): Record<string, unknown> {

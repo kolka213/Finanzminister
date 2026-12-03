@@ -1,54 +1,50 @@
-<h1>Konten</h1>
+<h1>{{ 'accounts.title' | t }}</h1>
 
 <section class="card">
-  <h2>Deine Konten</h2>
+  <h2>{{ 'accounts.yourAccounts' | t }}</h2>
   @if (error(); as message) {
     <p class="error" role="alert">{{ message }}</p>
   }
   @if (accounts().length === 0) {
-    <p class="muted">Noch keine Konten angelegt.</p>
+    <p class="muted">{{ 'accounts.empty' | t }}</p>
   } @else {
     <ul class="accounts">
       @for (account of accounts(); track account.id) {
         <li class="account">
           <div class="info">
             <div class="name">{{ account.name }}</div>
-            <div class="mono muted">{{ account.iban ?? 'ohne IBAN' }}</div>
-            <div class="format muted">{{ formatLabels[account.bankFormat] }}</div>
+            <div class="mono muted">{{ account.iban ?? ('accounts.withoutIban' | t) }}</div>
+            <div class="format muted">{{ 'bankFormat.' + account.bankFormat | t }}</div>
           </div>
           <label class="balance">
-            <span class="muted">Kontostand</span>
+            <span class="muted">{{ 'accounts.balance' | t }}</span>
             <input
               type="number"
               inputmode="decimal"
               step="0.01"
-              placeholder="aktuell in €"
+              [placeholder]="'accounts.balancePlaceholder' | t"
               [value]="account.balance ?? ''"
               (change)="saveBalance(account, $any($event.target).valueAsNumber)"
             />
             @if (account.balanceDate) {
-              <span class="muted small">Stand {{ account.balanceDate | date: 'dd.MM.yy' }}</span>
+              <span class="muted small">{{ 'common.asOf' | t: { date: (account.balanceDate | date: 'shortDate') } }}</span>
             }
           </label>
           <div class="actions">
             @if (account.bankFormat !== 'MANUAL') {
               <label class="upload" [class.busy]="importing() === account.id">
-                {{ importing() === account.id ? 'Importiere…' : 'CSV importieren' }}
+                {{ (importing() === account.id ? 'accounts.importing' : 'accounts.importCsv') | t }}
                 <input type="file" accept=".csv,text/csv" (change)="importFile(account, $event)" />
               </label>
             }
-            <button type="button" class="secondary" (click)="remove(account)">Löschen</button>
+            <button type="button" class="secondary" (click)="remove(account)">{{ 'common.delete' | t }}</button>
           </div>
           @if (importResults()[account.id]; as result) {
             <p class="result" role="status">
-              {{ result.imported }} neue Umsätze importiert
-              @if (result.duplicates > 0) {
-                , {{ result.duplicates }} schon vorhanden
-              }
-              @if (result.uncategorized > 0) {
-                , {{ result.uncategorized }} ohne Kategorie
-              }
-              · <a [routerLink]="['/umsaetze']" [queryParams]="{ accountId: account.id }">Umsätze ansehen</a>
+              {{ importSummary(result) }} ·
+              <a [routerLink]="['/umsaetze']" [queryParams]="{ accountId: account.id }">{{
+                'accounts.showBookings' | t
+              }}</a>
             </p>
           }
         </li>
@@ -58,24 +54,24 @@
 </section>
 
 <section class="card">
-  <h2>Neues Konto</h2>
+  <h2>{{ 'accounts.newAccount' | t }}</h2>
   <form [formGroup]="form" (ngSubmit)="submit()" class="account-form">
     <label>
-      Name
-      <input formControlName="name" placeholder="z. B. Girokonto Ospa" />
+      {{ 'accounts.name' | t }}
+      <input formControlName="name" [placeholder]="'accounts.namePlaceholder' | t" />
     </label>
     <label>
-      IBAN (optional)
+      {{ 'accounts.ibanOptional' | t }}
       <input formControlName="iban" placeholder="DE.." autocapitalize="characters" />
     </label>
     <label>
-      Importformat
+      {{ 'accounts.importFormat' | t }}
       <select formControlName="bankFormat">
         @for (format of formats; track format) {
-          <option [value]="format">{{ formatLabels[format] }}</option>
+          <option [value]="format">{{ 'bankFormat.' + format | t }}</option>
         }
       </select>
     </label>
-    <button type="submit">Anlegen</button>
+    <button type="submit">{{ 'accounts.create' | t }}</button>
   </form>
 </section>

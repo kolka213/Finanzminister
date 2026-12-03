@@ -1,11 +1,13 @@
 package de.finanzminister.importer;
 
+import de.finanzminister.common.ErrorCode;
 import java.math.BigDecimal;
 import java.math.RoundingMode;
 import java.time.LocalDate;
 import java.time.format.DateTimeFormatter;
 import java.time.format.DateTimeParseException;
 import java.util.Locale;
+import java.util.Map;
 import java.util.Optional;
 import java.util.regex.Pattern;
 
@@ -34,7 +36,7 @@ public final class ParseSupport {
         try {
             return new BigDecimal(raw.strip()).setScale(2, RoundingMode.HALF_UP);
         } catch (final NumberFormatException e) {
-            throw new ImportException("Ungültiger Betrag: " + raw, e);
+            throw new ImportException(ErrorCode.IMPORT_INVALID_AMOUNT, Map.of("value", raw), e);
         }
     }
 
@@ -42,7 +44,7 @@ public final class ParseSupport {
         try {
             return LocalDate.parse(raw.strip(), formatter);
         } catch (final DateTimeParseException e) {
-            throw new ImportException("Ungültiges Datum: " + raw, e);
+            throw new ImportException(ErrorCode.IMPORT_INVALID_DATE, Map.of("value", raw), e);
         }
     }
 

@@ -27,7 +27,7 @@ import java.util.stream.Stream;
 public class DashboardService {
 
     private static final String NOT_TRANSFER = "(c is null or c.kind <> :transfer)";
-    private static final String UNCATEGORIZED = "Ohne Kategorie";
+    private static final String UNCATEGORIZED = "Uncategorized";
     private static final String UNCATEGORIZED_COLOR = "#BDBDBD";
 
     private final AccountRepository accountRepository;
@@ -84,10 +84,10 @@ public class DashboardService {
 
     private List<CategorySpending> categorySpending(final LocalDate from, final LocalDate to) {
         return this.em().createQuery("""
-                        select c.id, c.name, c.color, sum(b.amount)
+                        select c.id, c.name, c.code, c.color, sum(b.amount)
                         from Booking b left join b.category c
                         where b.bookingDate between :from and :to and (c is null or c.kind = :expense)
-                        group by c.id, c.name, c.color
+                        group by c.id, c.name, c.code, c.color
                         """, Tuple.class)
                 .setParameter("from", from)
                 .setParameter("to", to)
@@ -95,8 +95,9 @@ public class DashboardService {
                 .getResultList().stream()
                 .map(row -> new CategorySpending(row.get(0, Long.class),
                         Optional.ofNullable(row.get(1, String.class)).orElse(UNCATEGORIZED),
-                        Optional.ofNullable(row.get(2, String.class)).orElse(UNCATEGORIZED_COLOR),
-                        row.get(3, BigDecimal.class).negate()))
+                        row.get(2, String.class),
+                        Optional.ofNullable(row.get(3, String.class)).orElse(UNCATEGORIZED_COLOR),
+                        row.get(4, BigDecimal.class).negate()))
                 .filter(spending -> spending.amount().signum() > 0)
                 .sorted(Comparator.comparing(CategorySpending::amount).reversed())
                 .toList();
