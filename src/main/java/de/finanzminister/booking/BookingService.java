@@ -1,0 +1,135 @@
+package de.finanzminister.booking;
+
+import de.finanzminister.category.Category;
+import de.finanzminister.category.CategoryRepository;
+import de.finanzminister.rule.CategorizationService;
+import de.finanzminister.rule.CategoryRule;
+import de.finanzminister.rule.RuleDto;
+import de.finanzminister.rule.RuleService;
+import de.finanzminister.rule.RuleSuggestion;
+import jakarta.enterprise.context.ApplicationScoped;
+import jakarta.persistence.EntityManager;
+import jakarta.persistence.Tuple;
+import jakarta.persistence.TypedQuery;
+import jakarta.transaction.Transactional;
+import jakarta.ws.rs.NotFoundException;
+import java.math.BigDecimal;
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Locale;
+import java.util.Map;
+import java.util.Optional;
+
+@ApplicationScoped
+public class BookingService {
+
+    private static final int MAX_PAGE_SIZE = 500;
+
+    private final BookingRepository bookingRepository;
+    private final CategoryRepository categoryRepository;
+    private final RuleService ruleService;
+    private final CategorizationService categorizationService;
+
+    public BookingService(final BookingRepository bookingRepository, final CategoryRepository categoryRepository,
+            final RuleService ruleService, final CategorizationService categorizationService) {
+        this.bookingRepository = bookingRepository;
+        this.categoryRepository = categoryRepository;
+        this.ruleService = ruleService;
+        this.categorizationService = categorizationService;
+    }
+
+    public BookingPage search(final BookingFilter filter, final int page, final int size) {
+        final int pageSize = Math.clamp(size, 1, MAX_PAGE_SIZE);
+        final int pageIndex = Math.max(page, 0);
+        final Where where = Where.of(filter);
+        final EntityManager em = this.bookingRepository.getEntityManager();
+
+        final TypedQuery<Booking> query = em.createQuery(
+                "select b from Booking b join fetch b.account left join fetch b.category"
+                        + where.clause() + " order by b.bookingDate desc, b.id desc",
+                Booking.class);
+        where.params().forEach(query::setParameter);
+        final List<BookingDto> items = query
+                .setFirstResult(pageIndex * pageSize)
+                .setMaxResults(pageSize)
+                .getResultList().stream()
+                .map(BookingDto::from)
+                .toList();
+
+        final TypedQuery<Tuple> totals = em.createQuery(
+                "select count(b), "
+                        + "coalesce(sum(case when b.amount > 0 then b.amount else 0 end), 0), "
+                        + "coalesce(sum(case when b.amount < 0 then b.amount else 0 end), 0) "
+                        + "from Booking b left join b.category" + where.clause(),
+                Tuple.class);
+        where.params().forEach(totals::setParameter);
+        final Tuple result = totals.getSingleResult();
+
+        return new BookingPage(items, result.get(0, Long.class), pageIndex, pageSize,
+                result.get(1, BigDecimal.class), result.get(2, BigDecimal.class));
+    }
+
+    @Transactional
+    public AssignCategoryResult assignCategory(final long bookingId, final AssignCategoryRequest request) {
+        final Booking booking = this.bookingRepository.findByIdOptional(bookingId)
+                .orElseThrow(() -> new NotFoundException("Umsatz nicht gefunden"));
+        final Optional<Category> category = Optional.ofNullable(request.categoryId())
+                .map(id -> this.categoryRepository.findByIdOptional(id)
+                        .orElseThrow(() -> new NotFoundException("Kategorie nicht gefunden")));
+        booking.assignCategoryManually(category.orElse(null));
+
+        final Optional<CategoryRule> rule = category
+                .filter(selected -> request.createRule())
+                .flatMap(selected -> RuleSuggestion.forBooking(booking)
+                        .map(suggestion -> this.ruleService.upsert(suggestion, selected)));
+        final int recategorized = rule
+                .map(created -> {
+                    this.bookingRepository.flush();
+                    return this.categorizationService.recategorizeAll();
+                })
+                .orElse(0);
+        return new AssignCategoryResult(BookingDto.from(booking), rule.map(RuleDto::from).orElse(null),
+                recategorized);
+    }
+
+    /**
+     * Baut die WHERE-Klausel samt Parametern aus dem Filter.
+     */
+    private record Where(String clause, Map<String, Object> params) {
+
+        static Where of(final BookingFilter filter) {
+            final List<String> conditions = new ArrayList<>();
+            final Map<String, Object> params = new HashMap<>();
+            filter.accountId().ifPresent(id -> {
+                conditions.add("b.account.id = :accountId");
+                params.put("accountId", id);
+            });
+            if (filter.uncategorized()) {
+                conditions.add("b.category is null");
+            } else {
+                filter.categoryId().ifPresent(id -> {
+                    conditions.add("b.category.id = :categoryId");
+                    params.put("categoryId", id);
+                });
+            }
+            filter.from().ifPresent(from -> {
+                conditions.add("b.bookingDate >= :from");
+                params.put("from", from);
+            });
+            filter.to().ifPresent(to -> {
+                conditions.add("b.bookingDate <= :to");
+                params.put("to", to);
+            });
+            filter.search()
+                    .map(String::strip)
+                    .filter(text -> !text.isEmpty())
+                    .ifPresent(text -> {
+                        conditions.add("(lower(b.counterpartyName) like :search or lower(b.purpose) like :search)");
+                        params.put("search", "%" + text.toLowerCase(Locale.ROOT) + "%");
+                    });
+            final String clause = conditions.isEmpty() ? "" : " where " + String.join(" and ", conditions);
+            return new Where(clause, params);
+        }
+    }
+}

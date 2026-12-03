@@ -1,0 +1,96 @@
+package de.finanzminister.importer;
+
+import de.finanzminister.account.Account;
+import de.finanzminister.account.AccountRepository;
+import de.finanzminister.booking.Booking;
+import de.finanzminister.booking.BookingRepository;
+import de.finanzminister.rule.CategorizationService;
+import jakarta.enterprise.context.ApplicationScoped;
+import jakarta.enterprise.inject.Instance;
+import jakarta.transaction.Transactional;
+import jakarta.ws.rs.NotFoundException;
+import java.io.InputStream;
+import java.time.LocalDate;
+import java.util.Comparator;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.Set;
+
+@ApplicationScoped
+public class ImportService {
+
+    private final AccountRepository accountRepository;
+    private final BookingRepository bookingRepository;
+    private final CategorizationService categorizationService;
+    private final Instance<BookingParser> parsers;
+
+    public ImportService(final AccountRepository accountRepository, final BookingRepository bookingRepository,
+            final CategorizationService categorizationService, final Instance<BookingParser> parsers) {
+        this.accountRepository = accountRepository;
+        this.bookingRepository = bookingRepository;
+        this.categorizationService = categorizationService;
+        this.parsers = parsers;
+    }
+
+    @Transactional
+    public ImportResult importFile(final long accountId, final InputStream input) {
+        final Account account = this.accountRepository.findByIdOptional(accountId)
+                .orElseThrow(() -> new NotFoundException("Konto nicht gefunden"));
+        final BookingParser parser = this.parsers.stream()
+                .filter(candidate -> candidate.format() == account.getBankFormat())
+                .findFirst()
+                .orElseThrow(() -> new ImportException("Für dieses Konto ist kein Importformat hinterlegt"));
+
+        final List<ParsedBooking> parsed = parser.parse(input);
+        if (parsed.isEmpty()) {
+            return new ImportResult(0, 0, 0, 0, 0);
+        }
+
+        final LocalDate from = parsed.stream().map(ParsedBooking::bookingDate)
+                .min(Comparator.naturalOrder()).orElseThrow();
+        final LocalDate to = parsed.stream().map(ParsedBooking::bookingDate)
+                .max(Comparator.naturalOrder()).orElseThrow();
+        final int pendingReplaced = (int) this.bookingRepository.deletePending(accountId, from, to);
+        this.bookingRepository.flush();
+
+        final Set<String> existing = this.bookingRepository.fingerprints(accountId);
+        final Map<String, Integer> occurrences = new HashMap<>();
+        final CategorizationService.Categorizer categorizer = this.categorizationService.newCategorizer();
+
+        final List<Booking> created = parsed.stream()
+                .map(booking -> new FingerprintedBooking(booking,
+                        Fingerprint.of(booking, occurrences.merge(Fingerprint.baseOf(booking), 1, Integer::sum))))
+                .filter(candidate -> existing.add(candidate.fingerprint()))
+                .map(candidate -> this.toEntity(account, candidate))
+                .toList();
+
+        created.forEach(categorizer::apply);
+        this.bookingRepository.persist(created);
+
+        final int uncategorized = (int) created.stream().filter(booking -> booking.getCategory().isEmpty()).count();
+        return new ImportResult(parsed.size(), created.size(), parsed.size() - created.size(), pendingReplaced,
+                uncategorized);
+    }
+
+    private Booking toEntity(final Account account, final FingerprintedBooking candidate) {
+        final ParsedBooking parsed = candidate.booking();
+        final Booking booking = new Booking(account, parsed.bookingDate(), parsed.amount(), parsed.status(),
+                candidate.fingerprint());
+        booking.setValueDate(parsed.valueDate());
+        booking.setCurrency(parsed.currency());
+        booking.setBookingText(ParseSupport.truncate(parsed.bookingText(), 80));
+        booking.setPurpose(parsed.purpose());
+        booking.setCounterpartyName(ParseSupport.truncate(parsed.counterpartyName(), 200));
+        booking.setCounterpartyIban(parsed.counterpartyIban());
+        booking.setCounterpartyBic(parsed.counterpartyBic());
+        booking.setCreditorId(ParseSupport.truncate(parsed.creditorId(), 40));
+        booking.setMandateReference(ParseSupport.truncate(parsed.mandateReference(), 80));
+        booking.setEndToEndReference(ParseSupport.truncate(parsed.endToEndReference(), 80));
+        booking.setMccCode(ParseSupport.truncate(parsed.mccCode(), 4));
+        return booking;
+    }
+
+    private record FingerprintedBooking(ParsedBooking booking, String fingerprint) {
+    }
+}

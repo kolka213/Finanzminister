@@ -68,6 +68,10 @@ public class CategoryRule {
         return this.category;
     }
 
+    public void setCategory(final Category category) {
+        this.category = category;
+    }
+
     public RuleField getField() {
         return this.field;
     }

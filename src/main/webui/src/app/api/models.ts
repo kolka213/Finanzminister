@@ -30,3 +30,70 @@ export const BANK_FORMAT_LABELS: Record<BankFormat, string> = {
   TRADE_REPUBLIC_CSV: 'Trade Republic (CSV)',
   MANUAL: 'Manuell',
 };
+
+export type BookingStatus = 'BOOKED' | 'PENDING';
+
+export interface Booking {
+  id: number;
+  accountId: number;
+  accountName: string;
+  bookingDate: string;
+  valueDate: string | null;
+  amount: number;
+  currency: string;
+  bookingText: string | null;
+  purpose: string | null;
+  counterpartyName: string | null;
+  counterpartyIban: string | null;
+  creditorId: string | null;
+  mccCode: string | null;
+  status: BookingStatus;
+  categoryId: number | null;
+  categoryName: string | null;
+  categoryColor: string | null;
+  categoryManual: boolean;
+}
+
+export interface BookingPage {
+  items: Booking[];
+  totalCount: number;
+  page: number;
+  size: number;
+  income: number;
+  expenses: number;
+}
+
+export interface BookingQuery {
+  accountId?: number | null;
+  categoryId?: number | null;
+  uncategorized?: boolean;
+  from?: string | null;
+  to?: string | null;
+  search?: string | null;
+  page?: number;
+  size?: number;
+}
+
+export interface ImportResult {
+  total: number;
+  imported: number;
+  duplicates: number;
+  pendingReplaced: number;
+  uncategorized: number;
+}
+
+export interface Rule {
+  id: number;
+  categoryId: number;
+  categoryName: string;
+  field: string;
+  matchType: string;
+  pattern: string;
+  priority: number;
+}
+
+export interface AssignCategoryResult {
+  booking: Booking;
+  rule: Rule | null;
+  recategorized: number;
+}

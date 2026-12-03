@@ -1,0 +1,102 @@
+import { CurrencyPipe, DatePipe } from '@angular/common';
+import { Component, OnInit, computed, inject, signal } from '@angular/core';
+import { FormsModule } from '@angular/forms';
+import { ActivatedRoute } from '@angular/router';
+import { AccountService } from '../../api/account.service';
+import { BookingService } from '../../api/booking.service';
+import { CategoryService } from '../../api/category.service';
+import { Account, Booking, BookingPage, Category } from '../../api/models';
+
+const UNCATEGORIZED = 'none';
+const PAGE_SIZE = 50;
+
+@Component({
+  selector: 'app-bookings',
+  imports: [FormsModule, CurrencyPipe, DatePipe],
+  templateUrl: './bookings.html',
+  styleUrl: './bookings.scss',
+})
+export class BookingsPage implements OnInit {
+  private readonly bookingService = inject(BookingService);
+  private readonly accountService = inject(AccountService);
+  private readonly categoryService = inject(CategoryService);
+  private readonly route = inject(ActivatedRoute);
+
+  protected readonly uncategorizedValue = UNCATEGORIZED;
+  protected readonly accounts = signal<Account[]>([]);
+  protected readonly categories = signal<Category[]>([]);
+  protected readonly result = signal<BookingPage | null>(null);
+  protected readonly notice = signal<string | null>(null);
+
+  protected accountId: number | null = null;
+  protected category: string = '';
+  protected month: string = '';
+  protected search: string = '';
+  protected page = 0;
+
+  protected readonly pageCount = computed(() => {
+    const current = this.result();
+    return current ? Math.max(1, Math.ceil(current.totalCount / current.size)) : 1;
+  });
+
+  ngOnInit(): void {
+    this.accountService.list().subscribe((accounts) => this.accounts.set(accounts));
+    this.categoryService.list().subscribe((categories) => this.categories.set(categories));
+    const params = this.route.snapshot.queryParamMap;
+    this.accountId = params.has('accountId') ? Number(params.get('accountId')) : null;
+    this.category = params.get('category') ?? '';
+    this.reload();
+  }
+
+  protected filterChanged(): void {
+    this.page = 0;
+    this.reload();
+  }
+
+  protected goTo(page: number): void {
+    this.page = page;
+    this.reload();
+  }
+
+  protected changeCategory(booking: Booking, value: string): void {
+    const categoryId = value === '' ? null : Number(value);
+    this.bookingService.assignCategory(booking.id, categoryId, categoryId !== null).subscribe((result) => {
+      if (result.rule) {
+        const others = result.recategorized > 0 ? `, ${result.recategorized} Umsätze angepasst` : '';
+        this.notice.set(`Regel gespeichert: „${result.rule.pattern}“ → ${result.rule.categoryName}${others}`);
+      } else {
+        this.notice.set(null);
+      }
+      this.reload();
+    });
+  }
+
+  protected title(booking: Booking): string {
+    return booking.counterpartyName ?? booking.bookingText ?? 'Unbekannt';
+  }
+
+  private reload(): void {
+    const [from, to] = this.monthRange();
+    this.bookingService
+      .search({
+        accountId: this.accountId,
+        categoryId: this.category && this.category !== UNCATEGORIZED ? Number(this.category) : null,
+        uncategorized: this.category === UNCATEGORIZED,
+        from,
+        to,
+        search: this.search,
+        page: this.page,
+        size: PAGE_SIZE,
+      })
+      .subscribe((page) => this.result.set(page));
+  }
+
+  private monthRange(): [string | null, string | null] {
+    if (!this.month) {
+      return [null, null];
+    }
+    const [year, month] = this.month.split('-').map(Number);
+    const lastDay = new Date(year, month, 0).getDate();
+    return [`${this.month}-01`, `${this.month}-${String(lastDay).padStart(2, '0')}`];
+  }
+}
