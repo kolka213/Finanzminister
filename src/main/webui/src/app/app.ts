@@ -1,5 +1,9 @@
-import { Component } from '@angular/core';
-import { RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
+import { Component, DestroyRef, HostListener, inject, signal } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { ActivatedRoute, NavigationEnd, Router, RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
+import { filter } from 'rxjs';
+
+const DESKTOP_QUERY = '(min-width: 900px)';
 
 @Component({
   imports: [RouterOutlet, RouterLink, RouterLinkActive],
@@ -8,11 +12,71 @@ import { RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
   templateUrl: './app.html',
 })
 export class App {
+  private readonly router = inject(Router);
+  private readonly route = inject(ActivatedRoute);
+
   protected readonly navigation = [
-    { path: '/dashboard', label: 'Dashboard' },
-    { path: '/umsaetze', label: 'Umsätze' },
-    { path: '/vertraege', label: 'Verträge' },
-    { path: '/budgets', label: 'Budgets' },
-    { path: '/konten', label: 'Konten' },
+    { path: '/dashboard', label: 'Dashboard', icon: 'M3 13h8V3H3v10zm0 8h8v-6H3v6zm10 0h8V11h-8v10zm0-18v6h8V3h-8z' },
+    { path: '/umsaetze', label: 'Umsätze', icon: 'M4 6h16v2H4V6zm0 5h16v2H4v-2zm0 5h10v2H4v-2z' },
+    {
+      path: '/vertraege',
+      label: 'Verträge',
+      icon: 'M6 2h9l5 5v15H6V2zm8 1.5V8h4.5L14 3.5zM8 12h10v2H8v-2zm0 4h10v2H8v-2z',
+    },
+    {
+      path: '/budgets',
+      label: 'Budgets',
+      icon: 'M12 2a10 10 0 1 0 10 10h-10V2zm2 0v8h8a10 10 0 0 0-8-8z',
+    },
+    {
+      path: '/konten',
+      label: 'Konten',
+      icon: 'M2 8l10-5 10 5v2H2V8zm2 4h3v6H4v-6zm6.5 0h3v6h-3v-6zm6.5 0h3v6h-3v-6zM2 20h20v2H2v-2z',
+    },
   ];
+
+  /** Auf kleinen Bildschirmen: Menü als ausfahrbare Seitenleiste. */
+  protected readonly menuOpen = signal(false);
+  /** Auf großen Bildschirmen: Seitenleiste eingeklappt (nur Symbole). */
+  protected readonly collapsed = signal(false);
+  protected readonly pageTitle = signal('');
+
+  private readonly desktop = window.matchMedia?.(DESKTOP_QUERY);
+
+  constructor() {
+    this.router.events
+      .pipe(
+        filter((event) => event instanceof NavigationEnd),
+        takeUntilDestroyed(inject(DestroyRef)),
+      )
+      .subscribe(() => {
+        this.menuOpen.set(false);
+        this.pageTitle.set(this.currentTitle());
+      });
+  }
+
+  protected toggleMenu(): void {
+    if (this.desktop?.matches) {
+      this.collapsed.update((value) => !value);
+    } else {
+      this.menuOpen.update((value) => !value);
+    }
+  }
+
+  protected closeMenu(): void {
+    this.menuOpen.set(false);
+  }
+
+  @HostListener('document:keydown.escape')
+  protected onEscape(): void {
+    this.closeMenu();
+  }
+
+  private currentTitle(): string {
+    let route = this.route.snapshot;
+    while (route.firstChild) {
+      route = route.firstChild;
+    }
+    return typeof route.title === 'string' ? route.title : '';
+  }
 }

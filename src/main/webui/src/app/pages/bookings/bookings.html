@@ -1,43 +1,68 @@
 <h1>Umsätze</h1>
 
 <section class="card filters">
-  <label>
-    Konto
-    <select [(ngModel)]="accountId" (ngModelChange)="filterChanged()">
-      <option [ngValue]="null">Alle Konten</option>
-      @for (account of accounts(); track account.id) {
-        <option [ngValue]="account.id">{{ account.name }}</option>
+  <div class="search-row">
+    <input
+      type="search"
+      class="search"
+      [(ngModel)]="search"
+      (ngModelChange)="filterChanged()"
+      placeholder="Empfänger, Zweck suchen"
+      aria-label="Suche"
+    />
+    <button
+      type="button"
+      class="secondary filter-toggle"
+      (click)="filtersOpen.set(!filtersOpen())"
+      [attr.aria-expanded]="filtersOpen()"
+      aria-controls="booking-filters"
+    >
+      Filter
+      @if (activeFilters() > 0) {
+        <span class="count">{{ activeFilters() }}</span>
       }
-    </select>
-  </label>
-  <label>
-    Kategorie
-    <select [(ngModel)]="category" (ngModelChange)="filterChanged()">
-      <option value="">Alle Kategorien</option>
-      <option [value]="uncategorizedValue">Ohne Kategorie</option>
-      @for (cat of categories(); track cat.id) {
-        <option [value]="cat.id">{{ cat.name }}</option>
-      }
-    </select>
-  </label>
-  <label>
-    Monat
-    <input type="month" [(ngModel)]="month" (ngModelChange)="filterChanged()" />
-  </label>
-  <label class="search">
-    Suche
-    <input type="search" [(ngModel)]="search" (ngModelChange)="filterChanged()" placeholder="Empfänger oder Verwendungszweck" />
-  </label>
+    </button>
+  </div>
+
+  <div id="booking-filters" class="filter-fields" [class.open]="filtersOpen()">
+    <label>
+      Konto
+      <select [(ngModel)]="accountId" (ngModelChange)="filterChanged()">
+        <option [ngValue]="null">Alle Konten</option>
+        @for (account of accounts(); track account.id) {
+          <option [ngValue]="account.id">{{ account.name }}</option>
+        }
+      </select>
+    </label>
+    <label>
+      Kategorie
+      <select [(ngModel)]="category" (ngModelChange)="filterChanged()">
+        <option value="">Alle Kategorien</option>
+        <option [value]="uncategorizedValue">Ohne Kategorie</option>
+        @for (cat of categories(); track cat.id) {
+          <option [value]="cat.id">{{ cat.name }}</option>
+        }
+      </select>
+    </label>
+    <label>
+      Monat
+      <input type="month" [(ngModel)]="month" (ngModelChange)="filterChanged()" />
+    </label>
+    @if (activeFilters() > 0) {
+      <button type="button" class="secondary reset" (click)="resetFilters()">Filter zurücksetzen</button>
+    }
+  </div>
+
   @if (contractId !== null) {
     <div class="chip">
       Nur Zahlungen eines Vertrags
-      <button type="button" class="secondary" (click)="clearContract()">Filter entfernen</button>
+      <button type="button" class="secondary" (click)="clearContract()">Entfernen</button>
     </div>
   }
 </section>
 
 @if (result(); as page) {
-  <section class="summary">
+  <section class="tiles">
     <div class="stat">
       <span class="muted">Einnahmen</span>
       <strong class="positive">{{ page.income | currency: 'EUR' }}</strong>
@@ -57,57 +82,54 @@
   </section>
 
   @if (notice(); as message) {
-    <p class="notice">{{ message }}</p>
+    <p class="notice" role="status">{{ message }}</p>
   }
 
   <section class="card list">
     @if (page.items.length === 0) {
       <p class="muted">Keine Umsätze gefunden. Importiere eine Datei unter „Konten“.</p>
     } @else {
-      <table>
-        <thead>
-          <tr>
-            <th>Datum</th>
-            <th>Empfänger / Zweck</th>
-            <th>Kategorie</th>
-            <th class="amount">Betrag</th>
-          </tr>
-        </thead>
-        <tbody>
-          @for (booking of page.items; track booking.id) {
-            <tr>
-              <td class="date">{{ booking.bookingDate | date: 'dd.MM.yy' }}</td>
-              <td class="details">
-                <div class="title">
-                  {{ title(booking) }}
-                  @if (booking.status === 'PENDING') {
-                    <span class="badge">vorgemerkt</span>
-                  }
-                </div>
-                <div class="purpose muted" [title]="booking.purpose ?? ''">{{ booking.purpose }}</div>
-                <div class="account muted">{{ booking.accountName }}</div>
-              </td>
-              <td>
-                <div class="category">
-                  <span class="dot" [style.background]="booking.categoryColor ?? 'transparent'"></span>
-                  <select
-                    [ngModel]="booking.categoryId === null ? '' : '' + booking.categoryId"
-                    (ngModelChange)="changeCategory(booking, $event)"
-                  >
-                    <option value="">Ohne Kategorie</option>
-                    @for (cat of categories(); track cat.id) {
-                      <option [value]="'' + cat.id">{{ cat.name }}</option>
-                    }
-                  </select>
-                </div>
-              </td>
-              <td class="amount" [class.positive]="booking.amount > 0" [class.negative]="booking.amount < 0">
-                {{ booking.amount | currency: booking.currency }}
-              </td>
-            </tr>
-          }
-        </tbody>
-      </table>
+      <div class="list-head" aria-hidden="true">
+        <span>Datum</span>
+        <span>Empfänger / Zweck</span>
+        <span>Kategorie</span>
+        <span class="amount">Betrag</span>
+      </div>
+      <ul class="bookings">
+        @for (booking of page.items; track booking.id) {
+          <li class="booking">
+            <span class="date">{{ booking.bookingDate | date: 'dd.MM.yy' }}</span>
+            <div class="details">
+              <div class="title">
+                {{ title(booking) }}
+                @if (booking.status === 'PENDING') {
+                  <span class="badge">vorgemerkt</span>
+                }
+              </div>
+              @if (booking.purpose) {
+                <div class="purpose muted" [title]="booking.purpose">{{ booking.purpose }}</div>
+              }
+              <div class="account muted">{{ booking.accountName }}</div>
+            </div>
+            <span class="amount" [class.positive]="booking.amount > 0" [class.negative]="booking.amount < 0">
+              {{ booking.amount | currency: booking.currency }}
+            </span>
+            <div class="category">
+              <span class="dot" [style.background]="booking.categoryColor ?? 'transparent'"></span>
+              <select
+                [attr.aria-label]="'Kategorie für ' + title(booking)"
+                [ngModel]="booking.categoryId === null ? '' : '' + booking.categoryId"
+                (ngModelChange)="changeCategory(booking, $event)"
+              >
+                <option value="">Ohne Kategorie</option>
+                @for (cat of categories(); track cat.id) {
+                  <option [value]="'' + cat.id">{{ cat.name }}</option>
+                }
+              </select>
+            </div>
+          </li>
+        }
+      </ul>
       <div class="pager">
         <button type="button" class="secondary" [disabled]="page.page === 0" (click)="goTo(page.page - 1)">Zurück</button>
         <span class="muted">Seite {{ page.page + 1 }} von {{ pageCount() }}</span>

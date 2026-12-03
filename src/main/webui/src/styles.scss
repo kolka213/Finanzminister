@@ -41,8 +41,8 @@ body {
 }
 
 h1 {
-  font-size: 1.6rem;
-  margin: 0 0 16px;
+  font-size: 1.35rem;
+  margin: 0 0 12px;
 }
 
 h2 {
@@ -54,25 +54,30 @@ h2 {
   background: var(--surface);
   border: 1px solid var(--border);
   border-radius: 12px;
-  padding: 20px;
-  margin-bottom: 16px;
+  padding: 14px;
+  margin-bottom: 12px;
 }
 
 .muted {
   color: var(--muted);
 }
 
+// Mindestens 16 px Schrift in Eingabefeldern, sonst zoomt iOS beim Antippen hinein.
 input,
 select {
+  min-height: 44px;
   padding: 8px 10px;
+  font-size: 16px;
   border: 1px solid var(--border);
   border-radius: 8px;
   background: var(--bg);
   color: var(--text);
-  font: inherit;
+  font-family: inherit;
+  max-width: 100%;
 }
 
 button {
+  min-height: 44px;
   padding: 8px 16px;
   border: none;
   border-radius: 8px;
@@ -108,4 +113,94 @@ table {
 
 a {
   color: var(--accent);
+}
+
+// Kennzahlen-Kacheln: auf dem Handy zwei nebeneinander, auf großen Bildschirmen in einer Reihe
+.tiles {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+  margin-bottom: 12px;
+}
+
+.stat {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 10px 12px;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+
+  span {
+    font-size: 0.8rem;
+  }
+
+  strong {
+    font-size: 1.1rem;
+    font-variant-numeric: tabular-nums;
+    overflow-wrap: anywhere;
+  }
+}
+
+.page-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 12px;
+
+  h1 {
+    margin: 0;
+  }
+}
+
+.positive {
+  color: var(--positive);
+}
+
+.negative {
+  color: var(--negative);
+}
+
+@media (min-width: 700px) {
+  h1 {
+    font-size: 1.6rem;
+    margin-bottom: 16px;
+  }
+
+  .card {
+    padding: 20px;
+    margin-bottom: 16px;
+  }
+
+  .tiles {
+    grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+    gap: 12px;
+    margin-bottom: 16px;
+  }
+
+  .stat {
+    padding: 12px 16px;
+
+    span {
+      font-size: 0.9rem;
+    }
+
+    strong {
+      font-size: 1.3rem;
+    }
+  }
+
+  input,
+  select,
+  button {
+    min-height: 38px;
+  }
+
+  input,
+  select {
+    font-size: 0.95rem;
+  }
 }
