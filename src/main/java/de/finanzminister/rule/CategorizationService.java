@@ -14,9 +14,9 @@ import java.util.Set;
 import java.util.stream.Collectors;
 
 /**
- * Ordnet Umsätzen automatisch eine Kategorie zu.
- * Überweisungen zwischen eigenen Konten werden immer als Umbuchung erkannt,
- * danach gilt die erste passende Regel. Manuell gesetzte Kategorien bleiben unverändert.
+ * Assigns a category to bookings automatically.
+ * Transfers between own accounts are always detected as internal transfers,
+ * after that the first matching rule applies. Manually set categories stay unchanged.
  */
 @ApplicationScoped
 public class CategorizationService {
@@ -38,7 +38,7 @@ public class CategorizationService {
     }
 
     /**
-     * Erstellt einen Kategorisierer mit dem aktuellen Stand der Regeln und eigenen Konten.
+     * Creates a categorizer with the current rules and own accounts.
      */
     public Categorizer newCategorizer() {
         final Set<String> ownIbans = this.accountRepository.listAll().stream()
@@ -50,9 +50,9 @@ public class CategorizationService {
     }
 
     /**
-     * Kategorisiert alle nicht manuell zugeordneten Umsätze neu.
+     * Recategorizes all bookings that were not assigned manually.
      *
-     * @return Anzahl der Umsätze, deren Kategorie sich geändert hat
+     * @return number of bookings whose category changed
      */
     @Transactional
     public int recategorizeAll() {
@@ -86,7 +86,7 @@ public class CategorizationService {
         }
 
         /**
-         * Ausgabenkategorien passen nur zu Abbuchungen, Einnahmekategorien nur zu Gutschriften.
+         * Expense categories only match debits, income categories only match credits.
          */
         private List<CategoryRule> rulesFittingDirection(final Booking booking) {
             final int sign = booking.getAmount().signum();
@@ -100,9 +100,9 @@ public class CategorizationService {
         }
 
         /**
-         * Setzt die passende Kategorie, sofern der Umsatz nicht manuell kategorisiert wurde.
+         * Sets the matching category unless the booking was categorized manually.
          *
-         * @return {@code true}, wenn sich die Kategorie geändert hat
+         * @return {@code true} if the category changed
          */
         public boolean apply(final Booking booking) {
             if (booking.isCategoryManual()) {

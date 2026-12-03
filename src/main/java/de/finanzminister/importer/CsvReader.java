@@ -15,8 +15,8 @@ import java.util.stream.Collectors;
 import java.util.stream.IntStream;
 
 /**
- * Kleiner CSV-Leser für Bankexporte: Trennzeichen frei wählbar, Felder in Anführungszeichen,
- * verdoppelte Anführungszeichen als Escape. Zeilenumbrüche innerhalb von Feldern werden unterstützt.
+ * Small CSV reader for bank exports: configurable separator, quoted fields,
+ * doubled quotes as escape. Line breaks inside fields are supported.
  */
 public final class CsvReader {
 
@@ -32,7 +32,7 @@ public final class CsvReader {
     }
 
     /**
-     * Liest die Datei und liefert jede Datenzeile als Map von Spaltenname auf Wert.
+     * Reads the file and returns each data row as a map from column name to value.
      */
     public List<Row> read(final InputStream input) {
         try (BufferedReader reader = new BufferedReader(new InputStreamReader(input, this.charset))) {
@@ -99,7 +99,7 @@ public final class CsvReader {
     }
 
     /**
-     * Eine Datenzeile. Leere Felder werden als leeres {@link Optional} geliefert.
+     * A data row. Empty fields are returned as an empty {@link Optional}.
      */
     public record Row(Map<String, String> values) {
 

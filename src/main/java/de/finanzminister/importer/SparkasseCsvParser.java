@@ -10,8 +10,8 @@ import java.time.format.DateTimeFormatter;
 import java.util.List;
 
 /**
- * Liest den Export "Excel (CSV-CAMT V2)" von Sparkassen, z. B. der Ospa.
- * Die Datei ist in Windows-1252 kodiert und nutzt Semikolon als Trennzeichen.
+ * Reads the "Excel (CSV-CAMT V2)" export of Sparkassen, e.g. Ospa.
+ * The file is encoded in Windows-1252 and uses a semicolon as separator.
  */
 @ApplicationScoped
 public class SparkasseCsvParser implements BookingParser {

@@ -5,8 +5,8 @@ import java.math.BigDecimal;
 import java.time.LocalDate;
 
 /**
- * @param balance     Kontostand laut Bank
- * @param balanceDate Stichtag des Kontostands, Standard ist heute
+ * @param balance     balance according to the bank
+ * @param balanceDate reference date of the balance, defaults to today
  */
 public record UpdateBalanceRequest(@NotNull BigDecimal balance, LocalDate balanceDate) {
 }

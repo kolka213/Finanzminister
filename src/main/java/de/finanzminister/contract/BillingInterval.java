@@ -7,7 +7,7 @@ import java.util.Arrays;
 import java.util.Optional;
 
 /**
- * Abrechnungsintervall eines Vertrags mit typischem Abstand zwischen zwei Abbuchungen in Tagen.
+ * Billing interval of a contract with the typical gap between two debits in days.
  */
 public enum BillingInterval {
     WEEKLY(7, 5, 9, 52, 12),
@@ -54,7 +54,7 @@ public enum BillingInterval {
     }
 
     /**
-     * Rechnet einen Betrag pro Intervall auf einen Monatsbetrag um.
+     * Converts an amount per interval into a monthly amount.
      */
     public BigDecimal toMonthly(final BigDecimal amount) {
         return amount.multiply(BigDecimal.valueOf(this.perMonthNumerator))

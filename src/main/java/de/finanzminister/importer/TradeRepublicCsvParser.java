@@ -15,9 +15,9 @@ import java.util.regex.Pattern;
 import java.util.stream.Stream;
 
 /**
- * Liest den Transaktionsexport von Trade Republic (CSV, UTF-8, Komma als Trennzeichen).
- * Wertpapierkäufe und -verkäufe werden als Geldbewegung des Verrechnungskontos übernommen,
- * inklusive Gebühren und Steuern.
+ * Reads the Trade Republic transaction export (CSV, UTF-8, comma as separator).
+ * Securities purchases and sales are taken over as cash movements of the clearing account,
+ * including fees and taxes.
  */
 @ApplicationScoped
 public class TradeRepublicCsvParser implements BookingParser {

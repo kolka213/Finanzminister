@@ -6,8 +6,8 @@ import java.time.LocalDate;
 import java.util.Optional;
 
 /**
- * Ein Umsatz, wie er aus einer Exportdatei gelesen wurde, bevor er gespeichert wird.
- * Optionale Werte sind {@code null}; die Zugriffsmethoden mit {@code Optional} sind dafür gedacht.
+ * A booking as read from an export file, before it is stored.
+ * Optional values are {@code null}; use the accessor methods returning {@code Optional} for them.
  */
 public record ParsedBooking(
         LocalDate bookingDate,

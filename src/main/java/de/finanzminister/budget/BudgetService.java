@@ -68,7 +68,7 @@ public class BudgetService {
     }
 
     /**
-     * Nettoausgaben je Kategorie im Monat, mindestens 0.
+     * Net spending per category in the month, at least 0.
      */
     private Map<Long, BigDecimal> spentByCategory(final YearMonth month) {
         return this.budgetRepository.getEntityManager()

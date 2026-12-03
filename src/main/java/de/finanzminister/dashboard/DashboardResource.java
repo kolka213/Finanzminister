@@ -18,8 +18,8 @@ public class DashboardResource {
     }
 
     /**
-     * @param from erster Monat, z. B. {@code 2026-01}; Standard sind die letzten zwölf Monate
-     * @param to   letzter Monat; Standard ist der aktuelle Monat
+     * @param from first month, e.g. {@code 2026-01}; defaults to the last twelve months
+     * @param to   last month; defaults to the current month
      */
     @GET
     public Dashboard dashboard(@QueryParam("from") final String from, @QueryParam("to") final String to) {

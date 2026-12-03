@@ -1,7 +1,7 @@
 package de.finanzminister.rule;
 
 /**
- * Feld eines Umsatzes, auf das eine Kategorisierungsregel angewendet wird.
+ * Field of a booking that a categorization rule is applied to.
  */
 public enum RuleField {
     COUNTERPARTY_NAME,

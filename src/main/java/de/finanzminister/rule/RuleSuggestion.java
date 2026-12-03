@@ -6,8 +6,8 @@ import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
 /**
- * Leitet aus einem manuell kategorisierten Umsatz eine passende Regel ab.
- * Bei Zahlungsdienstleistern wie PayPal zählt der Händler im Verwendungszweck, nicht der Empfänger.
+ * Derives a matching rule from a manually categorized booking.
+ * For payment service providers like PayPal, the merchant in the reference text counts, not the payee.
  */
 public record RuleSuggestion(RuleField field, MatchType matchType, String pattern) {
 

@@ -11,7 +11,7 @@ public record CreateAccountRequest(
         @NotNull BankFormat bankFormat) {
 
     /**
-     * Entfernt Leerzeichen und vereinheitlicht die Schreibweise der IBAN.
+     * Removes spaces and normalizes the spelling of the IBAN.
      */
     public CreateAccountRequest normalized() {
         return new CreateAccountRequest(this.name.strip(), Iban.normalize(this.iban).orElse(null), this.bankFormat);

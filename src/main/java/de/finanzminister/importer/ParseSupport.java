@@ -12,7 +12,7 @@ import java.util.Optional;
 import java.util.regex.Pattern;
 
 /**
- * Hilfsfunktionen zum Lesen von Beträgen, Daten und Kontoangaben aus Bankexporten.
+ * Helper functions for reading amounts, dates and account details from bank exports.
  */
 public final class ParseSupport {
 
@@ -23,14 +23,14 @@ public final class ParseSupport {
     }
 
     /**
-     * Liest einen deutschen Betrag wie {@code -1.234,56}.
+     * Parses a German-formatted amount like {@code -1.234,56}.
      */
     public static BigDecimal germanAmount(final String raw) {
         return decimal(raw.replace(".", "").replace(',', '.'));
     }
 
     /**
-     * Liest einen Betrag mit Punkt als Dezimaltrenner wie {@code -45.520000}.
+     * Parses an amount with a dot as decimal separator like {@code -45.520000}.
      */
     public static BigDecimal decimal(final String raw) {
         try {
@@ -61,7 +61,7 @@ public final class ParseSupport {
     }
 
     /**
-     * Kürzt Text auf die Spaltenbreite der Datenbank.
+     * Truncates text to the column width in the database.
      */
     public static String truncate(final String value, final int maxLength) {
         return Optional.ofNullable(value)

@@ -73,7 +73,7 @@ node_modules/
 src/main/webui/dist/
 src/main/webui/.angular/
 
-# Echte Bankdaten nie committen
+# Never commit real bank data
 /import/
 *.CSV
 *.csv

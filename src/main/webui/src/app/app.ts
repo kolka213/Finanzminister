@@ -40,9 +40,9 @@ export class App {
     },
   ];
 
-  /** Auf kleinen Bildschirmen: Menü als ausfahrbare Seitenleiste. */
+  /** On small screens: menu as a slide-out sidebar. */
   protected readonly menuOpen = signal(false);
-  /** Auf großen Bildschirmen: Seitenleiste eingeklappt (nur Symbole). */
+  /** On large screens: sidebar collapsed (icons only). */
   protected readonly collapsed = signal(false);
   protected readonly pageTitle = signal('');
 
