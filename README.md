@@ -4,7 +4,7 @@ Lokale Finanzverwaltung im Stil von Finanzguru: Umsätze importieren, kategorisi
 
 ## Techstack
 
-- **Backend:** Quarkus 4 (Java 21), Quarkus REST mit Jackson, Hibernate ORM mit Panache, Flyway, PostgreSQL
+- **Backend:** Quarkus 4 (Java 21), Quarkus REST mit Jackson, Hibernate ORM mit Panache, Flyway, PostgreSQL oder MySQL
 - **Frontend:** Angular 22 in `src/main/webui`, eingebunden über [Quarkus Quinoa](https://docs.quarkiverse.io/quarkus-quinoa/dev/)
 
 ## Starten
@@ -30,6 +30,24 @@ java -jar target/quarkus-app/quarkus-run.jar
 Docker Compose und Quarkus lesen `DB_USER` und `DB_PASSWORD` aus der `.env`. Die Datenbankadresse lässt sich über `DB_URL` ändern.
 Die `.env` ist in `.gitignore` eingetragen und wird nicht eingecheckt.
 
+### MySQL statt PostgreSQL
+
+Unterstützt werden PostgreSQL (Standard) und MySQL ab 8.4. Die Datenbankart steht beim Bauen fest, deshalb muss `DB_KIND` schon für `./mvnw package` bzw. `./mvnw quarkus:dev` gesetzt sein:
+
+```bash
+DB_KIND=mysql ./mvnw quarkus:dev   # Dev Services starten MySQL per Docker
+```
+
+Für den Produktivbetrieb in der `.env` zusätzlich setzen:
+
+```
+DB_KIND=mysql
+DB_URL=jdbc:mysql://localhost:3306/finanzminister
+```
+
+Dann `docker compose up -d mysql`, `./mvnw package` und die App wie oben starten.
+Ein Umzug bestehender Daten zwischen PostgreSQL und MySQL ist nicht vorgesehen.
+
 ## Umsätze importieren
 
 1. Unter **Konten** ein Konto anlegen und das passende Importformat wählen. Die IBAN angeben, damit Überweisungen zwischen eigenen Konten als Umbuchung erkannt werden.
@@ -38,7 +56,7 @@ Die `.env` ist in `.gitignore` eingetragen und wird nicht eingecheckt.
    - **Trade Republic:** Transaktionsexport als CSV
 3. Mehrfaches Importieren derselben Datei ist unproblematisch, Duplikate werden erkannt. Vorgemerkte Umsätze werden beim nächsten Import durch die gebuchten ersetzt.
 
-Umsätze werden über Regeln automatisch kategorisiert (Standardregeln in `V3__default_rules.sql`). Wer in der Umsatzliste eine Kategorie ändert, legt damit eine eigene Regel an, die auch alle ähnlichen Umsätze umsortiert.
+Umsätze werden über Regeln automatisch kategorisiert (Standardregeln in `db/migration/<datenbank>/V3__default_rules.sql`). Wer in der Umsatzliste eine Kategorie ändert, legt damit eine eigene Regel an, die auch alle ähnlichen Umsätze umsortiert.
 
 ## Tests
 
@@ -52,6 +70,14 @@ Ohne Docker kann eine lokale PostgreSQL-Datenbank genutzt werden:
 ```bash
 QUARKUS_DATASOURCE_JDBC_URL=jdbc:postgresql://localhost:5432/finanzminister_test \
 QUARKUS_DATASOURCE_USERNAME=postgres QUARKUS_DATASOURCE_PASSWORD=postgres ./mvnw test
+```
+
+Gegen MySQL testen:
+
+```bash
+DB_KIND=mysql ./mvnw test        # mit Docker (Dev Services)
+DB_KIND=mysql QUARKUS_DATASOURCE_JDBC_URL=jdbc:mysql://localhost:3306/finanzminister_test \
+QUARKUS_DATASOURCE_USERNAME=root QUARKUS_DATASOURCE_PASSWORD=root ./mvnw test
 ```
 
 ## Datenschutz

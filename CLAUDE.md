@@ -13,7 +13,8 @@ Lokale Finanzverwaltung (Finanzguru-Klon) mit Quarkus-Backend und Angular-Fronte
 ## Struktur
 
 Pakete nach Fachlichkeit unter `de.finanzminister`: `account`, `booking`, `importer`, `category`, `rule`, `contract`, `budget`, `common`.
-Schemaänderungen nur per neuer Flyway-Migration in `src/main/resources/db/migration`.
+Schemaänderungen nur per neuer Flyway-Migration, und zwar immer für beide Datenbanken mit derselben Versionsnummer: `src/main/resources/db/migration/postgresql` und `src/main/resources/db/migration/mysql` (Ordner wird über `quarkus.datasource.db-kind` gewählt, gesetzt per `DB_KIND`). In MySQL-Migrationen Backslashes in Strings verdoppeln, Fremdschlüssel als `CONSTRAINT ... FOREIGN KEY` statt inline `REFERENCES` und Tabellen mit `COLLATE = utf8mb4_0900_as_cs`.
+HQL/JPQL bleibt datenbankneutral, keine nativen Queries.
 
 ## Daten
 
