@@ -6,13 +6,15 @@ import { AccountService } from '../../api/account.service';
 import { BookingService } from '../../api/booking.service';
 import { CategoryService } from '../../api/category.service';
 import { Account, Booking, BookingPage, Category } from '../../api/models';
+import { I18n } from '../../i18n/i18n';
+import { CategoryNamePipe, TranslatePipe } from '../../i18n/translate.pipe';
 
 const UNCATEGORIZED = 'none';
 const PAGE_SIZE = 50;
 
 @Component({
   selector: 'app-bookings',
-  imports: [FormsModule, CurrencyPipe, DatePipe],
+  imports: [FormsModule, CurrencyPipe, DatePipe, TranslatePipe, CategoryNamePipe],
   templateUrl: './bookings.html',
   styleUrl: './bookings.scss',
 })
@@ -21,6 +23,7 @@ export class BookingsPage implements OnInit {
   private readonly accountService = inject(AccountService);
   private readonly categoryService = inject(CategoryService);
   private readonly route = inject(ActivatedRoute);
+  private readonly i18n = inject(I18n);
 
   protected readonly uncategorizedValue = UNCATEGORIZED;
   protected readonly accounts = signal<Account[]>([]);
@@ -89,8 +92,10 @@ export class BookingsPage implements OnInit {
     const categoryId = value === '' ? null : Number(value);
     this.bookingService.assignCategory(booking.id, categoryId, categoryId !== null).subscribe((result) => {
       if (result.rule) {
-        const others = result.recategorized > 0 ? `, ${result.recategorized} Umsätze angepasst` : '';
-        this.notice.set(`Regel gespeichert: „${result.rule.pattern}“ → ${result.rule.categoryName}${others}`);
+        const others =
+          result.recategorized > 0 ? this.i18n.t('bookings.recategorized', { count: result.recategorized }) : '';
+        const category = this.i18n.categoryName(result.rule.categoryName, result.rule.categoryCode);
+        this.notice.set(this.i18n.t('bookings.ruleSaved', { pattern: result.rule.pattern, category }) + others);
       } else {
         this.notice.set(null);
       }
@@ -99,7 +104,7 @@ export class BookingsPage implements OnInit {
   }
 
   protected title(booking: Booking): string {
-    return booking.counterpartyName ?? booking.bookingText ?? 'Unbekannt';
+    return booking.counterpartyName ?? booking.bookingText ?? this.i18n.t('common.unknown');
   }
 
   private reload(): void {

@@ -2,6 +2,7 @@ package de.finanzminister.importer;
 
 import de.finanzminister.account.BankFormat;
 import de.finanzminister.booking.BookingStatus;
+import de.finanzminister.common.ErrorCode;
 import jakarta.enterprise.context.ApplicationScoped;
 import java.io.InputStream;
 import java.math.BigDecimal;
@@ -37,7 +38,7 @@ public class TradeRepublicCsvParser implements BookingParser {
         final List<CsvReader.Row> rows = this.csvReader.read(input);
         rows.stream().findFirst()
                 .filter(row -> row.hasColumn("transaction_id") && row.hasColumn("amount"))
-                .orElseThrow(() -> new ImportException("Die Datei ist kein Transaktionsexport von Trade Republic"));
+                .orElseThrow(() -> new ImportException(ErrorCode.IMPORT_NOT_TRADE_REPUBLIC));
         return rows.stream().map(this::toBooking).toList();
     }
 

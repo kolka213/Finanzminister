@@ -1,6 +1,7 @@
 package de.finanzminister.account;
 
 import de.finanzminister.common.ConflictException;
+import de.finanzminister.common.ErrorCode;
 import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.transaction.Transactional;
 import java.time.LocalDate;
@@ -32,7 +33,7 @@ public class AccountService {
         Optional.ofNullable(normalized.iban())
                 .flatMap(this.accountRepository::findByIban)
                 .ifPresent(existing -> {
-                    throw new ConflictException("Ein Konto mit dieser IBAN existiert bereits");
+                    throw new ConflictException(ErrorCode.ACCOUNT_IBAN_EXISTS);
                 });
         final Account account = new Account(normalized.name(), normalized.iban(), normalized.bankFormat());
         this.accountRepository.persist(account);

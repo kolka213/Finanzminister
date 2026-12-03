@@ -4,24 +4,26 @@ import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { RouterLink } from '@angular/router';
 import { DatePipe } from '@angular/common';
 import { AccountService } from '../../api/account.service';
-import { Account, BANK_FORMAT_LABELS, BankFormat, ImportResult } from '../../api/models';
+import { Account, BANK_FORMATS, BankFormat, ImportResult } from '../../api/models';
+import { I18n } from '../../i18n/i18n';
+import { TranslatePipe } from '../../i18n/translate.pipe';
 
 @Component({
   selector: 'app-accounts',
-  imports: [ReactiveFormsModule, RouterLink, DatePipe],
+  imports: [ReactiveFormsModule, RouterLink, DatePipe, TranslatePipe],
   templateUrl: './accounts.html',
   styleUrl: './accounts.scss',
 })
 export class AccountsPage implements OnInit {
   private readonly accountService = inject(AccountService);
   private readonly fb = inject(FormBuilder);
+  private readonly i18n = inject(I18n);
 
   protected readonly accounts = signal<Account[]>([]);
   protected readonly error = signal<string | null>(null);
   protected readonly importing = signal<number | null>(null);
   protected readonly importResults = signal<Record<number, ImportResult>>({});
-  protected readonly formatLabels = BANK_FORMAT_LABELS;
-  protected readonly formats = Object.keys(BANK_FORMAT_LABELS) as BankFormat[];
+  protected readonly formats = BANK_FORMATS;
 
   protected readonly form = this.fb.nonNullable.group({
     name: ['', [Validators.required, Validators.maxLength(120)]],
@@ -66,7 +68,7 @@ export class AccountsPage implements OnInit {
         input.value = '';
       },
       error: (err: HttpErrorResponse) => {
-        this.error.set(err.error?.message ?? 'Import fehlgeschlagen.');
+        this.error.set(this.i18n.errorMessage(err, 'accounts.importFailed'));
         this.importing.set(null);
         input.value = '';
       },
@@ -86,6 +88,16 @@ export class AccountsPage implements OnInit {
     this.accountService.delete(account.id).subscribe(() => this.reload());
   }
 
+  protected importSummary(result: ImportResult): string {
+    return [
+      this.i18n.t('accounts.imported', { count: result.imported }),
+      result.duplicates > 0 ? this.i18n.t('accounts.duplicates', { count: result.duplicates }) : '',
+      result.uncategorized > 0
+        ? this.i18n.t('accounts.uncategorized', { count: result.uncategorized })
+        : '',
+    ].join('');
+  }
+
   private reload(): void {
     this.accountService.list().subscribe({
       next: (accounts) => this.accounts.set(accounts),
@@ -95,11 +107,11 @@ export class AccountsPage implements OnInit {
 
   private describe(err: HttpErrorResponse): string {
     if (err.status === 409) {
-      return err.error?.message ?? 'Konto existiert bereits';
+      return this.i18n.errorMessage(err, 'accounts.alreadyExists');
     }
     if (err.status === 400) {
-      return 'Bitte Eingaben prüfen (Name und gültige IBAN).';
+      return this.i18n.t('accounts.checkInput');
     }
-    return 'Server nicht erreichbar.';
+    return this.i18n.t('common.serverUnreachable');
   }
 }

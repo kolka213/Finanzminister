@@ -6,6 +6,7 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import de.finanzminister.booking.BookingStatus;
+import de.finanzminister.common.ErrorCode;
 import java.io.ByteArrayInputStream;
 import java.io.InputStream;
 import java.math.BigDecimal;
@@ -57,7 +58,9 @@ class SparkasseCsvParserTest {
     @Test
     void rejectsOtherFormats() {
         final InputStream input = new ByteArrayInputStream("\"a\",\"b\"\n\"1\",\"2\"\n".getBytes(StandardCharsets.UTF_8));
-        assertThrows(ImportException.class, () -> this.parser.parse(input));
+        final ImportException exception = assertThrows(ImportException.class, () -> this.parser.parse(input));
+        assertEquals(ErrorCode.IMPORT_NOT_SPARKASSE, exception.getCode());
+        assertEquals("The file is not a Sparkasse export in CSV-CAMT V2 format", exception.getMessage());
     }
 
     private List<ParsedBooking> parse(final String file) {

@@ -6,22 +6,35 @@
       (click)="toggleMenu()"
       [attr.aria-expanded]="menuOpen() || !collapsed()"
       aria-controls="sidebar"
-      aria-label="Menü umschalten"
+      [attr.aria-label]="'app.toggleMenu' | t"
     >
       <span></span><span></span><span></span>
     </button>
     <span class="brand">Finanzminister</span>
     <span class="page-title">{{ pageTitle() }}</span>
+    <div class="language" role="group" [attr.aria-label]="'app.language' | t">
+      @for (language of languages; track language) {
+        <button
+          type="button"
+          [class.active]="i18n.language === language"
+          [attr.aria-pressed]="i18n.language === language"
+          [attr.lang]="language"
+          (click)="selectLanguage(language)"
+        >
+          {{ language.toUpperCase() }}
+        </button>
+      }
+    </div>
   </header>
 
   <div class="backdrop" (click)="closeMenu()" aria-hidden="true"></div>
 
-  <nav id="sidebar" class="sidebar" aria-label="Hauptnavigation">
+  <nav id="sidebar" class="sidebar" [attr.aria-label]="'app.mainNavigation' | t">
     <div class="sidebar-brand">Finanzminister</div>
     @for (item of navigation; track item.path) {
-      <a [routerLink]="item.path" routerLinkActive="active" [attr.title]="collapsed() ? item.label : null">
+      <a [routerLink]="item.path" routerLinkActive="active" [attr.title]="collapsed() ? (item.label | t) : null">
         <svg viewBox="0 0 24 24" aria-hidden="true"><path [attr.d]="item.icon" /></svg>
-        <span class="label">{{ item.label }}</span>
+        <span class="label">{{ item.label | t }}</span>
       </a>
     }
   </nav>

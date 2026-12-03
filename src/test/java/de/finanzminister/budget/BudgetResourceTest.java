@@ -50,7 +50,8 @@ class BudgetResourceTest {
         given().contentType(ContentType.JSON)
                 .body(Map.of("categoryId", this.categoryId("Vermietung"), "monthlyLimit", 100))
                 .when().post("/api/budgets")
-                .then().statusCode(400);
+                .then().statusCode(400)
+                .body("code", equalTo("BUDGET_EXPENSE_CATEGORY_ONLY"));
     }
 
     private int categoryId(final String name) {

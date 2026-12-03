@@ -5,10 +5,11 @@ import { RouterLink } from '@angular/router';
 import { BudgetService } from '../../api/budget.service';
 import { CategoryService } from '../../api/category.service';
 import { Budget, BudgetOverview, Category } from '../../api/models';
+import { CategoryNamePipe, TranslatePipe } from '../../i18n/translate.pipe';
 
 @Component({
   selector: 'app-budgets',
-  imports: [CurrencyPipe, FormsModule, RouterLink],
+  imports: [CurrencyPipe, FormsModule, RouterLink, TranslatePipe, CategoryNamePipe],
   templateUrl: './budgets.html',
   styleUrl: './budgets.scss',
 })
@@ -42,7 +43,7 @@ export class BudgetsPage implements OnInit {
 
   protected add(): void {
     if (this.newCategoryId === null || !this.newLimit || this.newLimit <= 0) {
-      this.error.set('Bitte Kategorie und Betrag angeben.');
+      this.error.set('budgets.missingInput');
       return;
     }
     this.budgetService.save(this.newCategoryId, this.newLimit).subscribe(() => {

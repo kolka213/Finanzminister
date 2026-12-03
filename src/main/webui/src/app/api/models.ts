@@ -22,16 +22,14 @@ export type CategoryKind = 'INCOME' | 'EXPENSE' | 'TRANSFER';
 export interface Category {
   id: number;
   name: string;
+  /** Code of a default category; the UI translates its name. Null for categories created by the user. */
+  code: string | null;
   kind: CategoryKind;
   parentId: number | null;
   color: string;
 }
 
-export const BANK_FORMAT_LABELS: Record<BankFormat, string> = {
-  SPARKASSE_CSV_CAMT_V2: 'Sparkasse / Ospa (CSV-CAMT V2)',
-  TRADE_REPUBLIC_CSV: 'Trade Republic (CSV)',
-  MANUAL: 'Manuell',
-};
+export const BANK_FORMATS: BankFormat[] = ['SPARKASSE_CSV_CAMT_V2', 'TRADE_REPUBLIC_CSV', 'MANUAL'];
 
 export type BookingStatus = 'BOOKED' | 'PENDING';
 
@@ -52,6 +50,7 @@ export interface Booking {
   status: BookingStatus;
   categoryId: number | null;
   categoryName: string | null;
+  categoryCode: string | null;
   categoryColor: string | null;
   categoryManual: boolean;
 }
@@ -89,6 +88,7 @@ export interface Rule {
   id: number;
   categoryId: number;
   categoryName: string;
+  categoryCode: string | null;
   field: string;
   matchType: string;
   pattern: string;
@@ -103,19 +103,12 @@ export interface AssignCategoryResult {
 
 export type BillingInterval = 'WEEKLY' | 'MONTHLY' | 'QUARTERLY' | 'HALF_YEARLY' | 'YEARLY';
 
-export const INTERVAL_LABELS: Record<BillingInterval, string> = {
-  WEEKLY: 'wöchentlich',
-  MONTHLY: 'monatlich',
-  QUARTERLY: 'vierteljährlich',
-  HALF_YEARLY: 'halbjährlich',
-  YEARLY: 'jährlich',
-};
-
 export interface Contract {
   id: number;
   name: string;
   categoryId: number | null;
   categoryName: string | null;
+  categoryCode: string | null;
   categoryColor: string | null;
   interval: BillingInterval;
   expectedAmount: number;
@@ -137,6 +130,7 @@ export interface Budget {
   id: number;
   categoryId: number;
   categoryName: string;
+  categoryCode: string | null;
   categoryColor: string;
   monthlyLimit: number;
   spent: number;
@@ -161,6 +155,7 @@ export interface MonthlyCashflow {
 export interface CategorySpending {
   categoryId: number | null;
   name: string;
+  code: string | null;
   color: string;
   amount: number;
 }

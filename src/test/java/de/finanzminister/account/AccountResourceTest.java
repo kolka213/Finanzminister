@@ -45,7 +45,11 @@ class AccountResourceTest {
                 {"name": "Depot", "iban": "DE89370400440532013000", "bankFormat": "TRADE_REPUBLIC_CSV"}
                 """;
         given().contentType(ContentType.JSON).body(body).when().post("/api/accounts").then().statusCode(201);
-        given().contentType(ContentType.JSON).body(body).when().post("/api/accounts").then().statusCode(409);
+        given().contentType(ContentType.JSON).body(body).when().post("/api/accounts")
+                .then()
+                .statusCode(409)
+                .body("code", equalTo("ACCOUNT_IBAN_EXISTS"))
+                .body("message", equalTo("An account with this IBAN already exists"));
     }
 
     @Test

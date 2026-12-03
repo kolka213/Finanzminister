@@ -9,11 +9,11 @@ export const routes: Routes = [
   {
     path: 'dashboard',
     loadComponent: () => import('./pages/dashboard/dashboard').then((m) => m.DashboardPage),
-    title: 'Dashboard',
+    title: 'nav.dashboard',
   },
-  { path: 'umsaetze', component: BookingsPage, title: 'Umsätze' },
-  { path: 'vertraege', component: ContractsPage, title: 'Verträge' },
-  { path: 'budgets', component: BudgetsPage, title: 'Budgets' },
-  { path: 'konten', component: AccountsPage, title: 'Konten' },
+  { path: 'umsaetze', component: BookingsPage, title: 'nav.bookings' },
+  { path: 'vertraege', component: ContractsPage, title: 'nav.contracts' },
+  { path: 'budgets', component: BudgetsPage, title: 'nav.budgets' },
+  { path: 'konten', component: AccountsPage, title: 'nav.accounts' },
   { path: '**', redirectTo: 'dashboard' },
 ];

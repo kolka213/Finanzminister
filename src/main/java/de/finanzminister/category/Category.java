@@ -35,6 +35,10 @@ public class Category {
     @Column(nullable = false, length = 7)
     private String color;
 
+    /** Stable code of a default category, used by the UI to translate its name. */
+    @Column(length = 40, unique = true)
+    private String code;
+
     protected Category() {
     }
 
@@ -62,5 +66,9 @@ public class Category {
 
     public String getColor() {
         return this.color;
+    }
+
+    public Optional<String> getCode() {
+        return Optional.ofNullable(this.code);
     }
 }

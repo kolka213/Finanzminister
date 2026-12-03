@@ -2,11 +2,14 @@ import { Component, DestroyRef, HostListener, inject, signal } from '@angular/co
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, NavigationEnd, Router, RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
 import { filter } from 'rxjs';
+import { I18n } from './i18n/i18n';
+import { LANGUAGES, Language } from './i18n/language';
+import { TranslatePipe } from './i18n/translate.pipe';
 
 const DESKTOP_QUERY = '(min-width: 900px)';
 
 @Component({
-  imports: [RouterOutlet, RouterLink, RouterLinkActive],
+  imports: [RouterOutlet, RouterLink, RouterLinkActive, TranslatePipe],
   selector: 'app-root',
   styleUrl: './app.scss',
   templateUrl: './app.html',
@@ -14,23 +17,25 @@ const DESKTOP_QUERY = '(min-width: 900px)';
 export class App {
   private readonly router = inject(Router);
   private readonly route = inject(ActivatedRoute);
+  protected readonly i18n = inject(I18n);
+  protected readonly languages = LANGUAGES;
 
   protected readonly navigation = [
-    { path: '/dashboard', label: 'Dashboard', icon: 'M3 13h8V3H3v10zm0 8h8v-6H3v6zm10 0h8V11h-8v10zm0-18v6h8V3h-8z' },
-    { path: '/umsaetze', label: 'Umsätze', icon: 'M4 6h16v2H4V6zm0 5h16v2H4v-2zm0 5h10v2H4v-2z' },
+    { path: '/dashboard', label: 'nav.dashboard', icon: 'M3 13h8V3H3v10zm0 8h8v-6H3v6zm10 0h8V11h-8v10zm0-18v6h8V3h-8z' },
+    { path: '/umsaetze', label: 'nav.bookings', icon: 'M4 6h16v2H4V6zm0 5h16v2H4v-2zm0 5h10v2H4v-2z' },
     {
       path: '/vertraege',
-      label: 'Verträge',
+      label: 'nav.contracts',
       icon: 'M6 2h9l5 5v15H6V2zm8 1.5V8h4.5L14 3.5zM8 12h10v2H8v-2zm0 4h10v2H8v-2z',
     },
     {
       path: '/budgets',
-      label: 'Budgets',
+      label: 'nav.budgets',
       icon: 'M12 2a10 10 0 1 0 10 10h-10V2zm2 0v8h8a10 10 0 0 0-8-8z',
     },
     {
       path: '/konten',
-      label: 'Konten',
+      label: 'nav.accounts',
       icon: 'M2 8l10-5 10 5v2H2V8zm2 4h3v6H4v-6zm6.5 0h3v6h-3v-6zm6.5 0h3v6h-3v-6zM2 20h20v2H2v-2z',
     },
   ];
@@ -63,6 +68,10 @@ export class App {
     }
   }
 
+  protected selectLanguage(language: Language): void {
+    this.i18n.setLanguage(language);
+  }
+
   protected closeMenu(): void {
     this.menuOpen.set(false);
   }
@@ -77,6 +86,6 @@ export class App {
     while (route.firstChild) {
       route = route.firstChild;
     }
-    return typeof route.title === 'string' ? route.title : '';
+    return typeof route.title === 'string' ? this.i18n.t(route.title) : '';
   }
 }

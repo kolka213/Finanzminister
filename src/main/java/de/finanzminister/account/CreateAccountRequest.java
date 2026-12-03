@@ -7,7 +7,7 @@ import jakarta.validation.constraints.Size;
 
 public record CreateAccountRequest(
         @NotBlank @Size(max = 120) String name,
-        @Pattern(regexp = "^[A-Za-z]{2}[0-9]{2}[A-Za-z0-9 ]{11,40}$", message = "keine gültige IBAN") String iban,
+        @Pattern(regexp = "^[A-Za-z]{2}[0-9]{2}[A-Za-z0-9 ]{11,40}$", message = "is not a valid IBAN") String iban,
         @NotNull BankFormat bankFormat) {
 
     /**

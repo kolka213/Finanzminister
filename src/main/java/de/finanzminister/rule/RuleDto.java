@@ -1,10 +1,12 @@
 package de.finanzminister.rule;
 
-public record RuleDto(Long id, Long categoryId, String categoryName, RuleField field, MatchType matchType,
+public record RuleDto(Long id, Long categoryId, String categoryName, String categoryCode,
+        RuleField field, MatchType matchType,
         String pattern, int priority) {
 
     public static RuleDto from(final CategoryRule rule) {
-        return new RuleDto(rule.getId(), rule.getCategory().getId(), rule.getCategory().getName(), rule.getField(),
+        return new RuleDto(rule.getId(), rule.getCategory().getId(), rule.getCategory().getName(),
+                rule.getCategory().getCode().orElse(null), rule.getField(),
                 rule.getMatchType(), rule.getPattern(), rule.getPriority());
     }
 }

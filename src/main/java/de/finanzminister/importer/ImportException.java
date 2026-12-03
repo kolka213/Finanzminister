@@ -1,12 +1,29 @@
 package de.finanzminister.importer;
 
-public class ImportException extends RuntimeException {
+import de.finanzminister.common.ApplicationException;
+import de.finanzminister.common.ErrorCode;
+import jakarta.ws.rs.core.Response;
+import java.util.Map;
 
-    public ImportException(final String message) {
-        super(message);
+/**
+ * The uploaded file cannot be imported, sent as HTTP 400.
+ */
+public class ImportException extends ApplicationException {
+
+    public ImportException(final ErrorCode code) {
+        this(code, Map.of(), null);
     }
 
-    public ImportException(final String message, final Throwable cause) {
-        super(message, cause);
+    public ImportException(final ErrorCode code, final Map<String, String> params) {
+        this(code, params, null);
+    }
+
+    public ImportException(final ErrorCode code, final Map<String, String> params, final Throwable cause) {
+        super(code, params, cause);
+    }
+
+    @Override
+    public Response.Status getStatus() {
+        return Response.Status.BAD_REQUEST;
     }
 }

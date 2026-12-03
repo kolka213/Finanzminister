@@ -64,6 +64,35 @@ $sidebar-collapsed: 68px;
   font-weight: 700;
 }
 
+.language {
+  margin-left: auto;
+  display: inline-flex;
+  padding: 2px;
+  gap: 2px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+
+  button {
+    min-width: 36px;
+    min-height: 32px;
+    padding: 0 8px;
+    font-size: 0.8rem;
+    font-weight: 600;
+    background: transparent;
+    color: var(--muted);
+    border-radius: 6px;
+
+    &:hover {
+      background: var(--hover);
+    }
+
+    &.active {
+      background: var(--accent-soft);
+      color: var(--accent);
+    }
+  }
+}
+
 .page-title {
   color: var(--muted);
   font-size: 0.95rem;

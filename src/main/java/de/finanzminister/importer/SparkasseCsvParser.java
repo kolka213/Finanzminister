@@ -2,6 +2,7 @@ package de.finanzminister.importer;
 
 import de.finanzminister.account.BankFormat;
 import de.finanzminister.booking.BookingStatus;
+import de.finanzminister.common.ErrorCode;
 import jakarta.enterprise.context.ApplicationScoped;
 import java.io.InputStream;
 import java.nio.charset.Charset;
@@ -30,8 +31,7 @@ public class SparkasseCsvParser implements BookingParser {
         final List<CsvReader.Row> rows = this.csvReader.read(input);
         rows.stream().findFirst()
                 .filter(row -> row.hasColumn("Buchungstag") && row.hasColumn("Betrag"))
-                .orElseThrow(() -> new ImportException(
-                        "Die Datei ist kein Sparkassen-Export im Format CSV-CAMT V2"));
+                .orElseThrow(() -> new ImportException(ErrorCode.IMPORT_NOT_SPARKASSE));
         return rows.stream().map(this::toBooking).toList();
     }
 

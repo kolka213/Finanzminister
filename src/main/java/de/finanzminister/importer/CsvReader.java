@@ -1,5 +1,6 @@
 package de.finanzminister.importer;
 
+import de.finanzminister.common.ErrorCode;
 import java.io.BufferedReader;
 import java.io.IOException;
 import java.io.InputStream;
@@ -37,7 +38,7 @@ public final class CsvReader {
         try (BufferedReader reader = new BufferedReader(new InputStreamReader(input, this.charset))) {
             final List<List<String>> records = this.parseRecords(reader);
             if (records.isEmpty()) {
-                throw new ImportException("Die Datei ist leer");
+                throw new ImportException(ErrorCode.IMPORT_EMPTY_FILE);
             }
             final List<String> header = records.get(0).stream()
                     .map(String::strip)
@@ -48,7 +49,7 @@ public final class CsvReader {
                     .map(fields -> new Row(this.toMap(header, fields)))
                     .toList();
         } catch (final IOException e) {
-            throw new ImportException("Datei konnte nicht gelesen werden", e);
+            throw new ImportException(ErrorCode.IMPORT_UNREADABLE_FILE, Map.of(), e);
         }
     }
 
@@ -110,7 +111,7 @@ public final class CsvReader {
 
         public String require(final String column) {
             return this.get(column)
-                    .orElseThrow(() -> new ImportException("Pflichtspalte '" + column + "' fehlt oder ist leer"));
+                    .orElseThrow(() -> new ImportException(ErrorCode.IMPORT_MISSING_COLUMN, Map.of("column", column)));
         }
 
         public boolean hasColumn(final String column) {
