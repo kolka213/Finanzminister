@@ -1,10 +1,31 @@
-<div class="layout">
-  <nav class="sidebar">
-    <div class="brand">Finanzminister</div>
+<div class="layout" [class.collapsed]="collapsed()" [class.menu-open]="menuOpen()">
+  <header class="topbar">
+    <button
+      type="button"
+      class="hamburger"
+      (click)="toggleMenu()"
+      [attr.aria-expanded]="menuOpen() || !collapsed()"
+      aria-controls="sidebar"
+      aria-label="Menü umschalten"
+    >
+      <span></span><span></span><span></span>
+    </button>
+    <span class="brand">Finanzminister</span>
+    <span class="page-title">{{ pageTitle() }}</span>
+  </header>
+
+  <div class="backdrop" (click)="closeMenu()" aria-hidden="true"></div>
+
+  <nav id="sidebar" class="sidebar" aria-label="Hauptnavigation">
+    <div class="sidebar-brand">Finanzminister</div>
     @for (item of navigation; track item.path) {
-      <a [routerLink]="item.path" routerLinkActive="active">{{ item.label }}</a>
+      <a [routerLink]="item.path" routerLinkActive="active" [attr.title]="collapsed() ? item.label : null">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path [attr.d]="item.icon" /></svg>
+        <span class="label">{{ item.label }}</span>
+      </a>
     }
   </nav>
+
   <main class="content">
     <router-outlet />
   </main>

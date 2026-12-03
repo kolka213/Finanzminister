@@ -1,40 +1,41 @@
-.header {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  margin-bottom: 16px;
-
-  h1 {
-    margin: 0;
-  }
+.contracts {
+  list-style: none;
+  margin: 0;
+  padding: 0;
 }
 
-.summary {
+.contract {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
-  gap: 12px;
-  margin-bottom: 16px;
-}
+  grid-template-columns: minmax(0, 1fr) auto;
+  grid-template-areas:
+    'main money'
+    'schedule schedule'
+    'toggle toggle';
+  gap: 6px 12px;
+  padding: 14px 0;
+  border-bottom: 1px solid var(--border);
 
-.stat {
-  background: var(--surface);
-  border: 1px solid var(--border);
-  border-radius: 12px;
-  padding: 12px 16px;
-  display: flex;
-  flex-direction: column;
+  &:first-child {
+    padding-top: 0;
+  }
 
-  strong {
-    font-size: 1.25rem;
-    font-variant-numeric: tabular-nums;
+  &:last-child {
+    border-bottom: none;
+  }
+
+  &.hidden,
+  &.inactive {
+    opacity: 0.55;
   }
 }
 
-.list {
-  overflow-x: auto;
+.main {
+  grid-area: main;
+  min-width: 0;
 }
 
 button.link {
+  min-height: 0;
   background: none;
   border: none;
   padding: 0;
@@ -42,6 +43,7 @@ button.link {
   font-weight: 600;
   text-align: left;
   cursor: text;
+  overflow-wrap: anywhere;
 }
 
 .name-input {
@@ -54,10 +56,6 @@ button.link {
   align-items: center;
   gap: 4px;
   flex-wrap: wrap;
-
-  a {
-    color: var(--accent);
-  }
 }
 
 .dot {
@@ -74,27 +72,28 @@ button.link {
   border: 1px solid var(--border);
 }
 
-.date,
-.amount {
+.money {
+  grid-area: money;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
   white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+
+  span {
+    font-size: 0.75rem;
+  }
+}
+
+.schedule {
+  grid-area: schedule;
+  font-size: 0.85rem;
   font-variant-numeric: tabular-nums;
 }
 
-.amount {
-  text-align: right;
-}
-
-.strong {
-  font-weight: 600;
-}
-
-.actions {
-  text-align: right;
-}
-
-tr.hidden,
-tr.inactive {
-  opacity: 0.55;
+.toggle-hidden {
+  grid-area: toggle;
+  justify-self: start;
 }
 
 .toggle {
@@ -103,4 +102,21 @@ tr.inactive {
   align-items: center;
   margin-top: 12px;
   font-size: 0.85rem;
+
+  input {
+    min-height: 0;
+  }
+}
+
+@media (min-width: 800px) {
+  .contract {
+    grid-template-columns: minmax(0, 1fr) 260px 120px auto;
+    grid-template-areas: 'main schedule money toggle';
+    align-items: center;
+    gap: 16px;
+  }
+
+  .toggle-hidden {
+    justify-self: end;
+  }
 }

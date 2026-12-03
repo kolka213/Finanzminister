@@ -27,6 +27,7 @@ export class BookingsPage implements OnInit {
   protected readonly categories = signal<Category[]>([]);
   protected readonly result = signal<BookingPage | null>(null);
   protected readonly notice = signal<string | null>(null);
+  protected readonly filtersOpen = signal(false);
 
   protected accountId: number | null = null;
   protected contractId: number | null = null;
@@ -52,6 +53,21 @@ export class BookingsPage implements OnInit {
       this.month = from.slice(0, 7);
     }
     this.reload();
+  }
+
+  /** Anzahl gesetzter Filter neben der Suche, für den Filter-Knopf auf dem Handy. */
+  protected activeFilters(): number {
+    return [this.accountId !== null, this.category !== '', this.month !== '', this.contractId !== null].filter(
+      Boolean,
+    ).length;
+  }
+
+  protected resetFilters(): void {
+    this.accountId = null;
+    this.category = '';
+    this.month = '';
+    this.contractId = null;
+    this.filterChanged();
   }
 
   protected filterChanged(): void {
