@@ -63,7 +63,8 @@ public class BudgetService {
         final BigDecimal limit = budget.getMonthlyLimit();
         final int percent = spent.multiply(HUNDRED).divide(limit, 0, RoundingMode.HALF_UP).intValue();
         return new BudgetDto(budget.getId(), budget.getCategory().getId(), budget.getCategory().getName(),
-                budget.getCategory().getCode().orElse(null), budget.getCategory().getColor(), limit, spent, limit.subtract(spent), percent);
+                budget.getCategory().getCode().orElse(null), budget.getCategory().getColor(), limit, spent,
+                limit.subtract(spent), percent);
     }
 
     /**

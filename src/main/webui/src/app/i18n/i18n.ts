@@ -62,7 +62,7 @@ export class I18n {
 
   private fill(text: string, params: Params): string {
     return Object.entries(params).reduce(
-      (result, [name, value]) => result.replaceAll(`{${name}}`, String(value ?? '')),
+      (result, [name, value]) => result.replaceAll(`{${name}}`, () => String(value ?? '')),
       text,
     );
   }

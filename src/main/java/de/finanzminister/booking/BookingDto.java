@@ -18,6 +18,7 @@ public record BookingDto(Long id, Long accountId, String accountName, LocalDate 
                 booking.getCounterpartyName().orElse(null), booking.getCounterpartyIban().orElse(null),
                 booking.getCreditorId().orElse(null), booking.getMccCode().orElse(null), booking.getStatus(),
                 category.map(Category::getId).orElse(null), category.map(Category::getName).orElse(null),
-                category.flatMap(Category::getCode).orElse(null), category.map(Category::getColor).orElse(null), booking.isCategoryManual());
+                category.flatMap(Category::getCode).orElse(null), category.map(Category::getColor).orElse(null),
+                booking.isCategoryManual());
     }
 }
