@@ -78,6 +78,26 @@ QUARKUS_DATASOURCE_USERNAME=root QUARKUS_DATASOURCE_PASSWORD=root ./mvnw test
 
 Versionen und `CHANGELOG.md` entstehen automatisch aus Conventional Commits, Releases erscheinen monatlich mit fertigen JARs unter [Releases](../../releases). Details in [CONTRIBUTING.md](CONTRIBUTING.md).
 
+### Docker-Image
+
+Fertige Images liegen in der GitHub Container Registry unter `ghcr.io/kolka213/finanzminister`:
+
+| Tag | Inhalt |
+| --- | --- |
+| `latest` / `latest-mysql` | aktueller Stand von `main`, nach jedem Push neu gebaut |
+| `X.Y.Z` / `X.Y.Z-mysql` | Release `vX.Y.Z` |
+
+Tags ohne Endung sind für PostgreSQL gebaut, `-mysql` für MySQL, weil die Datenbankart beim Bauen feststeht.
+
+```bash
+docker run -p 8080:8080 \
+  -e DB_URL=jdbc:postgresql://<host>:5432/finanzminister \
+  -e DB_USER=finanzminister -e DB_PASSWORD=<passwort> \
+  ghcr.io/kolka213/finanzminister:latest
+```
+
+Läuft die Datenbank aus `docker-compose.yml` auf demselben Rechner, ist `<host>` unter Linux mit `--network host` einfach `localhost`, sonst `host.docker.internal`.
+
 ## Datenschutz
 
 Echte Kontoauszüge gehören **nicht** ins Repository. Testdaten unter `src/test/resources` sind anonymisiert.
