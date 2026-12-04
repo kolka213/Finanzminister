@@ -78,3 +78,6 @@ src/main/webui/.angular/
 *.CSV
 *.csv
 !src/test/resources/import/*.csv
+
+# Qodana coverage input (generated in CI)
+.qodana/
