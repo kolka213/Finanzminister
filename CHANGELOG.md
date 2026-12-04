@@ -1,5 +1,23 @@
 # Changelog
 
+## [2.0.0](https://github.com/kolka213/Finanzminister/compare/v1.1.0...v2.0.0) (2026-12-04)
+
+
+### ⚠ BREAKING CHANGES
+
+* **security:** the app and API now require a login.
+
+### Features
+
+* **security:** add HTTP Basic login with per-user data ([b4a15a8](https://github.com/kolka213/Finanzminister/commit/b4a15a87a3077635ba148664a78dc213d82afd8b))
+
+
+### Bug Fixes
+
+* **build:** keep JaCoCo data files out of the project root ([50767ba](https://github.com/kolka213/Finanzminister/commit/50767bab8015cf90b3bd55ab289421e8a1d92040))
+* **build:** keep JaCoCo data files out of the project root ([1a2caea](https://github.com/kolka213/Finanzminister/commit/1a2caea6702087b389c8c1eb98450b3087b1185b))
+* **security:** reject cross-site changing requests ([c337e6e](https://github.com/kolka213/Finanzminister/commit/c337e6ef9b4dc1c25bbd80a2e04c5845d6a333d7))
+
 ## [1.1.0](https://github.com/kolka213/Finanzminister/compare/v1.0.1...v1.1.0) (2026-12-04)
 
 
