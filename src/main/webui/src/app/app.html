@@ -12,6 +12,11 @@
     </button>
     <span class="brand">Finanzminister</span>
     <span class="page-title">{{ pageTitle() }}</span>
+    @if (userService.me(); as me) {
+      <a class="user" routerLink="/profil" [attr.title]="'app.signedInAs' | t: { name: me.username }">
+        {{ me.username }}
+      </a>
+    }
     <div class="language" role="group" [attr.aria-label]="'app.language' | t">
       @for (language of languages; track language) {
         <button

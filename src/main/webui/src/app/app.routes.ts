@@ -3,6 +3,7 @@ import { AccountsPage } from './pages/accounts/accounts';
 import { BookingsPage } from './pages/bookings/bookings';
 import { BudgetsPage } from './pages/budgets/budgets';
 import { ContractsPage } from './pages/contracts/contracts';
+import { ProfilePage } from './pages/profile/profile';
 
 export const routes: Routes = [
   { path: '', pathMatch: 'full', redirectTo: 'dashboard' },
@@ -15,5 +16,6 @@ export const routes: Routes = [
   { path: 'vertraege', component: ContractsPage, title: 'nav.contracts' },
   { path: 'budgets', component: BudgetsPage, title: 'nav.budgets' },
   { path: 'konten', component: AccountsPage, title: 'nav.accounts' },
+  { path: 'profil', component: ProfilePage, title: 'nav.profile' },
   { path: '**', redirectTo: 'dashboard' },
 ];

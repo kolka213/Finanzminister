@@ -8,6 +8,7 @@ import de.finanzminister.common.ErrorCode;
 import de.finanzminister.common.ResourceNotFoundException;
 import de.finanzminister.contract.ContractDetectionService;
 import de.finanzminister.rule.CategorizationService;
+import de.finanzminister.user.CurrentUser;
 import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.enterprise.inject.Instance;
 import jakarta.transaction.Transactional;
@@ -27,20 +28,24 @@ public class ImportService {
     private final CategorizationService categorizationService;
     private final ContractDetectionService contractDetectionService;
     private final Instance<BookingParser> parsers;
+    private final CurrentUser currentUser;
 
     public ImportService(final AccountRepository accountRepository, final BookingRepository bookingRepository,
             final CategorizationService categorizationService,
-            final ContractDetectionService contractDetectionService, final Instance<BookingParser> parsers) {
+            final ContractDetectionService contractDetectionService, final Instance<BookingParser> parsers,
+            final CurrentUser currentUser) {
         this.accountRepository = accountRepository;
         this.bookingRepository = bookingRepository;
         this.categorizationService = categorizationService;
         this.contractDetectionService = contractDetectionService;
         this.parsers = parsers;
+        this.currentUser = currentUser;
     }
 
     @Transactional
     public ImportResult importFile(final long accountId, final InputStream input) {
-        final Account account = this.accountRepository.findByIdOptional(accountId)
+        final long userId = this.currentUser.id();
+        final Account account = this.accountRepository.findByIdAndUser(accountId, userId)
                 .orElseThrow(() -> new ResourceNotFoundException(ErrorCode.ACCOUNT_NOT_FOUND));
         final BookingParser parser = this.parsers.stream()
                 .filter(candidate -> candidate.format() == account.getBankFormat())
@@ -61,7 +66,7 @@ public class ImportService {
 
         final Set<String> existing = this.bookingRepository.fingerprints(accountId);
         final Map<String, Integer> occurrences = new HashMap<>();
-        final CategorizationService.Categorizer categorizer = this.categorizationService.newCategorizer();
+        final CategorizationService.Categorizer categorizer = this.categorizationService.newCategorizer(userId);
 
         final List<Booking> created = parsed.stream()
                 .map(booking -> new FingerprintedBooking(booking,
@@ -72,7 +77,7 @@ public class ImportService {
 
         created.forEach(categorizer::apply);
         this.bookingRepository.persist(created);
-        this.contractDetectionService.detect();
+        this.contractDetectionService.detect(userId);
 
         final int uncategorized = (int) created.stream().filter(booking -> booking.getCategory().isEmpty()).count();
         return new ImportResult(parsed.size(), created.size(), parsed.size() - created.size(), pendingReplaced,

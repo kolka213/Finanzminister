@@ -4,10 +4,14 @@ import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.EnumType;
 import jakarta.persistence.Enumerated;
+import jakarta.persistence.FetchType;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
+import jakarta.persistence.JoinColumn;
+import jakarta.persistence.ManyToOne;
 import jakarta.persistence.Table;
+import de.finanzminister.user.User;
 import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.time.OffsetDateTime;
@@ -21,10 +25,14 @@ public class Account {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
+    @ManyToOne(fetch = FetchType.LAZY, optional = false)
+    @JoinColumn(name = "user_id")
+    private User user;
+
     @Column(nullable = false, length = 120)
     private String name;
 
-    @Column(length = 34, unique = true)
+    @Column(length = 34)
     private String iban;
 
     @Enumerated(EnumType.STRING)
@@ -46,7 +54,8 @@ public class Account {
     protected Account() {
     }
 
-    public Account(final String name, final String iban, final BankFormat bankFormat) {
+    public Account(final User user, final String name, final String iban, final BankFormat bankFormat) {
+        this.user = user;
         this.name = name;
         this.iban = iban;
         this.bankFormat = bankFormat;
@@ -55,6 +64,10 @@ public class Account {
 
     public Long getId() {
         return this.id;
+    }
+
+    public User getUser() {
+        return this.user;
     }
 
     public String getName() {

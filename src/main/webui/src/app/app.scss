@@ -64,6 +64,34 @@ $sidebar-collapsed: 68px;
   font-weight: 700;
 }
 
+.user {
+  margin-left: auto;
+  max-width: 30vw;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: var(--muted);
+  font-size: 0.9rem;
+  text-decoration: none;
+
+  &:hover {
+    color: var(--text);
+  }
+
+  & + .language {
+    margin-left: 0;
+  }
+
+  // On narrow phones the profile entry in the menu shows the user instead.
+  @media (max-width: 420px) {
+    display: none;
+
+    & + .language {
+      margin-left: auto;
+    }
+  }
+}
+
 .language {
   margin-left: auto;
   display: inline-flex;

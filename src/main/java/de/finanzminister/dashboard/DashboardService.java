@@ -5,6 +5,7 @@ import de.finanzminister.account.AccountRepository;
 import de.finanzminister.booking.BookingStatus;
 import de.finanzminister.category.CategoryKind;
 import de.finanzminister.contract.ContractService;
+import de.finanzminister.user.CurrentUser;
 import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.persistence.EntityManager;
 import jakarta.persistence.Tuple;
@@ -32,10 +33,13 @@ public class DashboardService {
 
     private final AccountRepository accountRepository;
     private final ContractService contractService;
+    private final CurrentUser currentUser;
 
-    public DashboardService(final AccountRepository accountRepository, final ContractService contractService) {
+    public DashboardService(final AccountRepository accountRepository, final ContractService contractService,
+            final CurrentUser currentUser) {
         this.accountRepository = accountRepository;
         this.contractService = contractService;
+        this.currentUser = currentUser;
     }
 
     public Dashboard build(final YearMonth fromMonth, final YearMonth toMonth) {
@@ -61,9 +65,11 @@ public class DashboardService {
                             coalesce(sum(case when b.amount > 0 then b.amount else 0 end), 0),
                             coalesce(sum(case when b.amount < 0 then b.amount else 0 end), 0)
                         from Booking b left join b.category c
-                        where b.bookingDate between :from and :to and\s""" + NOT_TRANSFER + """
+                        where b.account.user.id = :userId and b.bookingDate between :from and :to and\s"""
+                        + NOT_TRANSFER + """
                         group by year(b.bookingDate), month(b.bookingDate)
                         """, Tuple.class)
+                .setParameter("userId", this.currentUser.id())
                 .setParameter("from", fromMonth.atDay(1))
                 .setParameter("to", toMonth.atEndOfMonth())
                 .setParameter("transfer", CategoryKind.TRANSFER)
@@ -86,9 +92,11 @@ public class DashboardService {
         return this.em().createQuery("""
                         select c.id, c.name, c.code, c.color, sum(b.amount)
                         from Booking b left join b.category c
-                        where b.bookingDate between :from and :to and (c is null or c.kind = :expense)
+                        where b.account.user.id = :userId and b.bookingDate between :from and :to
+                            and (c is null or c.kind = :expense)
                         group by c.id, c.name, c.code, c.color
                         """, Tuple.class)
+                .setParameter("userId", this.currentUser.id())
                 .setParameter("from", from)
                 .setParameter("to", to)
                 .setParameter("expense", CategoryKind.EXPENSE)
@@ -105,8 +113,10 @@ public class DashboardService {
 
     private long uncategorizedCount(final LocalDate from, final LocalDate to) {
         return this.em().createQuery(
-                        "select count(b) from Booking b where b.category is null and b.bookingDate between :from and :to",
+                        "select count(b) from Booking b where b.account.user.id = :userId and b.category is null "
+                                + "and b.bookingDate between :from and :to",
                         Long.class)
+                .setParameter("userId", this.currentUser.id())
                 .setParameter("from", from)
                 .setParameter("to", to)
                 .getSingleResult();
@@ -116,7 +126,7 @@ public class DashboardService {
      * Calculates the balance at each month end backwards or forwards from the reference date using the booked transactions.
      */
     private List<BalancePoint> balances(final YearMonth fromMonth, final YearMonth toMonth) {
-        final List<Account> accounts = this.accountRepository.listAll().stream()
+        final List<Account> accounts = this.accountRepository.listByUser(this.currentUser.id()).stream()
                 .filter(account -> account.getBalance().isPresent() && account.getBalanceDate().isPresent())
                 .toList();
         if (accounts.isEmpty()) {

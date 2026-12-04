@@ -38,26 +38,26 @@ public class CategorizationService {
     }
 
     /**
-     * Creates a categorizer with the current rules and own accounts.
+     * Creates a categorizer with the user's rules, the default rules and the user's own accounts.
      */
-    public Categorizer newCategorizer() {
-        final Set<String> ownIbans = this.accountRepository.listAll().stream()
+    public Categorizer newCategorizer(final long userId) {
+        final Set<String> ownIbans = this.accountRepository.listByUser(userId).stream()
                 .map(Account::getIban)
                 .flatMap(Optional::stream)
                 .collect(Collectors.toSet());
-        return new Categorizer(this.ruleRepository.listByPriority(), ownIbans,
+        return new Categorizer(this.ruleRepository.listForUser(userId), ownIbans,
                 this.categoryRepository.findByName(TRANSFER_CATEGORY), new RuleMatcher());
     }
 
     /**
-     * Recategorizes all bookings that were not assigned manually.
+     * Recategorizes all bookings of the user that were not assigned manually.
      *
      * @return number of bookings whose category changed
      */
     @Transactional
-    public int recategorizeAll() {
-        final Categorizer categorizer = this.newCategorizer();
-        return (int) this.bookingRepository.stream("categoryManual = false")
+    public int recategorizeAll(final long userId) {
+        final Categorizer categorizer = this.newCategorizer(userId);
+        return (int) this.bookingRepository.stream("categoryManual = false and account.user.id = ?1", userId)
                 .filter(categorizer::apply)
                 .count();
     }

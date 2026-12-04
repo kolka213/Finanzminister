@@ -10,6 +10,10 @@ import java.util.Set;
 @ApplicationScoped
 public class BookingRepository implements PanacheRepository<Booking> {
 
+    public Optional<Booking> findByIdAndUser(final long id, final long userId) {
+        return this.find("id = ?1 and account.user.id = ?2", id, userId).firstResultOptional();
+    }
+
     public Optional<Booking> findByFingerprint(final long accountId, final String fingerprint) {
         return this.find("account.id = ?1 and fingerprint = ?2", accountId, fingerprint).firstResultOptional();
     }
