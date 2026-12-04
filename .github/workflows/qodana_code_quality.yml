@@ -15,10 +15,33 @@ jobs:
       pull-requests: write
       checks: write
     steps:
-      - uses: actions/checkout@v3
+      - uses: actions/checkout@v5
         with:
           ref: ${{ github.event.pull_request.head.sha }}  # to check out the actual pull request commit, not the merge commit
           fetch-depth: 0  # a full history is required for pull request analysis
+
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: '21'
+          cache: maven
+
+      # Runs the backend tests (Dev Services start PostgreSQL in Docker) and writes the
+      # merged JaCoCo report of unit and @QuarkusTest tests to target/jacoco-report/jacoco.xml.
+      - name: Run tests with coverage
+        run: ./mvnw -B test
+
+      # Qodana reads coverage reports from .qodana/code-coverage in the project root.
+      - name: Collect coverage for Qodana
+        run: |
+          mkdir -p .qodana/code-coverage
+          cp target/jacoco-report/jacoco.xml .qodana/code-coverage/
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: code-coverage
+          path: .qodana/code-coverage
+
       - name: 'Qodana Scan'
         uses: JetBrains/qodana-action@v2026.3
         with:

@@ -17,6 +17,8 @@ cd src/main/webui && npx ng test            # frontend tests (Vitest)
 cd src/main/webui && npx prettier --check src   # frontend formatting (.prettierrc)
 ```
 
+`./mvnw test` also writes a merged JaCoCo report (unit tests + `@QuarkusTest`) to `target/jacoco-report/` (`jacoco.xml`, `index.html`); the Qodana workflow feeds `jacoco.xml` to Qodana via `.qodana/code-coverage`.
+
 Without Docker, point tests at an existing database:
 `QUARKUS_DATASOURCE_JDBC_URL=jdbc:postgresql://localhost:5432/finanzminister_test QUARKUS_DATASOURCE_USERNAME=postgres QUARKUS_DATASOURCE_PASSWORD=postgres ./mvnw test`.
 For MySQL use a `jdbc:mysql://...` URL plus `DB_KIND=mysql`; with a local MySQL older than 8.4 also set `QUARKUS_DATASOURCE_DB_VERSION`. Backend tests share one database and do not clean up, so use a fresh database per run.

@@ -1,5 +1,19 @@
 # Finanzminister
 
+[![Release](https://img.shields.io/github/v/release/kolka213/Finanzminister)](https://github.com/kolka213/Finanzminister/releases/latest)
+[![Container image](https://img.shields.io/github/actions/workflow/status/kolka213/Finanzminister/container.yml?branch=main&label=container%20image)](https://github.com/kolka213/Finanzminister/actions/workflows/container.yml)
+[![Qodana](https://img.shields.io/github/actions/workflow/status/kolka213/Finanzminister/qodana_code_quality.yml?branch=main&label=qodana)](https://github.com/kolka213/Finanzminister/actions/workflows/qodana_code_quality.yml)
+[![Release Please](https://img.shields.io/github/actions/workflow/status/kolka213/Finanzminister/release-please.yml?branch=main&label=release%20please)](https://github.com/kolka213/Finanzminister/actions/workflows/release-please.yml)
+[![License](https://img.shields.io/github/license/kolka213/Finanzminister)](LICENSE)
+[![ghcr.io](https://img.shields.io/badge/ghcr.io-finanzminister-2496ED?logo=docker&logoColor=white)](https://github.com/kolka213/Finanzminister/pkgs/container/finanzminister)
+[![Conventional Commits](https://img.shields.io/badge/Conventional%20Commits-1.0.0-FE5196?logo=conventionalcommits&logoColor=white)](https://conventionalcommits.org)
+
+![Java 21](https://img.shields.io/badge/Java-21-ED8B00?logo=openjdk&logoColor=white)
+![Quarkus 4](https://img.shields.io/badge/Quarkus-4-4695EB?logo=quarkus&logoColor=white)
+![Angular 22](https://img.shields.io/badge/Angular-22-DD0031?logo=angular&logoColor=white)
+![PostgreSQL](https://img.shields.io/badge/PostgreSQL-4169E1?logo=postgresql&logoColor=white)
+![MySQL](https://img.shields.io/badge/MySQL-4479A1?logo=mysql&logoColor=white)
+
 Local personal finance manager in the style of Finanzguru: import transactions, categorize them, detect contracts, track budgets and analytics.
 
 ## Tech stack
