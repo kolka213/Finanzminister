@@ -60,7 +60,7 @@ public class TradeRepublicCsvParser implements BookingParser {
                 .amount(total)
                 .currency(row.get("currency").orElse("EUR"))
                 .bookingText(row.get("type").orElse(null))
-                .purpose(description.strip().isEmpty() ? null : description.strip())
+                .purpose(description.isBlank() ? null : description.strip())
                 .counterpartyName(transferParty.map(matcher -> matcher.group(1))
                         .or(() -> row.get("counterparty_name"))
                         .or(() -> row.get("name"))
