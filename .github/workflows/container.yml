@@ -16,6 +16,11 @@ on:
         type: string
         required: false
         default: ''
+      ref:
+        description: Commit to build, defaults to the triggering commit
+        type: string
+        required: false
+        default: ''
 
 permissions:
   contents: read
@@ -38,7 +43,7 @@ jobs:
     steps:
       - uses: actions/checkout@v5
         with:
-          ref: ${{ inputs.version && format('v{0}', inputs.version) || github.sha }}
+          ref: ${{ inputs.ref || github.sha }}
 
       - uses: actions/setup-java@v5
         with:
