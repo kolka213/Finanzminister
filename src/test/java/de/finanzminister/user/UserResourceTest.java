@@ -34,6 +34,24 @@ class UserResourceTest {
     }
 
     @Test
+    void rejectsChangesFromOtherSites() {
+        this.admin().header("Origin", "https://evil.example").contentType(ContentType.JSON)
+                .body("{\"name\": \"Fremd\", \"bankFormat\": \"MANUAL\"}")
+                .when().post("/api/accounts")
+                .then().statusCode(403);
+        this.admin().header("Sec-Fetch-Site", "cross-site").contentType(ContentType.JSON)
+                .body("{\"name\": \"Fremd\", \"bankFormat\": \"MANUAL\"}")
+                .when().post("/api/accounts")
+                .then().statusCode(403);
+        // Behind a reverse proxy the Host differs from the Origin; Sec-Fetch-Site decides.
+        this.admin().header("Origin", "https://finanzen.example").header("Sec-Fetch-Site", "same-origin")
+                .contentType(ContentType.JSON)
+                .body("{\"name\": \"Eigen\", \"bankFormat\": \"MANUAL\"}")
+                .when().post("/api/accounts")
+                .then().statusCode(201);
+    }
+
+    @Test
     void adminManagesUsers() {
         final String username = this.uniqueName("anna");
         final Integer id = this.createUser(username, "secret-123", false);
