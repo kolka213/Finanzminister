@@ -7,6 +7,7 @@ import java.io.InputStream;
 import java.io.InputStreamReader;
 import java.nio.charset.Charset;
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -40,7 +41,7 @@ public final class CsvReader {
             if (records.isEmpty()) {
                 throw new ImportException(ErrorCode.IMPORT_EMPTY_FILE);
             }
-            final List<String> header = records.get(0).stream()
+            final List<String> header = records.getFirst().stream()
                     .map(String::strip)
                     .map(name -> name.isEmpty() || name.charAt(0) != BOM ? name : name.substring(1))
                     .toList();
@@ -91,7 +92,7 @@ public final class CsvReader {
                 field.append(current);
             }
         }
-        if (field.length() > 0 || !fields.isEmpty()) {
+        if (!fields.isEmpty()) {
             fields.add(field.toString());
             records.add(fields);
         }
