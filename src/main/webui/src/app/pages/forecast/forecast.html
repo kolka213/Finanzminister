@@ -1,0 +1,99 @@
+<div class="page-header">
+  <h1>{{ 'forecast.title' | t }}</h1>
+  <div class="periods" role="group" [attr.aria-label]="'forecast.period' | t">
+    @for (option of periods; track option.months) {
+      <button
+        type="button"
+        [class.active]="months() === option.months"
+        (click)="select(option.months)"
+      >
+        {{ option.label }}
+      </button>
+    }
+  </div>
+</div>
+
+@if (data(); as d) {
+  @if (!d.available) {
+    <p class="hint">
+      {{ 'forecast.noBalanceBefore' | t }} <a routerLink="/konten">{{ 'nav.accounts' | t }}</a>
+      {{ 'forecast.noBalanceAfter' | t }}
+    </p>
+  } @else {
+    <section class="tiles">
+      <div class="stat">
+        <span class="muted">{{ 'forecast.balanceNow' | t }}</span>
+        <strong>{{ d.balance | currency: 'EUR' }}</strong>
+      </div>
+      <div class="stat">
+        <span class="muted">{{ 'forecast.endOfMonth' | t }}</span>
+        <strong [class.negative]="d.endOfMonth < 0">{{ d.endOfMonth | currency: 'EUR' }}</strong>
+      </div>
+      <div class="stat">
+        <span class="muted">{{ 'forecast.lowest' | t }}</span>
+        <strong [class.negative]="d.lowest.balance < 0">{{
+          d.lowest.balance | currency: 'EUR'
+        }}</strong>
+        <span class="muted small">{{
+          'forecast.lowestOn' | t: { date: (d.lowest.date | date: 'mediumDate') }
+        }}</span>
+      </div>
+      <div class="stat">
+        <span class="muted">{{
+          'forecast.endBalance' | t: { date: (d.until | date: 'mediumDate') }
+        }}</span>
+        <strong [class.negative]="d.endBalance < 0">{{ d.endBalance | currency: 'EUR' }}</strong>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2>{{ 'forecast.chartTitle' | t }}</h2>
+      <p class="muted note">{{ 'forecast.chartNote' | t }}</p>
+      @if (chartOption(); as option) {
+        <app-chart [option]="option" [height]="300" />
+      }
+    </section>
+
+    <div class="grid">
+      <section class="card">
+        <h2>{{ 'forecast.upcoming' | t }}</h2>
+        @if (d.entries.length === 0) {
+          <p class="muted">{{ 'forecast.noUpcoming' | t }}</p>
+        } @else {
+          <ul class="entries">
+            @for (entry of d.entries; track $index) {
+              <li>
+                <span class="date muted">{{ entry.date | date: 'mediumDate' }}</span>
+                <span class="name">
+                  {{ entry.name }}
+                  <span class="kind muted">{{ 'forecast.kind.' + entry.kind | t }}</span>
+                </span>
+                <span
+                  class="num"
+                  [class.positive]="entry.amount > 0"
+                  [class.negative]="entry.amount < 0"
+                >
+                  {{ entry.amount | currency: 'EUR' }}
+                </span>
+              </li>
+            }
+          </ul>
+        }
+      </section>
+
+      <section class="card">
+        <h2>{{ 'forecast.assumptions' | t }}</h2>
+        <dl class="assumptions">
+          <dt>{{ 'forecast.incomeMonthly' | t }}</dt>
+          <dd class="positive">{{ d.incomeMonthly | currency: 'EUR' }}</dd>
+          <dt>
+            <a routerLink="/vertraege">{{ 'forecast.fixedCostsMonthly' | t }}</a>
+          </dt>
+          <dd class="negative">{{ -d.fixedCostsMonthly | currency: 'EUR' }}</dd>
+          <dt>{{ 'forecast.variableMonthly' | t }}</dt>
+          <dd class="negative">{{ -d.variableMonthly | currency: 'EUR' }}</dd>
+        </dl>
+      </section>
+    </div>
+  }
+}

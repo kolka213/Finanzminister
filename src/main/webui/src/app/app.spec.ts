@@ -18,7 +18,7 @@ describe('App', () => {
     await fixture.whenStable();
     const compiled = fixture.nativeElement as HTMLElement;
     expect(compiled.querySelector('.brand')?.textContent).toContain('Finanzminister');
-    expect(compiled.querySelectorAll('.sidebar a').length).toBe(6);
+    expect(compiled.querySelectorAll('.sidebar a').length).toBe(7);
   });
 
   it('should show the logged-in user', async () => {

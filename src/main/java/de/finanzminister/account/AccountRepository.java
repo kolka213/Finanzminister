@@ -1,8 +1,11 @@
 package de.finanzminister.account;
 
+import de.finanzminister.booking.BookingStatus;
 import io.quarkus.hibernate.orm.panache.PanacheRepository;
 import io.quarkus.panache.common.Sort;
 import jakarta.enterprise.context.ApplicationScoped;
+import java.math.BigDecimal;
+import java.time.LocalDate;
 import java.util.List;
 import java.util.Optional;
 
@@ -22,5 +25,26 @@ public class AccountRepository implements PanacheRepository<Account> {
 
     public Optional<Account> findByIban(final String iban, final long userId) {
         return this.find("iban = ?1 and user.id = ?2", iban, userId).firstResultOptional();
+    }
+
+    /**
+     * Balance of the account on the given date, calculated backwards or forwards from its reference balance
+     * using the booked transactions; empty if the account has no balance set.
+     */
+    public Optional<BigDecimal> balanceAt(final Account account, final LocalDate date) {
+        return account.getBalance().flatMap(reference -> account.getBalanceDate().map(referenceDate -> {
+            final boolean forward = date.isAfter(referenceDate);
+            final BigDecimal between = this.getEntityManager().createQuery("""
+                            select coalesce(sum(b.amount), 0) from Booking b
+                            where b.account.id = :account and b.status = :booked
+                                and b.bookingDate > :start and b.bookingDate <= :end
+                            """, BigDecimal.class)
+                    .setParameter("account", account.getId())
+                    .setParameter("booked", BookingStatus.BOOKED)
+                    .setParameter("start", forward ? referenceDate : date)
+                    .setParameter("end", forward ? date : referenceDate)
+                    .getSingleResult();
+            return forward ? reference.add(between) : reference.subtract(between);
+        }));
     }
 }

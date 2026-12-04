@@ -12,6 +12,11 @@ export const routes: Routes = [
     loadComponent: () => import('./pages/dashboard/dashboard').then((m) => m.DashboardPage),
     title: 'nav.dashboard',
   },
+  {
+    path: 'prognose',
+    loadComponent: () => import('./pages/forecast/forecast').then((m) => m.ForecastPage),
+    title: 'nav.forecast',
+  },
   { path: 'umsaetze', component: BookingsPage, title: 'nav.bookings' },
   { path: 'vertraege', component: ContractsPage, title: 'nav.contracts' },
   { path: 'budgets', component: BudgetsPage, title: 'nav.budgets' },
