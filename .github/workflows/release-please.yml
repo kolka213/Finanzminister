@@ -1,6 +1,8 @@
 # Keeps a release PR open that bumps the version in pom.xml and updates CHANGELOG.md
 # from Conventional Commits. Merging that PR creates the tag vX.Y.Z and the GitHub
 # Release, then attaches one runnable JAR per supported database.
+# The repository uses immutable releases, so Release Please creates a draft first;
+# the last job publishes it (which also creates the tag) once all assets are attached.
 name: Release Please
 
 on:
@@ -26,6 +28,7 @@ jobs:
       release_created: ${{ steps.release.outputs.release_created }}
       tag_name: ${{ steps.release.outputs.tag_name }}
       version: ${{ steps.release.outputs.version }}
+      sha: ${{ steps.release.outputs.sha }}
     steps:
       - id: release
         uses: googleapis/release-please-action@v5
@@ -43,7 +46,7 @@ jobs:
     steps:
       - uses: actions/checkout@v5
         with:
-          ref: ${{ needs.release-please.outputs.tag_name }}
+          ref: ${{ needs.release-please.outputs.sha }}
 
       - uses: actions/setup-java@v5
         with:
@@ -79,3 +82,15 @@ jobs:
     uses: ./.github/workflows/container.yml
     with:
       version: ${{ needs.release-please.outputs.version }}
+      ref: ${{ needs.release-please.outputs.sha }}
+
+  publish-release:
+    needs: [release-please, build-artifacts, container-image]
+    runs-on: ubuntu-latest
+    steps:
+      - name: Publish the draft release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          TAG: ${{ needs.release-please.outputs.tag_name }}
+        run: gh release edit "${TAG}" --draft=false --latest
