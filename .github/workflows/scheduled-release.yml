@@ -1,0 +1,92 @@
+# Publishes the pending release on a schedule: tests the open release PR and merges it.
+# Default rhythm: the first Monday of each month, 06:00 UTC. To change it, edit the cron
+# line and, for a weekly rhythm, drop the "first Monday" check below.
+# "Run workflow" in the Actions tab releases right away.
+name: Scheduled release
+
+on:
+  schedule:
+    # Every Monday; the job continues only on the first Monday of the month.
+    - cron: '0 6 * * 1'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pull-requests: write
+  actions: write
+
+concurrency:
+  group: scheduled-release
+  cancel-in-progress: false
+
+jobs:
+  find-release-pr:
+    runs-on: ubuntu-latest
+    outputs:
+      number: ${{ steps.pr.outputs.number }}
+      branch: ${{ steps.pr.outputs.branch }}
+    steps:
+      - id: pr
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          EVENT: ${{ github.event_name }}
+        run: |
+          if [ "${EVENT}" = "schedule" ] && [ "$(date -u +%-d)" -gt 7 ]; then
+            echo "Not the first Monday of the month, nothing to do."
+            exit 0
+          fi
+          pr=$(gh pr list --state open --base main --label "autorelease: pending" \
+            --json number,headRefName --jq '.[0] // empty')
+          if [ -z "${pr}" ]; then
+            echo "No pending release PR, nothing to release."
+            exit 0
+          fi
+          echo "number=$(jq -r .number <<<"${pr}")" >> "${GITHUB_OUTPUT}"
+          echo "branch=$(jq -r .headRefName <<<"${pr}")" >> "${GITHUB_OUTPUT}"
+
+  # PRs opened with GITHUB_TOKEN don't trigger other workflows, so the release PR
+  # is tested here against both databases before it is merged.
+  test:
+    needs: find-release-pr
+    if: needs.find-release-pr.outputs.number != ''
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        db-kind: [postgresql, mysql]
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          ref: ${{ needs.find-release-pr.outputs.branch }}
+
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: '21'
+          cache: maven
+
+      - uses: actions/setup-node@v5
+        with:
+          node-version: '22'
+          cache: npm
+          cache-dependency-path: src/main/webui/package-lock.json
+
+      - name: Build and run backend tests
+        env:
+          DB_KIND: ${{ matrix.db-kind }}
+        run: ./mvnw -B verify
+
+  merge:
+    needs: [find-release-pr, test]
+    runs-on: ubuntu-latest
+    steps:
+      - name: Merge release PR and publish the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          NUMBER: ${{ needs.find-release-pr.outputs.number }}
+        run: |
+          gh pr merge "${NUMBER}" --squash
+          # A merge made with GITHUB_TOKEN doesn't trigger the push workflow,
+          # so start Release Please explicitly to tag and publish the release.
+          gh workflow run release-please.yml --ref main
