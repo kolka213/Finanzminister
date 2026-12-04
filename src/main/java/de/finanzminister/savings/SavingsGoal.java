@@ -63,6 +63,10 @@ public class SavingsGoal {
         return this.id;
     }
 
+    public User getUser() {
+        return this.user;
+    }
+
     public String getName() {
         return this.name;
     }
