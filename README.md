@@ -1,103 +1,103 @@
 # Finanzminister
 
-Lokale Finanzverwaltung im Stil von Finanzguru: Umsätze importieren, kategorisieren, Verträge erkennen, Budgets und Auswertungen.
+Local personal finance manager in the style of Finanzguru: import transactions, categorize them, detect contracts, track budgets and analytics.
 
-## Techstack
+## Tech stack
 
-- **Backend:** Quarkus 4 (Java 21), Quarkus REST mit Jackson, Hibernate ORM mit Panache, Flyway, PostgreSQL oder MySQL
-- **Frontend:** Angular 22 in `src/main/webui`, eingebunden über [Quarkus Quinoa](https://docs.quarkiverse.io/quarkus-quinoa/dev/)
+- **Backend:** Quarkus 4 (Java 21), Quarkus REST with Jackson, Hibernate ORM with Panache, Flyway, PostgreSQL or MySQL
+- **Frontend:** Angular 22 in `src/main/webui`, integrated via [Quarkus Quinoa](https://docs.quarkiverse.io/quarkus-quinoa/dev/)
 
-## Starten
+## Getting started
 
-Voraussetzungen: Java 21, Node.js 22 und Docker.
+Requirements: Java 21, Node.js 22 and Docker.
 
 ```bash
 ./mvnw quarkus:dev
 ```
 
-Quarkus startet PostgreSQL automatisch per Docker (Dev Services) und den Angular-Dev-Server gleich mit.
-Die App läuft dann unter http://localhost:8080, die API unter http://localhost:8080/api und die API-Doku unter http://localhost:8080/q/swagger-ui.
+Quarkus starts PostgreSQL automatically via Docker (Dev Services) and the Angular dev server along with it.
+The app then runs at http://localhost:8080, the API at http://localhost:8080/api and the API docs at http://localhost:8080/q/swagger-ui.
 
-### Produktivbetrieb
+### Production
 
 ```bash
-cp .env.example .env   # eigenes Passwort bei DB_PASSWORD eintragen
+cp .env.example .env   # set your own password in DB_PASSWORD
 docker compose up -d
 ./mvnw package
 java -jar target/quarkus-app/quarkus-run.jar
 ```
 
-Docker Compose und Quarkus lesen `DB_USER` und `DB_PASSWORD` aus der `.env`. Die Datenbankadresse lässt sich über `DB_URL` ändern.
-Die `.env` ist in `.gitignore` eingetragen und wird nicht eingecheckt.
+Docker Compose and Quarkus read `DB_USER` and `DB_PASSWORD` from `.env`. The database address can be changed via `DB_URL`.
+`.env` is listed in `.gitignore` and is not committed.
 
-### MySQL statt PostgreSQL
+### MySQL instead of PostgreSQL
 
-Unterstützt werden PostgreSQL (Standard) und MySQL ab 8.4. Die Datenbankart steht beim Bauen fest, deshalb muss `DB_KIND` schon für `./mvnw package` bzw. `./mvnw quarkus:dev` gesetzt sein:
+PostgreSQL (default) and MySQL 8.4+ are supported. The database kind is fixed at build time, so `DB_KIND` must already be set for `./mvnw package` or `./mvnw quarkus:dev`:
 
 ```bash
-DB_KIND=mysql ./mvnw quarkus:dev   # Dev Services starten MySQL per Docker
+DB_KIND=mysql ./mvnw quarkus:dev   # Dev Services start MySQL via Docker
 ```
 
-Für den Produktivbetrieb `DB_KIND=mysql` in die `.env` eintragen, dann `docker compose up -d mysql`, `./mvnw package` und die App wie oben starten.
-Ohne `DB_URL` verbindet sich die App mit `localhost:3306/finanzminister`.
-Ein Umzug bestehender Daten zwischen PostgreSQL und MySQL ist nicht vorgesehen.
+For production, add `DB_KIND=mysql` to `.env`, then run `docker compose up -d mysql`, `./mvnw package` and start the app as above.
+Without `DB_URL` the app connects to `localhost:3306/finanzminister`.
+Migrating existing data between PostgreSQL and MySQL is not supported.
 
-## Umsätze importieren
+## Importing transactions
 
-1. Unter **Konten** ein Konto anlegen und das passende Importformat wählen. Die IBAN angeben, damit Überweisungen zwischen eigenen Konten als Umbuchung erkannt werden.
-2. Exportdatei der Bank über **CSV importieren** hochladen:
-   - **Sparkasse / Ospa:** Online-Banking → Umsätze → Export „Excel (CSV-CAMT V2)“
-   - **Trade Republic:** Transaktionsexport als CSV
-3. Mehrfaches Importieren derselben Datei ist unproblematisch, Duplikate werden erkannt. Vorgemerkte Umsätze werden beim nächsten Import durch die gebuchten ersetzt.
+1. Under **Accounts**, create an account and choose the matching import format. Enter the IBAN so that transfers between your own accounts are recognized as internal transfers.
+2. Upload your bank's export file via **Import CSV**:
+   - **Sparkasse / Ospa:** online banking → Umsätze → export "Excel (CSV-CAMT V2)"
+   - **Trade Republic:** transaction export as CSV
+3. Importing the same file several times is safe, duplicates are detected. Pending transactions are replaced by the booked ones on the next import.
 
-Umsätze werden über Regeln automatisch kategorisiert (Standardregeln in `db/migration/<datenbank>/V3__default_rules.sql`). Wer in der Umsatzliste eine Kategorie ändert, legt damit eine eigene Regel an, die auch alle ähnlichen Umsätze umsortiert.
+Transactions are categorized automatically by rules (default rules in `db/migration/<database>/V3__default_rules.sql`). Changing a category in the transaction list creates your own rule, which also re-sorts all similar transactions.
 
 ## Tests
 
 ```bash
-./mvnw test                      # Backend (braucht Docker für PostgreSQL)
-cd src/main/webui && npx ng test # Frontend
+./mvnw test                      # backend (needs Docker for PostgreSQL)
+cd src/main/webui && npx ng test # frontend
 ```
 
-Ohne Docker kann eine lokale PostgreSQL-Datenbank genutzt werden:
+Without Docker, a local PostgreSQL database can be used:
 
 ```bash
 QUARKUS_DATASOURCE_JDBC_URL=jdbc:postgresql://localhost:5432/finanzminister_test \
 QUARKUS_DATASOURCE_USERNAME=postgres QUARKUS_DATASOURCE_PASSWORD=postgres ./mvnw test
 ```
 
-Gegen MySQL testen:
+Testing against MySQL:
 
 ```bash
-DB_KIND=mysql ./mvnw test        # mit Docker (Dev Services)
+DB_KIND=mysql ./mvnw test        # with Docker (Dev Services)
 DB_KIND=mysql QUARKUS_DATASOURCE_JDBC_URL=jdbc:mysql://localhost:3306/finanzminister_test \
 QUARKUS_DATASOURCE_USERNAME=root QUARKUS_DATASOURCE_PASSWORD=root ./mvnw test
 ```
 
 ## Releases
 
-Versionen und `CHANGELOG.md` entstehen automatisch aus Conventional Commits, Releases erscheinen monatlich mit fertigen JARs unter [Releases](../../releases). Details in [CONTRIBUTING.md](CONTRIBUTING.md).
+Versions and `CHANGELOG.md` are generated automatically from Conventional Commits; releases are published monthly with ready-to-run JARs under [Releases](../../releases). Details in [CONTRIBUTING.md](CONTRIBUTING.md).
 
-### Docker-Image
+### Docker image
 
-Fertige Images liegen in der GitHub Container Registry unter `ghcr.io/kolka213/finanzminister`:
+Prebuilt images are available in the GitHub Container Registry at `ghcr.io/kolka213/finanzminister`:
 
-| Tag | Inhalt |
+| Tag | Contents |
 | --- | --- |
-| `latest` / `latest-mysql` | aktueller Stand von `main`, nach jedem Push neu gebaut |
-| `X.Y.Z` / `X.Y.Z-mysql` | Release `vX.Y.Z` |
+| `latest` / `latest-mysql` | current state of `main`, rebuilt on every push |
+| `X.Y.Z` / `X.Y.Z-mysql` | release `vX.Y.Z` |
 
-Tags ohne Endung sind für PostgreSQL gebaut, `-mysql` für MySQL, weil die Datenbankart beim Bauen feststeht.
+Tags without a suffix are built for PostgreSQL, `-mysql` for MySQL, because the database kind is fixed at build time.
 
 ```bash
 docker run -p 8080:8080 \
   -e DB_URL=jdbc:postgresql://<host>:5432/finanzminister \
-  -e DB_USER=finanzminister -e DB_PASSWORD=<passwort> \
+  -e DB_USER=finanzminister -e DB_PASSWORD=<password> \
   ghcr.io/kolka213/finanzminister:latest
 ```
 
-Läuft die Datenbank aus `docker-compose.yml` auf demselben Rechner, ist `<host>` unter Linux mit `--network host` einfach `localhost`, sonst `host.docker.internal`.
+If the database from `docker-compose.yml` runs on the same machine, `<host>` is simply `localhost` on Linux with `--network host`, otherwise `host.docker.internal`.
 
-## Datenschutz
+## Privacy
 
-Echte Kontoauszüge gehören **nicht** ins Repository. Testdaten unter `src/test/resources` sind anonymisiert.
+Real bank statements do **not** belong in the repository. Test data under `src/test/resources` is anonymized.

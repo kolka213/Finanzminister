@@ -1,23 +1,23 @@
-# Mitarbeit
+# Contributing
 
-## Commit-Nachrichten (Conventional Commits)
+## Commit messages (Conventional Commits)
 
-Commits auf `main` folgen [Conventional Commits](https://www.conventionalcommits.org/de/v1.0.0/).
-Daraus berechnet [Release Please](https://github.com/googleapis/release-please) die nächste Version und schreibt das `CHANGELOG.md`.
+Commits on `main` follow [Conventional Commits](https://www.conventionalcommits.org/en/v1.0.0/).
+[Release Please](https://github.com/googleapis/release-please) uses them to compute the next version and write `CHANGELOG.md`.
 
 ```
-<typ>[(bereich)][!]: <kurze Beschreibung>
+<type>[(scope)][!]: <short description>
 ```
 
-| Typ | Wann | Version |
+| Type | When | Version |
 | --- | --- | --- |
-| `feat` | neue Funktion | Minor (1.**2**.0) |
-| `fix` | Fehlerbehebung | Patch (1.1.**1**) |
-| `perf` | Performance | Patch |
-| `feat!`, `fix!` oder Fußzeile `BREAKING CHANGE:` | inkompatible Änderung | Major (**2**.0.0) |
-| `docs`, `refactor`, `test`, `build`, `ci`, `chore` | alles andere | keine eigene Version |
+| `feat` | new feature | minor (1.**2**.0) |
+| `fix` | bug fix | patch (1.1.**1**) |
+| `perf` | performance | patch |
+| `feat!`, `fix!` or footer `BREAKING CHANGE:` | incompatible change | major (**2**.0.0) |
+| `docs`, `refactor`, `test`, `build`, `ci`, `chore` | everything else | no version of its own |
 
-Beispiele:
+Examples:
 
 ```
 feat(importer): add ING CSV format
@@ -25,13 +25,13 @@ fix(budget): count transfers between own accounts only once
 feat(api)!: rename /api/bookings to /api/transactions
 ```
 
-Bei Pull Requests mit „Squash and merge“ zählt der PR-Titel, er muss dann ebenfalls diesem Format folgen.
+For pull requests merged with "Squash and merge", the PR title counts, so it must follow this format as well.
 
 ## Releases
 
-- **Release-PR:** Nach jedem Push auf `main` hält Release Please einen PR „chore(main): release X.Y.Z“ offen. Er hebt die Version in der `pom.xml` an und ergänzt das `CHANGELOG.md`.
-- **Release:** Sobald dieser PR gemergt ist, entstehen der Tag `vX.Y.Z` und ein GitHub Release mit je einem lauffähigen JAR für PostgreSQL und MySQL (`java -jar finanzminister-X.Y.Z-postgresql.jar`) sowie die Docker-Images `ghcr.io/kolka213/finanzminister:X.Y.Z` und `:X.Y.Z-mysql`.
-- **Docker `latest`:** Jeder Push auf `main` baut und testet die App und schiebt `latest` (PostgreSQL) und `latest-mysql` nach ghcr.io.
-- **Zeitplan:** Der Workflow `Scheduled release` testet den offenen Release-PR am ersten Montag im Monat um 06:00 UTC gegen beide Datenbanken und mergt ihn, wenn die Tests grün sind. Den Rhythmus ändert die `cron`-Zeile in `.github/workflows/scheduled-release.yml`.
-- **Sofort releasen:** Den Release-PR von Hand mergen oder unter *Actions → Scheduled release → Run workflow* starten.
-- **Version erzwingen:** Ein leerer Commit (`git commit --allow-empty`) mit der Fußzeile `Release-As: 2.0.0` auf `main` setzt die nächste Version fest.
+- **Release PR:** After every push to `main`, Release Please keeps a PR "chore(main): release X.Y.Z" open. It bumps the version in `pom.xml` and extends `CHANGELOG.md`.
+- **Release:** Once this PR is merged, the tag `vX.Y.Z` and a GitHub release are created, with one runnable JAR each for PostgreSQL and MySQL (`java -jar finanzminister-X.Y.Z-postgresql.jar`), plus the Docker images `ghcr.io/kolka213/finanzminister:X.Y.Z` and `:X.Y.Z-mysql`.
+- **Docker `latest`:** Every push to `main` builds and tests the app and pushes `latest` (PostgreSQL) and `latest-mysql` to ghcr.io.
+- **Schedule:** The `Scheduled release` workflow tests the open release PR against both databases on the first Monday of each month at 06:00 UTC and merges it if the tests pass. The `cron` line in `.github/workflows/scheduled-release.yml` controls the schedule.
+- **Release now:** Merge the release PR manually, or start *Actions → Scheduled release → Run workflow*.
+- **Force a version:** An empty commit (`git commit --allow-empty`) on `main` with the footer `Release-As: 2.0.0` sets the next version.
