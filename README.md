@@ -74,6 +74,10 @@ DB_KIND=mysql QUARKUS_DATASOURCE_JDBC_URL=jdbc:mysql://localhost:3306/finanzmini
 QUARKUS_DATASOURCE_USERNAME=root QUARKUS_DATASOURCE_PASSWORD=root ./mvnw test
 ```
 
+## Releases
+
+Versionen und `CHANGELOG.md` entstehen automatisch aus Conventional Commits, Releases erscheinen monatlich mit fertigen JARs unter [Releases](../../releases). Details in [CONTRIBUTING.md](CONTRIBUTING.md).
+
 ## Datenschutz
 
 Echte Kontoauszüge gehören **nicht** ins Repository. Testdaten unter `src/test/resources` sind anonymisiert.
