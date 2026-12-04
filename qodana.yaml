@@ -2,6 +2,8 @@
 # WARNING: Do not store sensitive information in this file, as its contents will be included in the Qodana report. #
 ####################################################################################################################
 version: "1.0"
+# The Qodana Cloud organization has a Community license, so the community linter is used.
+# It ignores the coverage section below; switching to "qodana-jvm" (Ultimate) enables it.
 linter: qodana-jvm-community
 profile:
   name: qodana.recommended
@@ -9,3 +11,8 @@ include:
   - name: CheckDependencyLicenses
 exclude:
   - name: OptionalUsedAsFieldOrParameterType
+# JaCoCo XML report copied there by .github/workflows/qodana_code_quality.yml
+coverage:
+  reportProblems: true
+  codeCoverageLocations:
+    - .qodana/code-coverage
