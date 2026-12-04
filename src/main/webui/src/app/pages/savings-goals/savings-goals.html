@@ -1,0 +1,143 @@
+<div class="page-header">
+  <h1>{{ 'savingsGoals.title' | t }}</h1>
+</div>
+
+<section class="tiles">
+  <div class="stat">
+    <span class="muted">{{ 'savingsGoals.saved' | t }}</span>
+    <strong>{{ totalSaved() | currency: 'EUR' }}</strong>
+  </div>
+  <div class="stat">
+    <span class="muted">{{ 'savingsGoals.target' | t }}</span>
+    <strong>{{ totalTarget() | currency: 'EUR' }}</strong>
+  </div>
+  <div class="stat">
+    <span class="muted">{{ 'savingsGoals.missing' | t }}</span>
+    <strong>{{ totalTarget() - totalSaved() | currency: 'EUR' }}</strong>
+  </div>
+</section>
+
+<section class="card">
+  @if (goals().length === 0) {
+    <p class="muted">{{ 'savingsGoals.empty' | t }}</p>
+  }
+  @for (goal of goals(); track goal.id) {
+    <div class="goal">
+      <div class="row">
+        <span class="name">{{ goal.name }}</span>
+        <span class="numbers">
+          @if (goal.accountId === null) {
+            <input
+              class="saved"
+              type="number"
+              min="0"
+              step="10"
+              [value]="goal.savedAmount"
+              [attr.aria-label]="'savingsGoals.savedAmount' | t"
+              (change)="updateSaved(goal, $any($event.target).valueAsNumber)"
+            />
+            <span class="muted">€</span>
+          } @else {
+            <strong>{{ goal.currentAmount | currency: 'EUR' }}</strong>
+          }
+          <span class="muted"
+            >{{ 'savingsGoals.of' | t }} {{ goal.targetAmount | currency: 'EUR' }}</span
+          >
+        </span>
+      </div>
+      <div class="bar" [attr.aria-label]="'savingsGoals.percent' | t: { percent: goal.percent }">
+        <div class="fill" [class]="level(goal)" [style.width.%]="goal.percent"></div>
+      </div>
+      <div class="row small">
+        <span class="muted" [class.negative]="goal.overdue">
+          @if (goal.reached) {
+            {{ 'savingsGoals.reached' | t }}
+          } @else if (goal.overdue) {
+            {{
+              'savingsGoals.overdue'
+                | t
+                  : {
+                      amount: (goal.remaining | currency: 'EUR'),
+                      date: (goal.targetDate | date: 'mediumDate'),
+                    }
+            }}
+          } @else if (goal.monthlyRate !== null) {
+            {{
+              'savingsGoals.monthlyRate'
+                | t
+                  : {
+                      amount: (goal.monthlyRate | currency: 'EUR'),
+                      date: (goal.targetDate | date: 'mediumDate'),
+                    }
+            }}
+          } @else {
+            {{ 'savingsGoals.remaining' | t: { amount: (goal.remaining | currency: 'EUR') } }}
+          }
+          @if (goal.accountName; as accountName) {
+            · {{ 'savingsGoals.linkedAccount' | t: { name: accountName } }}
+          }
+        </span>
+        <span class="actions">
+          <button type="button" class="link" (click)="edit(goal)">
+            {{ 'savingsGoals.edit' | t }}
+          </button>
+          <button type="button" class="link" (click)="remove(goal)">
+            {{ 'common.remove' | t }}
+          </button>
+        </span>
+      </div>
+    </div>
+  }
+</section>
+
+<section class="card">
+  <h2>{{ (editing() ? 'savingsGoals.editTitle' : 'savingsGoals.add') | t }}</h2>
+  <form class="add" [formGroup]="form" (ngSubmit)="submit()">
+    <label>
+      {{ 'savingsGoals.name' | t }}
+      <input
+        type="text"
+        formControlName="name"
+        maxlength="100"
+        [placeholder]="'savingsGoals.namePlaceholder' | t"
+      />
+    </label>
+    <label>
+      {{ 'savingsGoals.targetAmount' | t }}
+      <input type="number" min="1" step="50" formControlName="targetAmount" />
+    </label>
+    <label>
+      {{ 'savingsGoals.targetDate' | t }}
+      <input type="date" formControlName="targetDate" />
+    </label>
+    <label>
+      {{ 'savingsGoals.source' | t }}
+      <select formControlName="accountId">
+        <option [ngValue]="null">{{ 'savingsGoals.manual' | t }}</option>
+        @for (account of accounts(); track account.id) {
+          <option [ngValue]="account.id">{{ account.name }}</option>
+        }
+      </select>
+    </label>
+    @if (form.controls.accountId.value === null) {
+      <label>
+        {{ 'savingsGoals.savedAmount' | t }}
+        <input type="number" min="0" step="10" formControlName="savedAmount" />
+      </label>
+    }
+    <div class="buttons">
+      <button type="submit">
+        {{ (editing() ? 'savingsGoals.save' : 'savingsGoals.addButton') | t }}
+      </button>
+      @if (editing()) {
+        <button type="button" class="secondary" (click)="cancel()">
+          {{ 'savingsGoals.cancel' | t }}
+        </button>
+      }
+    </div>
+  </form>
+  <p class="muted small">{{ 'savingsGoals.sourceHint' | t }}</p>
+  @if (error(); as message) {
+    <p class="negative">{{ message }}</p>
+  }
+</section>

@@ -12,6 +12,7 @@ public enum ErrorCode {
     CATEGORY_NOT_FOUND("Category not found"),
     BUDGET_NOT_FOUND("Budget not found"),
     BUDGET_EXPENSE_CATEGORY_ONLY("Budgets can only be set for expense categories"),
+    SAVINGS_GOAL_NOT_FOUND("Savings goal not found"),
     INVALID_DATE("Invalid date"),
     IMPORT_NO_FILE("Please select a file"),
     IMPORT_EMPTY_FILE("The file is empty"),
