@@ -21,7 +21,13 @@ public enum ErrorCode {
     IMPORT_INVALID_DATE("Invalid date: {value}"),
     IMPORT_NOT_SPARKASSE("The file is not a Sparkasse export in CSV-CAMT V2 format"),
     IMPORT_NOT_TRADE_REPUBLIC("The file is not a Trade Republic transaction export"),
-    IMPORT_FORMAT_MISSING("No import format is configured for this account");
+    IMPORT_FORMAT_MISSING("No import format is configured for this account"),
+    RULE_NOT_FOUND("Rule not found"),
+    RULE_DEFAULT_READ_ONLY("Only an admin can delete default rules"),
+    USER_NOT_FOUND("User not found"),
+    USERNAME_EXISTS("A user with this name already exists"),
+    USER_DELETE_SELF("You cannot delete your own user"),
+    WRONG_PASSWORD("The current password is wrong");
 
     private final String defaultMessage;
 

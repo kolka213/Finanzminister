@@ -11,11 +11,9 @@ import java.util.List;
 public class RuleResource {
 
     private final RuleService ruleService;
-    private final CategorizationService categorizationService;
 
-    public RuleResource(final RuleService ruleService, final CategorizationService categorizationService) {
+    public RuleResource(final RuleService ruleService) {
         this.ruleService = ruleService;
-        this.categorizationService = categorizationService;
     }
 
     @GET
@@ -26,10 +24,7 @@ public class RuleResource {
     @DELETE
     @Path("/{id}")
     public Response delete(@PathParam("id") final long id) {
-        if (!this.ruleService.delete(id)) {
-            return Response.status(Response.Status.NOT_FOUND).build();
-        }
-        this.categorizationService.recategorizeAll();
+        this.ruleService.delete(id);
         return Response.noContent().build();
     }
 }

@@ -1,0 +1,85 @@
+package de.finanzminister.user;
+
+import de.finanzminister.common.BadRequestMessageException;
+import de.finanzminister.common.ConflictException;
+import de.finanzminister.common.ErrorCode;
+import de.finanzminister.common.ResourceNotFoundException;
+import io.quarkus.elytron.security.common.BcryptUtil;
+import jakarta.enterprise.context.ApplicationScoped;
+import jakarta.persistence.EntityManager;
+import jakarta.transaction.Transactional;
+import java.util.List;
+import java.util.Optional;
+
+@ApplicationScoped
+public class UserService {
+
+    static final int MIN_PASSWORD_LENGTH = 8;
+
+    private final UserRepository userRepository;
+    private final CurrentUser currentUser;
+
+    public UserService(final UserRepository userRepository, final CurrentUser currentUser) {
+        this.userRepository = userRepository;
+        this.currentUser = currentUser;
+    }
+
+    public UserDto me() {
+        return UserDto.from(this.currentUser.get());
+    }
+
+    public List<UserDto> listAll() {
+        return this.userRepository.listSorted().stream().map(UserDto::from).toList();
+    }
+
+    @Transactional
+    public UserDto create(final CreateUserRequest request) {
+        final String username = request.username().strip();
+        this.userRepository.findByUsername(username).ifPresent(existing -> {
+            throw new ConflictException(ErrorCode.USERNAME_EXISTS);
+        });
+        final User user = new User(username, BcryptUtil.bcryptHash(request.password()),
+                request.admin() ? Role.ADMIN : Role.USER);
+        this.userRepository.persist(user);
+        return UserDto.from(user);
+    }
+
+    @Transactional
+    public void changeOwnPassword(final ChangePasswordRequest request) {
+        final User user = this.userRepository.findByIdOptional(this.currentUser.id())
+                .orElseThrow(() -> new ResourceNotFoundException(ErrorCode.USER_NOT_FOUND));
+        user.passwordHash()
+                .filter(hash -> BcryptUtil.matches(request.currentPassword(), hash))
+                .orElseThrow(() -> new BadRequestMessageException(ErrorCode.WRONG_PASSWORD));
+        user.setPasswordHash(BcryptUtil.bcryptHash(request.newPassword()));
+    }
+
+    @Transactional
+    public void setPassword(final long id, final SetPasswordRequest request) {
+        final User user = this.userRepository.findByIdOptional(id)
+                .orElseThrow(() -> new ResourceNotFoundException(ErrorCode.USER_NOT_FOUND));
+        user.setPasswordHash(BcryptUtil.bcryptHash(request.password()));
+    }
+
+    /**
+     * Deletes the user with all their accounts, bookings, contracts, budgets and rules.
+     * The rows are deleted in dependency order because MySQL checks foreign keys row by row.
+     */
+    @Transactional
+    public void delete(final long id) {
+        Optional.of(id)
+                .filter(candidate -> candidate != this.currentUser.id())
+                .orElseThrow(() -> new BadRequestMessageException(ErrorCode.USER_DELETE_SELF));
+        final User user = this.userRepository.findByIdOptional(id)
+                .orElseThrow(() -> new ResourceNotFoundException(ErrorCode.USER_NOT_FOUND));
+        final EntityManager em = this.userRepository.getEntityManager();
+        List.of(
+                "delete from Booking b where b.account.id in (select a.id from Account a where a.user.id = :user)",
+                "delete from Contract c where c.user.id = :user",
+                "delete from Budget b where b.user.id = :user",
+                "delete from CategoryRule r where r.user.id = :user",
+                "delete from Account a where a.user.id = :user")
+                .forEach(statement -> em.createQuery(statement).setParameter("user", id).executeUpdate());
+        this.userRepository.delete(user);
+    }
+}

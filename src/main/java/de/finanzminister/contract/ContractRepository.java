@@ -9,11 +9,15 @@ import java.util.Optional;
 @ApplicationScoped
 public class ContractRepository implements PanacheRepository<Contract> {
 
-    public Optional<Contract> findByDetectionKey(final String detectionKey) {
-        return this.find("detectionKey", detectionKey).firstResultOptional();
+    public Optional<Contract> findByDetectionKey(final long userId, final String detectionKey) {
+        return this.find("user.id = ?1 and detectionKey = ?2", userId, detectionKey).firstResultOptional();
     }
 
-    public List<Contract> listSorted() {
-        return this.listAll(Sort.by("active", Sort.Direction.Descending).and("name"));
+    public Optional<Contract> findByIdAndUser(final long id, final long userId) {
+        return this.find("id = ?1 and user.id = ?2", id, userId).firstResultOptional();
+    }
+
+    public List<Contract> listSorted(final long userId) {
+        return this.list("user.id", Sort.by("active", Sort.Direction.Descending).and("name"), userId);
     }
 }

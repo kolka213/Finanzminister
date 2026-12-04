@@ -6,6 +6,7 @@ export const DE: Messages = {
     toggleMenu: 'Menü umschalten',
     mainNavigation: 'Hauptnavigation',
     language: 'Sprache',
+    signedInAs: 'Angemeldet als {name}',
   },
   nav: {
     dashboard: 'Dashboard',
@@ -13,6 +14,7 @@ export const DE: Messages = {
     contracts: 'Verträge',
     budgets: 'Budgets',
     accounts: 'Konten',
+    profile: 'Profil',
   },
   common: {
     income: 'Einnahmen',
@@ -173,6 +175,39 @@ export const DE: Messages = {
     INTEREST_DIVIDENDS: 'Zinsen & Dividenden',
     EATING_OUT: 'Essen & Trinken',
   },
+  profile: {
+    title: 'Profil',
+    signedInAs: 'Angemeldet als {name}.',
+    admin: 'Admin',
+    signOutHint:
+      'Die App nutzt die Anmeldung deines Browsers (HTTP Basic). Zum Abmelden alle Browserfenster schließen.',
+    changePassword: 'Passwort ändern',
+    currentPassword: 'Aktuelles Passwort',
+    newPassword: 'Neues Passwort',
+    repeatPassword: 'Neues Passwort wiederholen',
+    save: 'Speichern',
+    passwordInvalid:
+      'Bitte das aktuelle Passwort und zweimal ein neues Passwort mit mindestens {min} Zeichen eingeben.',
+    passwordTooShort: 'Das Passwort braucht mindestens {min} Zeichen.',
+    passwordChanged:
+      'Passwort geändert. Der Browser fragt gleich nach der Anmeldung mit dem neuen Passwort.',
+    users: 'Benutzer',
+    since: 'seit {date}',
+    resetPassword: 'Passwort setzen',
+    newPasswordFor: 'Neues Passwort für {name}',
+    passwordReset: 'Passwort für {name} geändert.',
+    deleteHint:
+      'Beim Löschen eines Benutzers werden auch alle seine Konten, Umsätze, Verträge und Budgets gelöscht.',
+    newUser: 'Neuer Benutzer',
+    username: 'Benutzername',
+    initialPassword: 'Startpasswort',
+    isAdmin: 'Admin (darf Benutzer verwalten)',
+    create: 'Anlegen',
+    userInvalid:
+      'Benutzername (Buchstaben, Ziffern, . _ @ -) und ein Passwort mit mindestens {min} Zeichen sind nötig.',
+    userCreated: 'Benutzer {name} angelegt.',
+    userDeleted: 'Benutzer {name} gelöscht.',
+  },
   error: {
     ACCOUNT_NOT_FOUND: 'Konto nicht gefunden',
     ACCOUNT_IBAN_EXISTS: 'Ein Konto mit dieser IBAN existiert bereits',
@@ -190,5 +225,11 @@ export const DE: Messages = {
     IMPORT_NOT_SPARKASSE: 'Die Datei ist kein Sparkassen-Export im Format CSV-CAMT V2',
     IMPORT_NOT_TRADE_REPUBLIC: 'Die Datei ist kein Transaktionsexport von Trade Republic',
     IMPORT_FORMAT_MISSING: 'Für dieses Konto ist kein Importformat hinterlegt',
+    RULE_NOT_FOUND: 'Regel nicht gefunden',
+    RULE_DEFAULT_READ_ONLY: 'Nur ein Admin kann Standardregeln löschen',
+    USER_NOT_FOUND: 'Benutzer nicht gefunden',
+    USERNAME_EXISTS: 'Ein Benutzer mit diesem Namen existiert bereits',
+    USER_DELETE_SELF: 'Du kannst deinen eigenen Benutzer nicht löschen',
+    WRONG_PASSWORD: 'Das aktuelle Passwort ist falsch',
   },
 };

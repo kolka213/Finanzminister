@@ -7,6 +7,7 @@ export const EN = {
     toggleMenu: 'Toggle menu',
     mainNavigation: 'Main navigation',
     language: 'Language',
+    signedInAs: 'Signed in as {name}',
   },
   nav: {
     dashboard: 'Dashboard',
@@ -14,6 +15,7 @@ export const EN = {
     contracts: 'Contracts',
     budgets: 'Budgets',
     accounts: 'Accounts',
+    profile: 'Profile',
   },
   common: {
     income: 'Income',
@@ -173,6 +175,39 @@ export const EN = {
     INTEREST_DIVIDENDS: 'Interest & dividends',
     EATING_OUT: 'Food & drinks',
   },
+  profile: {
+    title: 'Profile',
+    signedInAs: 'Signed in as {name}.',
+    admin: 'Admin',
+    signOutHint:
+      'The app uses your browser login (HTTP Basic). To sign out, close all browser windows.',
+    changePassword: 'Change password',
+    currentPassword: 'Current password',
+    newPassword: 'New password',
+    repeatPassword: 'Repeat new password',
+    save: 'Save',
+    passwordInvalid:
+      'Please enter your current password and a new password of at least {min} characters twice.',
+    passwordTooShort: 'The password needs at least {min} characters.',
+    passwordChanged:
+      'Password changed. Your browser will ask you to sign in again with the new password.',
+    users: 'Users',
+    since: 'since {date}',
+    resetPassword: 'Set password',
+    newPasswordFor: 'New password for {name}',
+    passwordReset: 'Password for {name} changed.',
+    deleteHint:
+      'Deleting a user also deletes all their accounts, transactions, contracts and budgets.',
+    newUser: 'New user',
+    username: 'Username',
+    initialPassword: 'Initial password',
+    isAdmin: 'Admin (can manage users)',
+    create: 'Create',
+    userInvalid:
+      'Username (letters, digits, . _ @ -) and a password of at least {min} characters are required.',
+    userCreated: 'User {name} created.',
+    userDeleted: 'User {name} deleted.',
+  },
   error: {
     ACCOUNT_NOT_FOUND: 'Account not found',
     ACCOUNT_IBAN_EXISTS: 'An account with this IBAN already exists',
@@ -190,6 +225,12 @@ export const EN = {
     IMPORT_NOT_SPARKASSE: 'The file is not a Sparkasse export in CSV-CAMT V2 format',
     IMPORT_NOT_TRADE_REPUBLIC: 'The file is not a Trade Republic transaction export',
     IMPORT_FORMAT_MISSING: 'No import format is configured for this account',
+    RULE_NOT_FOUND: 'Rule not found',
+    RULE_DEFAULT_READ_ONLY: 'Only an admin can delete default rules',
+    USER_NOT_FOUND: 'User not found',
+    USERNAME_EXISTS: 'A user with this name already exists',
+    USER_DELETE_SELF: 'You cannot delete your own user',
+    WRONG_PASSWORD: 'The current password is wrong',
   },
 };
 

@@ -93,6 +93,8 @@ export interface Rule {
   matchType: string;
   pattern: string;
   priority: number;
+  /** Default rule shared by all users; only an admin can delete it. */
+  shared: boolean;
 }
 
 export interface AssignCategoryResult {
@@ -176,4 +178,17 @@ export interface Dashboard {
   months: MonthlyCashflow[];
   categories: CategorySpending[];
   balances: BalancePoint[];
+}
+
+export interface User {
+  id: number;
+  username: string;
+  admin: boolean;
+  createdAt: string;
+}
+
+export interface CreateUserRequest {
+  username: string;
+  password: string;
+  admin: boolean;
 }

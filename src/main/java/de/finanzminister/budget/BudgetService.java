@@ -6,6 +6,7 @@ import de.finanzminister.category.CategoryRepository;
 import de.finanzminister.common.BadRequestMessageException;
 import de.finanzminister.common.ErrorCode;
 import de.finanzminister.common.ResourceNotFoundException;
+import de.finanzminister.user.CurrentUser;
 import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.persistence.Tuple;
 import jakarta.transaction.Transactional;
@@ -23,15 +24,18 @@ public class BudgetService {
 
     private final BudgetRepository budgetRepository;
     private final CategoryRepository categoryRepository;
+    private final CurrentUser currentUser;
 
-    public BudgetService(final BudgetRepository budgetRepository, final CategoryRepository categoryRepository) {
+    public BudgetService(final BudgetRepository budgetRepository, final CategoryRepository categoryRepository,
+            final CurrentUser currentUser) {
         this.budgetRepository = budgetRepository;
         this.categoryRepository = categoryRepository;
+        this.currentUser = currentUser;
     }
 
     public BudgetOverview overview(final YearMonth month) {
         final Map<Long, BigDecimal> spentByCategory = this.spentByCategory(month);
-        final List<BudgetDto> budgets = this.budgetRepository.listWithCategory().stream()
+        final List<BudgetDto> budgets = this.budgetRepository.listWithCategory(this.currentUser.id()).stream()
                 .map(budget -> this.toDto(budget,
                         spentByCategory.getOrDefault(budget.getCategory().getId(), BigDecimal.ZERO)))
                 .toList();
@@ -45,8 +49,8 @@ public class BudgetService {
         final Category category = this.categoryRepository.findByIdOptional(request.categoryId())
                 .filter(candidate -> candidate.getKind() == CategoryKind.EXPENSE)
                 .orElseThrow(() -> new BadRequestMessageException(ErrorCode.BUDGET_EXPENSE_CATEGORY_ONLY));
-        final Budget budget = this.budgetRepository.findByCategory(category.getId())
-                .orElseGet(() -> new Budget(category, request.monthlyLimit()));
+        final Budget budget = this.budgetRepository.findByCategory(this.currentUser.id(), category.getId())
+                .orElseGet(() -> new Budget(this.currentUser.reference(), category, request.monthlyLimit()));
         budget.setMonthlyLimit(request.monthlyLimit());
         this.budgetRepository.persist(budget);
         return budget;
@@ -54,9 +58,9 @@ public class BudgetService {
 
     @Transactional
     public void delete(final long id) {
-        if (!this.budgetRepository.deleteById(id)) {
-            throw new ResourceNotFoundException(ErrorCode.BUDGET_NOT_FOUND);
-        }
+        final Budget budget = this.budgetRepository.findByIdAndUser(id, this.currentUser.id())
+                .orElseThrow(() -> new ResourceNotFoundException(ErrorCode.BUDGET_NOT_FOUND));
+        this.budgetRepository.delete(budget);
     }
 
     private BudgetDto toDto(final Budget budget, final BigDecimal spent) {
@@ -73,7 +77,9 @@ public class BudgetService {
     private Map<Long, BigDecimal> spentByCategory(final YearMonth month) {
         return this.budgetRepository.getEntityManager()
                 .createQuery("select b.category.id, sum(b.amount) from Booking b where b.category is not null "
-                        + "and b.bookingDate between :from and :to group by b.category.id", Tuple.class)
+                        + "and b.account.user.id = :userId and b.bookingDate between :from and :to "
+                        + "group by b.category.id", Tuple.class)
+                .setParameter("userId", this.currentUser.id())
                 .setParameter("from", month.atDay(1))
                 .setParameter("to", month.atEndOfMonth())
                 .getResultList().stream()

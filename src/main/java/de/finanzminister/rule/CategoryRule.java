@@ -1,6 +1,7 @@
 package de.finanzminister.rule;
 
 import de.finanzminister.category.Category;
+import de.finanzminister.user.User;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.EnumType;
@@ -13,10 +14,11 @@ import jakarta.persistence.JoinColumn;
 import jakarta.persistence.ManyToOne;
 import jakarta.persistence.Table;
 import java.time.OffsetDateTime;
+import java.util.Optional;
 
 /**
  * Rule that automatically assigns bookings to a category based on one field.
- * A lower priority wins.
+ * A lower priority wins. Rules without a user are default rules shared by all users.
  */
 @Entity
 @Table(name = "category_rule")
@@ -25,6 +27,10 @@ public class CategoryRule {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
+
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "user_id")
+    private User user;
 
     @ManyToOne(fetch = FetchType.LAZY, optional = false)
     @JoinColumn(name = "category_id")
@@ -50,8 +56,9 @@ public class CategoryRule {
     protected CategoryRule() {
     }
 
-    public CategoryRule(final Category category, final RuleField field, final MatchType matchType,
+    public CategoryRule(final User user, final Category category, final RuleField field, final MatchType matchType,
             final String pattern, final int priority) {
+        this.user = user;
         this.category = category;
         this.field = field;
         this.matchType = matchType;
@@ -62,6 +69,13 @@ public class CategoryRule {
 
     public Long getId() {
         return this.id;
+    }
+
+    /**
+     * Owner of the rule; empty for a shared default rule.
+     */
+    public Optional<User> getUser() {
+        return Optional.ofNullable(this.user);
     }
 
     public Category getCategory() {

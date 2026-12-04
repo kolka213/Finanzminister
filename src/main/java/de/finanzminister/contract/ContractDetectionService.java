@@ -3,6 +3,7 @@ package de.finanzminister.contract;
 import de.finanzminister.booking.BookingRepository;
 import de.finanzminister.category.CategoryKind;
 import de.finanzminister.category.CategoryRepository;
+import de.finanzminister.user.User;
 import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.persistence.EntityManager;
 import jakarta.transaction.Transactional;
@@ -32,20 +33,23 @@ public class ContractDetectionService {
     }
 
     /**
+     * Detects contracts in the user's bookings.
+     *
      * @return number of detected contracts
      */
     @Transactional
-    public int detect() {
-        final List<ContractCandidate> candidates = this.detector.detect(this.loadPayments());
+    public int detect(final long userId) {
+        final List<ContractCandidate> candidates = this.detector.detect(this.loadPayments(userId));
         final LocalDate today = LocalDate.now(this.clock);
-        candidates.forEach(candidate -> this.store(candidate, today));
+        final User user = this.contractRepository.getEntityManager().getReference(User.class, userId);
+        candidates.forEach(candidate -> this.store(user, candidate, today));
         return candidates.size();
     }
 
-    private void store(final ContractCandidate candidate, final LocalDate today) {
-        final Contract contract = this.contractRepository.findByDetectionKey(candidate.key())
+    private void store(final User user, final ContractCandidate candidate, final LocalDate today) {
+        final Contract contract = this.contractRepository.findByDetectionKey(user.getId(), candidate.key())
                 .orElseGet(() -> {
-                    final Contract created = new Contract(candidate.key(), candidate.name(),
+                    final Contract created = new Contract(user, candidate.key(), candidate.name(),
                             candidate.expectedAmount(), candidate.interval());
                     candidate.counterpartyName().ifPresent(created::setCounterpartyName);
                     candidate.creditorId().ifPresent(created::setCreditorId);
@@ -67,14 +71,15 @@ public class ContractDetectionService {
         this.bookingRepository.update("contract = ?1 where id in ?2", contract, candidate.bookingIds());
     }
 
-    private List<Payment> loadPayments() {
+    private List<Payment> loadPayments(final long userId) {
         final EntityManager em = this.bookingRepository.getEntityManager();
         return em.createQuery("""
                         select new de.finanzminister.contract.Payment(b.id, coalesce(b.valueDate, b.bookingDate), b.amount,
                             b.counterpartyName, b.counterpartyIban, b.purpose, b.creditorId, b.mandateReference, c.id)
                         from Booking b left join b.category c
-                        where b.amount < 0 and (c is null or c.kind <> :transfer)
+                        where b.account.user.id = :userId and b.amount < 0 and (c is null or c.kind <> :transfer)
                         """, Payment.class)
+                .setParameter("userId", userId)
                 .setParameter("transfer", CategoryKind.TRANSFER)
                 .getResultList();
     }

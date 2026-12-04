@@ -1,5 +1,6 @@
 package de.finanzminister.contract;
 
+import de.finanzminister.user.CurrentUser;
 import jakarta.validation.Valid;
 import jakarta.ws.rs.GET;
 import jakarta.ws.rs.PATCH;
@@ -13,10 +14,13 @@ public class ContractResource {
 
     private final ContractService contractService;
     private final ContractDetectionService detectionService;
+    private final CurrentUser currentUser;
 
-    public ContractResource(final ContractService contractService, final ContractDetectionService detectionService) {
+    public ContractResource(final ContractService contractService, final ContractDetectionService detectionService,
+            final CurrentUser currentUser) {
         this.contractService = contractService;
         this.detectionService = detectionService;
+        this.currentUser = currentUser;
     }
 
     @GET
@@ -27,7 +31,7 @@ public class ContractResource {
     @POST
     @Path("/detect")
     public ContractOverview detect() {
-        this.detectionService.detect();
+        this.detectionService.detect(this.currentUser.id());
         return this.contractService.overview();
     }
 

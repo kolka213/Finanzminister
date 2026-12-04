@@ -1,6 +1,7 @@
 package de.finanzminister.contract;
 
 import de.finanzminister.category.Category;
+import de.finanzminister.user.User;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.EnumType;
@@ -26,6 +27,10 @@ public class Contract {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
+
+    @ManyToOne(fetch = FetchType.LAZY, optional = false)
+    @JoinColumn(name = "user_id")
+    private User user;
 
     @Column(nullable = false, length = 120)
     private String name;
@@ -59,7 +64,7 @@ public class Contract {
     @Column(name = "last_seen")
     private LocalDate lastSeen;
 
-    @Column(name = "detection_key", length = 200, unique = true)
+    @Column(name = "detection_key", length = 200)
     private String detectionKey;
 
     @Column(nullable = false)
@@ -68,20 +73,26 @@ public class Contract {
     protected Contract() {
     }
 
-    public Contract(final String name, final BigDecimal expectedAmount, final BillingInterval billingInterval) {
+    public Contract(final User user, final String name, final BigDecimal expectedAmount,
+            final BillingInterval billingInterval) {
+        this.user = user;
         this.name = name;
         this.expectedAmount = expectedAmount;
         this.billingInterval = billingInterval;
     }
 
-    public Contract(final String detectionKey, final String name, final BigDecimal expectedAmount,
+    public Contract(final User user, final String detectionKey, final String name, final BigDecimal expectedAmount,
             final BillingInterval billingInterval) {
-        this(name, expectedAmount, billingInterval);
+        this(user, name, expectedAmount, billingInterval);
         this.detectionKey = detectionKey;
     }
 
     public Long getId() {
         return this.id;
+    }
+
+    public User getUser() {
+        return this.user;
     }
 
     public String getName() {

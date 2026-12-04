@@ -9,12 +9,23 @@ import java.util.Optional;
 @ApplicationScoped
 public class CategoryRuleRepository implements PanacheRepository<CategoryRule> {
 
-    public List<CategoryRule> listByPriority() {
-        return this.listAll(Sort.by("priority").and("id"));
+    /**
+     * The user's own rules and the shared default rules, by priority.
+     */
+    public List<CategoryRule> listForUser(final long userId) {
+        return this.list("user is null or user.id = ?1", Sort.by("priority").and("id"), userId);
     }
 
-    public Optional<CategoryRule> findSame(final RuleField field, final MatchType matchType, final String pattern) {
-        return this.find("field = ?1 and matchType = ?2 and lower(pattern) = lower(?3)", field, matchType, pattern)
-                .firstResultOptional();
+    public Optional<CategoryRule> findVisible(final long id, final long userId) {
+        return this.find("id = ?1 and (user is null or user.id = ?2)", id, userId).firstResultOptional();
+    }
+
+    /**
+     * Finds an identical rule among the user's own rules.
+     */
+    public Optional<CategoryRule> findSame(final long userId, final RuleField field, final MatchType matchType,
+            final String pattern) {
+        return this.find("user.id = ?1 and field = ?2 and matchType = ?3 and lower(pattern) = lower(?4)",
+                userId, field, matchType, pattern).firstResultOptional();
     }
 }

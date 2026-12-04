@@ -2,6 +2,7 @@ import { Component, DestroyRef, HostListener, inject, signal } from '@angular/co
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, NavigationEnd, Router, RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
 import { filter } from 'rxjs';
+import { UserService } from './api/user.service';
 import { I18n } from './i18n/i18n';
 import { LANGUAGES, Language } from './i18n/language';
 import { TranslatePipe } from './i18n/translate.pipe';
@@ -18,6 +19,7 @@ export class App {
   private readonly router = inject(Router);
   private readonly route = inject(ActivatedRoute);
   protected readonly i18n = inject(I18n);
+  protected readonly userService = inject(UserService);
   protected readonly languages = LANGUAGES;
 
   protected readonly navigation = [
@@ -38,6 +40,11 @@ export class App {
       label: 'nav.accounts',
       icon: 'M2 8l10-5 10 5v2H2V8zm2 4h3v6H4v-6zm6.5 0h3v6h-3v-6zm6.5 0h3v6h-3v-6zM2 20h20v2H2v-2z',
     },
+    {
+      path: '/profil',
+      label: 'nav.profile',
+      icon: 'M12 12a5 5 0 1 0 0-10 5 5 0 0 0 0 10zm0 2c-4.4 0-9 2.2-9 5v3h18v-3c0-2.8-4.6-5-9-5z',
+    },
   ];
 
   /** On small screens: menu as a slide-out sidebar. */
@@ -49,6 +56,7 @@ export class App {
   private readonly desktop = window.matchMedia?.(DESKTOP_QUERY);
 
   constructor() {
+    this.userService.loadMe().subscribe();
     this.router.events
       .pipe(
         filter((event) => event instanceof NavigationEnd),

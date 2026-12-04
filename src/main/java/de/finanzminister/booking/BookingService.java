@@ -9,6 +9,7 @@ import de.finanzminister.rule.CategoryRule;
 import de.finanzminister.rule.RuleDto;
 import de.finanzminister.rule.RuleService;
 import de.finanzminister.rule.RuleSuggestion;
+import de.finanzminister.user.CurrentUser;
 import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.persistence.EntityManager;
 import jakarta.persistence.Tuple;
@@ -31,19 +32,22 @@ public class BookingService {
     private final CategoryRepository categoryRepository;
     private final RuleService ruleService;
     private final CategorizationService categorizationService;
+    private final CurrentUser currentUser;
 
     public BookingService(final BookingRepository bookingRepository, final CategoryRepository categoryRepository,
-            final RuleService ruleService, final CategorizationService categorizationService) {
+            final RuleService ruleService, final CategorizationService categorizationService,
+            final CurrentUser currentUser) {
         this.bookingRepository = bookingRepository;
         this.categoryRepository = categoryRepository;
         this.ruleService = ruleService;
         this.categorizationService = categorizationService;
+        this.currentUser = currentUser;
     }
 
     public BookingPage search(final BookingFilter filter, final int page, final int size) {
         final int pageSize = Math.clamp(size, 1, MAX_PAGE_SIZE);
         final int pageIndex = Math.max(page, 0);
-        final Where where = Where.of(filter);
+        final Where where = Where.of(this.currentUser.id(), filter);
         final EntityManager em = this.bookingRepository.getEntityManager();
 
         final TypedQuery<Booking> query = em.createQuery(
@@ -73,7 +77,7 @@ public class BookingService {
 
     @Transactional
     public AssignCategoryResult assignCategory(final long bookingId, final AssignCategoryRequest request) {
-        final Booking booking = this.bookingRepository.findByIdOptional(bookingId)
+        final Booking booking = this.bookingRepository.findByIdAndUser(bookingId, this.currentUser.id())
                 .orElseThrow(() -> new ResourceNotFoundException(ErrorCode.BOOKING_NOT_FOUND));
         final Optional<Category> category = Optional.ofNullable(request.categoryId())
                 .map(id -> this.categoryRepository.findByIdOptional(id)
@@ -87,7 +91,7 @@ public class BookingService {
         final int recategorized = rule
                 .map(created -> {
                     this.bookingRepository.flush();
-                    return this.categorizationService.recategorizeAll();
+                    return this.categorizationService.recategorizeAll(this.currentUser.id());
                 })
                 .orElse(0);
         return new AssignCategoryResult(BookingDto.from(booking), rule.map(RuleDto::from).orElse(null),
@@ -95,13 +99,15 @@ public class BookingService {
     }
 
     /**
-     * Builds the WHERE clause and its parameters from the filter.
+     * Builds the WHERE clause and its parameters from the filter, always restricted to the user's accounts.
      */
     private record Where(String clause, Map<String, Object> params) {
 
-        static Where of(final BookingFilter filter) {
+        static Where of(final long userId, final BookingFilter filter) {
             final List<String> conditions = new ArrayList<>();
             final Map<String, Object> params = new HashMap<>();
+            conditions.add("b.account.user.id = :userId");
+            params.put("userId", userId);
             filter.accountId().ifPresent(id -> {
                 conditions.add("b.account.id = :accountId");
                 params.put("accountId", id);
@@ -133,7 +139,7 @@ public class BookingService {
                         conditions.add("(lower(b.counterpartyName) like :search or lower(b.purpose) like :search)");
                         params.put("search", "%" + text.toLowerCase(Locale.ROOT) + "%");
                     });
-            final String clause = conditions.isEmpty() ? "" : " where " + String.join(" and ", conditions);
+            final String clause = " where " + String.join(" and ", conditions);
             return new Where(clause, params);
         }
     }

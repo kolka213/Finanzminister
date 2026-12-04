@@ -1,0 +1,109 @@
+<h1>{{ 'profile.title' | t }}</h1>
+
+@if (userService.me(); as me) {
+  <section class="card">
+    <p>
+      {{ 'profile.signedInAs' | t: { name: me.username } }}
+      @if (me.admin) {
+        <span class="badge">{{ 'profile.admin' | t }}</span>
+      }
+    </p>
+    <p class="muted small">{{ 'profile.signOutHint' | t }}</p>
+  </section>
+
+  <section class="card">
+    <h2>{{ 'profile.changePassword' | t }}</h2>
+    @if (passwordMessage(); as message) {
+      <p [class.negative]="message.error" [class.positive]="!message.error" role="status">
+        {{ message.text }}
+      </p>
+    }
+    <form [formGroup]="passwordForm" (ngSubmit)="changePassword()" class="form">
+      <label>
+        {{ 'profile.currentPassword' | t }}
+        <input type="password" formControlName="currentPassword" autocomplete="current-password" />
+      </label>
+      <label>
+        {{ 'profile.newPassword' | t }}
+        <input
+          type="password"
+          formControlName="newPassword"
+          autocomplete="new-password"
+          [attr.minlength]="minLength"
+        />
+      </label>
+      <label>
+        {{ 'profile.repeatPassword' | t }}
+        <input type="password" formControlName="repeatPassword" autocomplete="new-password" />
+      </label>
+      <button type="submit">{{ 'profile.save' | t }}</button>
+    </form>
+  </section>
+
+  @if (me.admin) {
+    <section class="card">
+      <h2>{{ 'profile.users' | t }}</h2>
+      @if (usersMessage(); as message) {
+        <p [class.negative]="message.error" [class.positive]="!message.error" role="status">
+          {{ message.text }}
+        </p>
+      }
+      <ul class="users">
+        @for (user of users(); track user.id) {
+          <li class="user">
+            <div class="info">
+              <div class="name">
+                {{ user.username }}
+                @if (user.admin) {
+                  <span class="badge">{{ 'profile.admin' | t }}</span>
+                }
+              </div>
+              <div class="muted small">
+                {{ 'profile.since' | t: { date: (user.createdAt | date: 'mediumDate') } }}
+              </div>
+            </div>
+            <div class="actions">
+              <button type="button" class="secondary" (click)="startReset(user)">
+                {{ 'profile.resetPassword' | t }}
+              </button>
+              @if (user.id !== me.id) {
+                <button type="button" class="secondary" (click)="remove(user)">
+                  {{ 'common.delete' | t }}
+                </button>
+              }
+            </div>
+            @if (resetting() === user.id) {
+              <form [formGroup]="resetForm" (ngSubmit)="resetPassword(user)" class="reset">
+                <label>
+                  {{ 'profile.newPasswordFor' | t: { name: user.username } }}
+                  <input type="password" formControlName="password" autocomplete="new-password" />
+                </label>
+                <button type="submit">{{ 'profile.save' | t }}</button>
+              </form>
+            }
+          </li>
+        }
+      </ul>
+      <p class="muted small">{{ 'profile.deleteHint' | t }}</p>
+    </section>
+
+    <section class="card">
+      <h2>{{ 'profile.newUser' | t }}</h2>
+      <form [formGroup]="userForm" (ngSubmit)="createUser()" class="form">
+        <label>
+          {{ 'profile.username' | t }}
+          <input formControlName="username" autocomplete="off" autocapitalize="none" />
+        </label>
+        <label>
+          {{ 'profile.initialPassword' | t }}
+          <input type="password" formControlName="password" autocomplete="new-password" />
+        </label>
+        <label class="checkbox">
+          <input type="checkbox" formControlName="admin" />
+          {{ 'profile.isAdmin' | t }}
+        </label>
+        <button type="submit">{{ 'profile.create' | t }}</button>
+      </form>
+    </section>
+  }
+}

@@ -17,6 +17,7 @@ Requirements: Java 21, Node.js 22 and Docker.
 
 Quarkus starts PostgreSQL automatically via Docker (Dev Services) and the Angular dev server along with it.
 The app then runs at http://localhost:8080, the API at http://localhost:8080/api and the API docs at http://localhost:8080/q/swagger-ui.
+In dev mode you sign in as `admin` with the password `admin`.
 
 ### Production
 
@@ -29,6 +30,23 @@ java -jar target/quarkus-app/quarkus-run.jar
 
 Docker Compose and Quarkus read `DB_USER` and `DB_PASSWORD` from `.env`. The database address can be changed via `DB_URL`.
 `.env` is listed in `.gitignore` and is not committed.
+
+### Users and login
+
+The app uses HTTP Basic authentication: the browser asks for username and password when you open it.
+Each user only sees their own accounts, transactions, contracts and budgets. Categories and the default
+categorization rules are shared.
+
+On the first start the app has one user, `admin`. Its password is taken from `FINANZMINISTER_ADMIN_PASSWORD`
+(e.g. in `.env`); without it a random password is generated and printed once in the log
+(`Initial login: user 'admin', password '...'`). Data that existed before users were introduced belongs to `admin`.
+
+Admins create further users on the **Profile** page (username, initial password, optionally admin rights),
+can set new passwords and delete users together with all their data. Every user can change their own password there.
+To sign out, close the browser.
+
+HTTP Basic sends the password with every request, so outside your own machine only run the app behind HTTPS
+(e.g. a reverse proxy).
 
 ### MySQL instead of PostgreSQL
 
