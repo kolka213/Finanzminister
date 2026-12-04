@@ -81,3 +81,8 @@ src/main/webui/.angular/
 
 # Qodana coverage input (generated in CI)
 .qodana/
+
+# JaCoCo files from older builds that wrote outside target/
+jacoco-quarkus.exec
+report-classes.txt
+report-sources.txt
