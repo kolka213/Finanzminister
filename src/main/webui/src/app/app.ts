@@ -36,6 +36,11 @@ export class App {
       icon: 'M12 2a10 10 0 1 0 10 10h-10V2zm2 0v8h8a10 10 0 0 0-8-8z',
     },
     {
+      path: '/depot',
+      label: 'nav.portfolio',
+      icon: 'M3 3h2v16h16v2H3V3zm4 12l4-5 3 3 5-6 1.5 1.3-6.4 7.6-3-3-2.6 3.3L7 15z',
+    },
+    {
       path: '/konten',
       label: 'nav.accounts',
       icon: 'M2 8l10-5 10 5v2H2V8zm2 4h3v6H4v-6zm6.5 0h3v6h-3v-6zm6.5 0h3v6h-3v-6zM2 20h20v2H2v-2z',

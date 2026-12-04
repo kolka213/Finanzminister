@@ -1,0 +1,24 @@
+.table-wrap {
+  overflow-x: auto;
+}
+
+.num {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.small {
+  font-size: 0.8rem;
+}
+
+.price {
+  width: 100px;
+  text-align: right;
+  padding: 4px 6px;
+}
+
+.note {
+  font-size: 0.85rem;
+  margin-top: 8px;
+}

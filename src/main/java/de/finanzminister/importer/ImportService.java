@@ -19,6 +19,7 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
+import java.util.stream.Collectors;
 
 @ApplicationScoped
 public class ImportService {
@@ -68,12 +69,14 @@ public class ImportService {
         final Map<String, Integer> occurrences = new HashMap<>();
         final CategorizationService.Categorizer categorizer = this.categorizationService.newCategorizer(userId);
 
-        final List<Booking> created = parsed.stream()
+        final Map<Boolean, List<FingerprintedBooking>> partitioned = parsed.stream()
                 .map(booking -> new FingerprintedBooking(booking,
                         Fingerprint.of(booking, occurrences.merge(Fingerprint.baseOf(booking), 1, Integer::sum))))
-                .filter(candidate -> existing.add(candidate.fingerprint()))
+                .collect(Collectors.partitioningBy(candidate -> existing.add(candidate.fingerprint())));
+        final List<Booking> created = partitioned.get(true).stream()
                 .map(candidate -> this.toEntity(account, candidate))
                 .toList();
+        partitioned.get(false).forEach(candidate -> this.addMissingSecurityTrade(accountId, candidate));
 
         created.forEach(categorizer::apply);
         this.bookingRepository.persist(created);
@@ -99,7 +102,23 @@ public class ImportService {
         booking.setMandateReference(ParseSupport.truncate(parsed.mandateReference(), 80));
         booking.setEndToEndReference(ParseSupport.truncate(parsed.endToEndReference(), 80));
         booking.setMccCode(ParseSupport.truncate(parsed.mccCode(), 4));
+        parsed.securityTradeOptional().ifPresent(trade -> this.applySecurityTrade(booking, trade));
         return booking;
+    }
+
+    /**
+     * Bookings imported before securities trades were recognized get their trade data on the next re-import.
+     */
+    private void addMissingSecurityTrade(final long accountId, final FingerprintedBooking candidate) {
+        candidate.booking().securityTradeOptional()
+                .ifPresent(trade -> this.bookingRepository.findByFingerprint(accountId, candidate.fingerprint())
+                        .filter(booking -> booking.getSecurityIsin().isEmpty())
+                        .ifPresent(booking -> this.applySecurityTrade(booking, trade)));
+    }
+
+    private void applySecurityTrade(final Booking booking, final ParsedBooking.SecurityTrade trade) {
+        booking.setSecurityTrade(trade.isin(), ParseSupport.truncate(trade.name(), 200), trade.quantity(),
+                trade.unitPrice());
     }
 
     private record FingerprintedBooking(ParsedBooking booking, String fingerprint) {

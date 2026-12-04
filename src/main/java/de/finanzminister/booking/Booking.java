@@ -94,6 +94,18 @@ public class Booking {
     @Column(name = "imported_at", nullable = false)
     private OffsetDateTime importedAt;
 
+    @Column(name = "security_isin", length = 12)
+    private String securityIsin;
+
+    @Column(name = "security_name", length = 200)
+    private String securityName;
+
+    @Column(name = "security_quantity", precision = 19, scale = 6)
+    private BigDecimal securityQuantity;
+
+    @Column(name = "security_unit_price", precision = 19, scale = 6)
+    private BigDecimal securityUnitPrice;
+
     protected Booking() {
     }
 
@@ -255,5 +267,35 @@ public class Booking {
 
     public OffsetDateTime getImportedAt() {
         return this.importedAt;
+    }
+
+    /**
+     * ISIN of the security bought or sold; empty for bookings that are not securities trades.
+     */
+    public Optional<String> getSecurityIsin() {
+        return Optional.ofNullable(this.securityIsin);
+    }
+
+    public Optional<String> getSecurityName() {
+        return Optional.ofNullable(this.securityName);
+    }
+
+    /**
+     * Traded quantity, positive for a buy and negative for a sell.
+     */
+    public Optional<BigDecimal> getSecurityQuantity() {
+        return Optional.ofNullable(this.securityQuantity);
+    }
+
+    public Optional<BigDecimal> getSecurityUnitPrice() {
+        return Optional.ofNullable(this.securityUnitPrice);
+    }
+
+    public void setSecurityTrade(final String isin, final String name, final BigDecimal quantity,
+            final BigDecimal unitPrice) {
+        this.securityIsin = isin;
+        this.securityName = name;
+        this.securityQuantity = quantity;
+        this.securityUnitPrice = unitPrice;
     }
 }

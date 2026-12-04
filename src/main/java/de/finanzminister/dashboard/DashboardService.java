@@ -1,8 +1,8 @@
 package de.finanzminister.dashboard;
 
 import de.finanzminister.account.Account;
+import de.finanzminister.account.AccountBalanceCalculator;
 import de.finanzminister.account.AccountRepository;
-import de.finanzminister.booking.BookingStatus;
 import de.finanzminister.category.CategoryKind;
 import de.finanzminister.contract.ContractService;
 import de.finanzminister.user.CurrentUser;
@@ -32,12 +32,15 @@ public class DashboardService {
     private static final String UNCATEGORIZED_COLOR = "#BDBDBD";
 
     private final AccountRepository accountRepository;
+    private final AccountBalanceCalculator balanceCalculator;
     private final ContractService contractService;
     private final CurrentUser currentUser;
 
-    public DashboardService(final AccountRepository accountRepository, final ContractService contractService,
+    public DashboardService(final AccountRepository accountRepository,
+            final AccountBalanceCalculator balanceCalculator, final ContractService contractService,
             final CurrentUser currentUser) {
         this.accountRepository = accountRepository;
+        this.balanceCalculator = balanceCalculator;
         this.contractService = contractService;
         this.currentUser = currentUser;
     }
@@ -138,26 +141,9 @@ public class DashboardService {
                 .filter(date -> !date.isBefore(fromMonth.atDay(1)))
                 .distinct()
                 .map(date -> new BalancePoint(date, accounts.stream()
-                        .map(account -> this.balanceAt(account, date))
+                        .map(account -> this.balanceCalculator.balanceAt(account, date))
                         .reduce(BigDecimal.ZERO, BigDecimal::add)))
                 .toList();
-    }
-
-    private BigDecimal balanceAt(final Account account, final LocalDate date) {
-        final BigDecimal reference = account.getBalance().orElseThrow();
-        final LocalDate referenceDate = account.getBalanceDate().orElseThrow();
-        final boolean forward = date.isAfter(referenceDate);
-        final BigDecimal between = this.em().createQuery("""
-                        select coalesce(sum(b.amount), 0) from Booking b
-                        where b.account.id = :account and b.status = :booked
-                            and b.bookingDate > :start and b.bookingDate <= :end
-                        """, BigDecimal.class)
-                .setParameter("account", account.getId())
-                .setParameter("booked", BookingStatus.BOOKED)
-                .setParameter("start", forward ? referenceDate : date)
-                .setParameter("end", forward ? date : referenceDate)
-                .getSingleResult();
-        return forward ? reference.add(between) : reference.subtract(between);
     }
 
     private EntityManager em() {

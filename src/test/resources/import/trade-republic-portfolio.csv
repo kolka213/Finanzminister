@@ -1,0 +1,7 @@
+"datetime","date","account_type","category","type","asset_class","name","symbol","shares","price","amount","fee","tax","currency","original_amount","original_currency","fx_rate","description","transaction_id","counterparty_name","counterparty_iban","payment_reference","mcc_code"
+"2026-01-02T10:00:00.000Z","2026-01-02","DEFAULT","CASH","CUSTOMER_INPAYMENT","","","","","","1000.00","","","EUR","","","","Direct Debit Top up with DE27100777770209299700","pf-0001","","","",""
+"2026-01-05T10:00:00.000Z","2026-01-05","DEFAULT","TRADING","BUY","FUND","Test World ETF","IE0TESTETF01","10","50.00","-500.00","-1.00","","EUR","","","","Buy trade IE0TESTETF01, quantity: 10","pf-0002","","","",""
+"2026-01-10T10:00:00.000Z","2026-01-10","DEFAULT","TRADING","BUY","STOCK","Test Stock AG","DE0TESTSTK02","2","100.00","-200.00","","","EUR","","","","Buy trade DE0TESTSTK02, quantity: 2","pf-0003","","","",""
+"2026-02-05T10:00:00.000Z","2026-02-05","DEFAULT","TRADING","BUY","FUND","Test World ETF","IE0TESTETF01","","","-300.00","","","EUR","","","","Savings plan execution IE0TESTETF01, quantity: 5","pf-0004","","","",""
+"2026-03-10T10:00:00.000Z","2026-03-10","DEFAULT","TRADING","SELL","FUND","Test World ETF","IE0TESTETF01","3","70.00","210.00","-1.00","-2.00","EUR","","","","Sell trade IE0TESTETF01, quantity: 3","pf-0005","","","",""
+"2026-04-01T10:00:00.000Z","2026-04-01","DEFAULT","TRADING","SELL","STOCK","Test Stock AG","DE0TESTSTK02","2","120.00","240.00","","","EUR","","","","Sell trade DE0TESTSTK02, quantity: 2","pf-0006","","","",""
