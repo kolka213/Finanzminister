@@ -2,8 +2,9 @@
 # WARNING: Do not store sensitive information in this file, as its contents will be included in the Qodana report. #
 ####################################################################################################################
 version: "1.0"
-# Code coverage needs the Qodana for JVM linter (Ultimate license); the community linter ignores it.
-linter: qodana-jvm
+# The Qodana Cloud organization has a Community license, so the community linter is used.
+# It ignores the coverage section below; switching to "qodana-jvm" (Ultimate) enables it.
+linter: qodana-jvm-community
 profile:
   name: qodana.recommended
 include:
