@@ -81,7 +81,7 @@ public class UserService {
                 "delete from Budget b where b.user.id = :user",
                 "delete from CategoryRule r where r.user.id = :user",
                 "delete from Account a where a.user.id = :user")
-                .forEach(statement -> em.createQuery(statement).setParameter("user", id).executeUpdate());
+                .forEach(statement -> em.createStatement(statement).setParameter("user", id).execute());
         this.userRepository.delete(user);
     }
 }
