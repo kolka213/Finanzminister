@@ -12,5 +12,21 @@ services:
     volumes:
       - finanzminister-data:/var/lib/postgresql/data
 
+  # MySQL as an alternative to PostgreSQL. Start it with `docker compose up -d mysql`
+  # and build/run the app with DB_KIND=mysql (see README).
+  mysql:
+    image: mysql:8.4
+    profiles: [mysql]
+    environment:
+      MYSQL_DATABASE: finanzminister
+      MYSQL_USER: ${DB_USER:-finanzminister}
+      MYSQL_PASSWORD: ${DB_PASSWORD:?DB_PASSWORD in .env setzen}
+      MYSQL_RANDOM_ROOT_PASSWORD: "yes"
+    ports:
+      - "127.0.0.1:3306:3306"
+    volumes:
+      - finanzminister-mysql-data:/var/lib/mysql
+
 volumes:
   finanzminister-data:
+  finanzminister-mysql-data:
