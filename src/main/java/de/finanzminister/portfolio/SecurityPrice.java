@@ -51,6 +51,10 @@ public class SecurityPrice {
         return this.id;
     }
 
+    public User getUser() {
+        return this.user;
+    }
+
     public String getIsin() {
         return this.isin;
     }
