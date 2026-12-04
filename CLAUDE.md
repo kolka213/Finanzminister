@@ -1,28 +1,67 @@
-# Finanzminister
+# CLAUDE.md
 
-Lokale Finanzverwaltung (Finanzguru-Klon) mit Quarkus-Backend und Angular-Frontend (`src/main/webui`, via Quinoa).
+This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
 
-## Java-Stil (verbindlich)
+Finanzminister is a local personal finance manager (a Finanzguru clone): import bank CSV exports, categorize transactions, detect contracts, track budgets. Quarkus backend (Java 21) with an Angular frontend in `src/main/webui`, served through Quarkus Quinoa.
 
-- Kein `var`, immer explizite Typen.
-- Klassenfelder und -methoden immer mit `this.` ansprechen.
-- Monadischer Stil: `Optional` statt `null` in Gettern und Rückgabewerten, `map`/`flatMap`/`filter`/`orElse` statt `if (x != null)`.
-- Entities mit privaten Feldern und Gettern, Zugriff über `PanacheRepository`, nicht Active Record.
-- Konstruktorinjektion, Felder `final`.
+## Commands
 
-## Struktur
+```bash
+./mvnw quarkus:dev                          # backend + Angular dev server; app on :8080, API under /api, Swagger at /q/swagger-ui
+DB_KIND=mysql ./mvnw quarkus:dev            # same against MySQL
+./mvnw test                                 # backend tests (Dev Services start the DB in Docker)
+./mvnw test -Dtest=SparkasseCsvParserTest   # single test class (append #method for one method)
+DB_KIND=mysql ./mvnw test                   # backend tests against MySQL
+./mvnw package                              # production build -> target/quarkus-app/quarkus-run.jar
+cd src/main/webui && npx ng test            # frontend tests (Vitest)
+cd src/main/webui && npx prettier --check src   # frontend formatting (.prettierrc)
+```
 
-Pakete nach Fachlichkeit unter `de.finanzminister`: `account`, `booking`, `importer`, `category`, `rule`, `contract`, `budget`, `common`.
-Schemaänderungen nur per neuer Flyway-Migration, und zwar immer für beide Datenbanken mit derselben Versionsnummer: `src/main/resources/db/migration/postgresql` und `src/main/resources/db/migration/mysql` (Ordner wird über `quarkus.datasource.db-kind` gewählt, gesetzt per `DB_KIND`). In MySQL-Migrationen Backslashes in Strings verdoppeln, Fremdschlüssel als `CONSTRAINT ... FOREIGN KEY` statt inline `REFERENCES` und Tabellen mit `COLLATE = utf8mb4_0900_as_cs`.
-HQL/JPQL bleibt datenbankneutral, keine nativen Queries.
+Without Docker, point tests at an existing database:
+`QUARKUS_DATASOURCE_JDBC_URL=jdbc:postgresql://localhost:5432/finanzminister_test QUARKUS_DATASOURCE_USERNAME=postgres QUARKUS_DATASOURCE_PASSWORD=postgres ./mvnw test`.
+For MySQL use a `jdbc:mysql://...` URL plus `DB_KIND=mysql`; with a local MySQL older than 8.4 also set `QUARKUS_DATASOURCE_DB_VERSION`. Backend tests share one database and do not clean up, so use a fresh database per run.
 
-## Daten
+`DB_KIND` (`postgresql` default, or `mysql`) is a **build-time** property: it must be set for `package`, `quarkus:dev` and `test`, and each built JAR/image only works with one database. CI (`.github/workflows/`) builds and tests both variants.
 
-Keine echten Kontoauszüge committen. Testdaten anonymisieren.
+## Java style (mandatory)
 
-## Sprache (i18n)
+- No `var`; always explicit types.
+- Always access fields and methods with `this.`.
+- Monadic style: `Optional` instead of `null` in getters and return values; `map`/`flatMap`/`filter`/`orElse` instead of `if (x != null)`.
+- Entities have private fields and getters; data access through a `PanacheRepository`, not Active Record.
+- Constructor injection with `final` fields; parameters and locals are `final` too.
+- Comments and Javadoc in English.
 
-- Englisch ist Standard, Deutsch zusätzlich. Die Oberfläche wählt die Sprache aus localStorage (`finanzminister.language`), sonst aus der Browsersprache; Umschalten lädt die Seite neu, damit `LOCALE_ID` passt.
-- Neue UI-Texte nur über `src/main/webui/src/app/i18n/messages.en.ts` und `messages.de.ts` (gleiche Schlüssel, prüft der Compiler), im Template per `| t`.
-- Backend-Fehler auf Englisch: neue Fehler als `ErrorCode` mit englischem Text, geworfen über eine `ApplicationException`-Unterklasse; die deutsche Übersetzung steht unter `error.<CODE>` im Frontend.
-- Standardkategorien haben einen `code` und werden per `| categoryName: code` übersetzt; neue Standardkategorien brauchen einen Code und Einträge unter `category.<CODE>`.
+## Architecture
+
+Packages are organized by domain under `de.finanzminister`: `account`, `booking`, `importer`, `category`, `rule`, `contract`, `budget`, `dashboard`, `common`. Each typically has an entity, a `*Repository`, a `*Service`, a JAX-RS `*Resource` (all under `/api`, see `quarkus.rest.path`) and record DTOs/requests.
+
+**Import pipeline** (`importer.ImportService`), the core flow:
+1. The account's `BankFormat` selects a `BookingParser` CDI bean (`SparkasseCsvParser`, `TradeRepublicCsvParser`). A new bank format = new `BankFormat` value + new `BookingParser` bean + anonymized fixture in `src/test/resources/import`.
+2. Pending bookings in the imported date range are deleted, so booked versions replace them.
+3. Each booking gets a `Fingerprint` (bank ID, otherwise SHA-256 of its data plus an occurrence counter); already-known fingerprints are skipped, which makes re-imports idempotent.
+4. `rule.CategorizationService` assigns categories: transfers between own accounts (matched by account IBAN) always go to the transfer category, otherwise the first matching `CategoryRule` by priority wins. Bookings with `categoryManual = true` are never recategorized. Changing a category in the UI can create a rule and recategorize similar bookings.
+5. `contract.ContractDetectionService` rescans recurring payments to detect contracts.
+
+Dashboard, budget and contract queries exclude `CategoryKind.TRANSFER` so transfers between own accounts are not counted as income/expense.
+
+**Errors**: throw an `ApplicationException` subclass (`ResourceNotFoundException`, `ConflictException`, `BadRequestMessageException`, `ImportException`) with an `ErrorCode`. The code carries the English message with `{placeholder}` params; `ExceptionMappers` turns it into an `ErrorDto`, and the frontend translates by code.
+
+**Database**: Flyway runs at startup, Hibernate only validates the schema. Schema changes only via a new migration, always for both databases with the same version number in `src/main/resources/db/migration/postgresql` and `.../mysql` (folder chosen via `quarkus.datasource.db-kind`). Never edit an applied migration, not even comments, since Flyway checksums would break existing databases (V1–V5 keep their German comments for this reason). MySQL migrations: double backslashes in strings, foreign keys as `CONSTRAINT ... FOREIGN KEY` instead of inline `REFERENCES`, tables with `COLLATE = utf8mb4_0900_as_cs`. HQL/JPQL stays database-neutral; no native queries. Default categories and rules are seeded in `V2`/`V3`.
+
+**Frontend** (`src/main/webui/src/app`): standalone Angular components under `pages/`, HTTP services and shared TypeScript models under `api/` (`models.ts` mirrors the backend DTOs), ECharts wrappers in `shared/`. Quinoa does not build the frontend in tests (`%test.quarkus.quinoa=false`).
+
+## i18n
+
+- English is the default, German is additional. The UI picks the language from localStorage (`finanzminister.language`), otherwise from the browser language; switching reloads the page so `LOCALE_ID` matches.
+- New UI texts only via `src/main/webui/src/app/i18n/messages.en.ts` and `messages.de.ts` (same keys, enforced by the compiler), used in templates with `| t`.
+- Backend errors are English: new errors as an `ErrorCode` with English text; the German translation lives under `error.<CODE>` in the frontend messages.
+- Default categories have a `code` and are translated with `| categoryName: code`; new default categories need a code and entries under `category.<CODE>`.
+
+## Commits and releases
+
+Commits on `main` follow Conventional Commits (`feat(importer): ...`, `fix(budget): ...`, `!` for breaking); for squash merges the PR title must follow the format too. Release Please derives versions and `CHANGELOG.md` from them; a scheduled workflow merges the release PR monthly. Details in `CONTRIBUTING.md`.
+
+## Data
+
+Never commit real bank statements. Test data must be anonymized.
