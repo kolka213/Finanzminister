@@ -17,14 +17,7 @@ export class BookingService {
     return this.http.get<BookingPage>('/api/bookings', { params });
   }
 
-  assignCategory(
-    id: number,
-    categoryId: number | null,
-    createRule: boolean,
-  ): Observable<AssignCategoryResult> {
-    return this.http.put<AssignCategoryResult>(`/api/bookings/${id}/category`, {
-      categoryId,
-      createRule,
-    });
+  assignCategory(id: number, categoryId: number | null, createRule: boolean): Observable<AssignCategoryResult> {
+    return this.http.put<AssignCategoryResult>(`/api/bookings/${id}/category`, { categoryId, createRule });
   }
 }
