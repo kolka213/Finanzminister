@@ -4,7 +4,6 @@ import de.finanzminister.common.BadRequestMessageException;
 import de.finanzminister.common.ConflictException;
 import de.finanzminister.common.ErrorCode;
 import de.finanzminister.common.ResourceNotFoundException;
-import io.quarkus.elytron.security.common.BcryptUtil;
 import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.persistence.EntityManager;
 import jakarta.transaction.Transactional;
@@ -18,10 +17,13 @@ public class UserService {
 
     private final UserRepository userRepository;
     private final CurrentUser currentUser;
+    private final PasswordHasher passwordHasher;
 
-    public UserService(final UserRepository userRepository, final CurrentUser currentUser) {
+    public UserService(final UserRepository userRepository, final CurrentUser currentUser,
+            final PasswordHasher passwordHasher) {
         this.userRepository = userRepository;
         this.currentUser = currentUser;
+        this.passwordHasher = passwordHasher;
     }
 
     public UserDto me() {
@@ -38,7 +40,7 @@ public class UserService {
         this.userRepository.findByUsername(username).ifPresent(existing -> {
             throw new ConflictException(ErrorCode.USERNAME_EXISTS);
         });
-        final User user = new User(username, BcryptUtil.bcryptHash(request.password()),
+        final User user = new User(username, this.passwordHasher.hash(request.password()),
                 request.admin() ? Role.ADMIN : Role.USER);
         this.userRepository.persist(user);
         return UserDto.from(user);
@@ -49,16 +51,16 @@ public class UserService {
         final User user = this.userRepository.findByIdOptional(this.currentUser.id())
                 .orElseThrow(() -> new ResourceNotFoundException(ErrorCode.USER_NOT_FOUND));
         user.passwordHash()
-                .filter(hash -> BcryptUtil.matches(request.currentPassword(), hash))
+                .filter(hash -> this.passwordHasher.matches(request.currentPassword(), hash))
                 .orElseThrow(() -> new BadRequestMessageException(ErrorCode.WRONG_PASSWORD));
-        user.setPasswordHash(BcryptUtil.bcryptHash(request.newPassword()));
+        user.setPasswordHash(this.passwordHasher.hash(request.newPassword()));
     }
 
     @Transactional
     public void setPassword(final long id, final SetPasswordRequest request) {
         final User user = this.userRepository.findByIdOptional(id)
                 .orElseThrow(() -> new ResourceNotFoundException(ErrorCode.USER_NOT_FOUND));
-        user.setPasswordHash(BcryptUtil.bcryptHash(request.password()));
+        user.setPasswordHash(this.passwordHasher.hash(request.password()));
     }
 
     /**

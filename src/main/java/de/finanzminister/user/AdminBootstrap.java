@@ -1,6 +1,5 @@
 package de.finanzminister.user;
 
-import io.quarkus.elytron.security.common.BcryptUtil;
 import io.quarkus.runtime.StartupEvent;
 import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.enterprise.event.Observes;
@@ -23,11 +22,13 @@ public class AdminBootstrap {
     private static final Logger LOG = Logger.getLogger(AdminBootstrap.class);
 
     private final UserRepository userRepository;
+    private final PasswordHasher passwordHasher;
     private final Optional<String> configuredPassword;
 
-    public AdminBootstrap(final UserRepository userRepository,
+    public AdminBootstrap(final UserRepository userRepository, final PasswordHasher passwordHasher,
             @ConfigProperty(name = "finanzminister.admin.password") final Optional<String> configuredPassword) {
         this.userRepository = userRepository;
+        this.passwordHasher = passwordHasher;
         this.configuredPassword = configuredPassword;
     }
 
@@ -35,7 +36,7 @@ public class AdminBootstrap {
     void onStart(@Observes final StartupEvent event) {
         this.userRepository.findByUsername(ADMIN_USERNAME)
                 .filter(admin -> admin.passwordHash().isEmpty())
-                .ifPresent(admin -> admin.setPasswordHash(BcryptUtil.bcryptHash(this.initialPassword())));
+                .ifPresent(admin -> admin.setPasswordHash(this.passwordHasher.hash(this.initialPassword())));
     }
 
     private String initialPassword() {
