@@ -36,6 +36,7 @@ jobs:
   image:
     runs-on: ubuntu-latest
     strategy:
+      fail-fast: false
       matrix:
         include:
           - db-kind: postgresql
@@ -99,9 +100,9 @@ jobs:
           SUFFIX: ${{ matrix.suffix }}
         run: |
           image="ghcr.io/${GITHUB_REPOSITORY,,}"
-          docker buildx imagetools inspect "${image}:latest${SUFFIX}"
+          manifest="$(docker buildx imagetools inspect "${image}:latest${SUFFIX}")"
+          echo "${manifest}"
           for platform in linux/amd64 linux/arm64; do
-            docker buildx imagetools inspect "${image}:latest${SUFFIX}" --format '{{json .Manifest}}' \
-              | grep -q "\"architecture\":\"${platform#linux/}\"" \
+            grep -Eq "Platform:[[:space:]]+${platform}$" <<< "${manifest}" \
               || { echo "::error::${platform} missing from ${image}:latest${SUFFIX}"; exit 1; }
           done
