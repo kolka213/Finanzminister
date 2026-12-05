@@ -1,5 +1,12 @@
 # Changelog
 
+## [2.1.1](https://github.com/kolka213/Finanzminister/compare/v2.1.0...v2.1.1) (2026-12-05)
+
+
+### Bug Fixes
+
+* **docker:** publish linux/arm64 images alongside amd64 ([be0086e](https://github.com/kolka213/Finanzminister/commit/be0086e3dbb1bb7cca5df6a68928a9d75a9a19cb))
+
 ## [2.1.0](https://github.com/kolka213/Finanzminister/compare/v2.0.0...v2.1.0) (2026-12-05)
 
 
