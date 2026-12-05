@@ -2,7 +2,10 @@
 # from Conventional Commits. Merging that PR creates the tag vX.Y.Z and the GitHub
 # Release, then attaches one runnable JAR per supported database.
 # The repository uses immutable releases, so Release Please creates a draft first;
-# the last job publishes it (which also creates the tag) once all assets are attached.
+# the publish job publishes it (which also creates the tag) once all assets are attached.
+# Release Please finds the previous release by its tag, and a draft has no tag yet. So the
+# release PR is only updated in the last job, after the draft has been published;
+# otherwise it would be computed against an older release and re-list released changes.
 name: Release Please
 
 on:
@@ -22,6 +25,8 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
+  # Only creates the (draft) release for a merged release PR; the PR itself is handled
+  # by the release-pr job at the end.
   release-please:
     runs-on: ubuntu-latest
     outputs:
@@ -35,6 +40,7 @@ jobs:
         with:
           config-file: release-please-config.json
           manifest-file: .release-please-manifest.json
+          skip-github-pull-request: true
 
   build-artifacts:
     needs: release-please
@@ -86,6 +92,7 @@ jobs:
 
   publish-release:
     needs: [release-please, build-artifacts, container-image]
+    if: needs.release-please.outputs.release_created == 'true'
     runs-on: ubuntu-latest
     steps:
       - name: Publish the draft release
@@ -94,3 +101,31 @@ jobs:
           GH_REPO: ${{ github.repository }}
           TAG: ${{ needs.release-please.outputs.tag_name }}
         run: gh release edit "${TAG}" --draft=false --latest
+
+  # Opens or updates the release PR. Runs after a release has been published, or right
+  # away when this push created no release.
+  release-pr:
+    needs: [release-please, publish-release]
+    if: >-
+      always() && needs.release-please.result == 'success' &&
+      (needs.release-please.outputs.release_created != 'true' || needs.publish-release.result == 'success')
+    runs-on: ubuntu-latest
+    steps:
+      # A leftover draft (e.g. a failed publish) has no tag, so Release Please would not see
+      # that release and would build a wrong release PR. Stop until it is published or deleted.
+      - name: Check for unpublished draft releases
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          drafts=$(gh api "repos/${GH_REPO}/releases?per_page=100" --jq '[.[] | select(.draft) | .name] | join(", ")')
+          if [ -n "${drafts}" ]; then
+            echo "::error::Unpublished draft release(s): ${drafts}. Publish them (re-run the failed jobs) or delete them, then re-run this workflow."
+            exit 1
+          fi
+
+      - uses: googleapis/release-please-action@v5
+        with:
+          config-file: release-please-config.json
+          manifest-file: .release-please-manifest.json
+          skip-github-release: true
