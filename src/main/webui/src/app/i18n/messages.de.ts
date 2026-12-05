@@ -14,6 +14,7 @@ export const DE: Messages = {
     bookings: 'Umsätze',
     contracts: 'Verträge',
     budgets: 'Budgets',
+    portfolio: 'Depot',
     savingsGoals: 'Sparziele',
     accounts: 'Konten',
     profile: 'Profil',
@@ -100,6 +101,30 @@ export const DE: Messages = {
     limitPlaceholder: 'Limit pro Monat in €',
     addButton: 'Hinzufügen',
     missingInput: 'Bitte Kategorie und Betrag angeben.',
+  },
+  portfolio: {
+    title: 'Depot & Vermögen',
+    netWorth: 'Vermögen',
+    cash: 'Konten',
+    securities: 'Wertpapiere',
+    history: 'Vermögensentwicklung',
+    historyNote:
+      'Kontostände am Monatsende plus Depotwert, bewertet mit dem jeweils zuletzt bekannten Kurs.',
+    holdings: 'Depotpositionen',
+    empty:
+      'Noch keine Wertpapiere. Importiere einen Trade-Republic-Export: Käufe und Verkäufe werden automatisch erkannt.',
+    security: 'Wertpapier',
+    quantity: 'Stück',
+    price: 'Kurs',
+    priceFor: 'Kurs von {name}',
+    priceManual: 'Eigener Kurs,',
+    priceTrade: 'Ausführungskurs,',
+    value: 'Wert',
+    netInvested: 'Netto investiert',
+    gain: 'Gewinn/Verlust',
+    total: 'Summe',
+    priceNote:
+      'Positionen werden mit dem letzten Ausführungskurs bewertet, bis du einen aktuellen Kurs einträgst. Netto investiert sind Käufe minus Verkäufe inklusive Gebühren und Steuern, Gewinn/Verlust enthält also auch realisierte Gewinne.',
   },
   savingsGoals: {
     title: 'Sparziele',

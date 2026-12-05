@@ -21,6 +21,11 @@ export const routes: Routes = [
   { path: 'umsaetze', component: BookingsPage, title: 'nav.bookings' },
   { path: 'vertraege', component: ContractsPage, title: 'nav.contracts' },
   { path: 'budgets', component: BudgetsPage, title: 'nav.budgets' },
+  {
+    path: 'depot',
+    loadComponent: () => import('./pages/portfolio/portfolio').then((m) => m.PortfolioPage),
+    title: 'nav.portfolio',
+  },
   { path: 'sparziele', component: SavingsGoalsPage, title: 'nav.savingsGoals' },
   { path: 'konten', component: AccountsPage, title: 'nav.accounts' },
   { path: 'profil', component: ProfilePage, title: 'nav.profile' },

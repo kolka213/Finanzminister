@@ -223,6 +223,34 @@ export interface CreateUserRequest {
   admin: boolean;
 }
 
+export type PriceSource = 'TRADE' | 'MANUAL';
+
+export interface Holding {
+  isin: string;
+  name: string;
+  quantity: number;
+  netInvested: number;
+  price: number;
+  priceDate: string;
+  priceSource: PriceSource;
+  value: number;
+  gain: number;
+}
+
+export interface Portfolio {
+  holdings: Holding[];
+  value: number;
+  netInvested: number;
+  gain: number;
+}
+
+export interface NetWorthPoint {
+  date: string;
+  cash: number;
+  securities: number;
+  total: number;
+}
+
 export interface SavingsGoal {
   id: number;
   name: string;
