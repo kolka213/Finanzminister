@@ -120,6 +120,7 @@ Prebuilt images are available in the GitHub Container Registry at `ghcr.io/kolka
 | `X.Y.Z` / `X.Y.Z-mysql` | release `vX.Y.Z` |
 
 Tags without a suffix are built for PostgreSQL, `-mysql` for MySQL, because the database kind is fixed at build time.
+All images are multi-arch (`linux/amd64` and `linux/arm64`, e.g. Apple Silicon or Raspberry Pi 4/5), Docker picks the right one automatically.
 
 ```bash
 docker run -p 8080:8080 \
