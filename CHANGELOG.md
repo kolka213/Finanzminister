@@ -1,5 +1,19 @@
 # Changelog
 
+## [2.1.0](https://github.com/kolka213/Finanzminister/compare/v2.0.0...v2.1.0) (2026-12-05)
+
+
+### Features
+
+* **forecast:** add balance forecast ([fb62f1b](https://github.com/kolka213/Finanzminister/commit/fb62f1b3af087cb6b84bbd89f0a1808b6d112901))
+* **portfolio:** add portfolio holdings and net worth over time ([6369d08](https://github.com/kolka213/Finanzminister/commit/6369d0841f0296aed6dc85950ac9ef92e7852927))
+* **savings:** add savings goals ([#22](https://github.com/kolka213/Finanzminister/issues/22)) ([dfff098](https://github.com/kolka213/Finanzminister/commit/dfff098aa93cc7a69f3fe218d663fef66b07d259))
+
+
+### Bug Fixes
+
+* **portfolio:** renumber migration to V9 after savings goals ([7b2e2e9](https://github.com/kolka213/Finanzminister/commit/7b2e2e9cd4866ec81c2ea13487392dcfdcebd002))
+
 ## [2.0.0](https://github.com/kolka213/Finanzminister/compare/v1.1.0...v2.0.0) (2026-12-04)
 
 
