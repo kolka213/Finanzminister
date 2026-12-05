@@ -36,7 +36,7 @@ For MySQL use a `jdbc:mysql://...` URL plus `DB_KIND=mysql`; with a local MySQL 
 
 ## Architecture
 
-Packages are organized by domain under `de.finanzminister`: `account`, `booking`, `importer`, `category`, `rule`, `contract`, `budget`, `savings`, `dashboard`, `common`. Each typically has an entity, a `*Repository`, a `*Service`, a JAX-RS `*Resource` (all under `/api`, see `quarkus.rest.path`) and record DTOs/requests.
+Packages are organized by domain under `de.schwabe.finanzminister`: `account`, `booking`, `importer`, `category`, `rule`, `contract`, `budget`, `savings`, `dashboard`, `common`. Each typically has an entity, a `*Repository`, a `*Service`, a JAX-RS `*Resource` (all under `/api`, see `quarkus.rest.path`) and record DTOs/requests.
 
 **Import pipeline** (`importer.ImportService`), the core flow:
 1. The account's `BankFormat` selects a `BookingParser` CDI bean (`SparkasseCsvParser`, `TradeRepublicCsvParser`). A new bank format = new `BankFormat` value + new `BookingParser` bean + anonymized fixture in `src/test/resources/import`.
