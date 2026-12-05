@@ -1,4 +1,4 @@
--- Securities trades (MySQL variant of postgresql/V8__portfolio.sql): a broker booking (buy or sell)
+-- Securities trades (MySQL variant of postgresql/V9__portfolio.sql): a broker booking (buy or sell)
 -- carries the traded security and quantity, so the portfolio holdings can be calculated from the bookings.
 -- security_quantity is positive for buys and negative for sells; security_unit_price is the execution price.
 ALTER TABLE booking ADD COLUMN security_isin VARCHAR(12);

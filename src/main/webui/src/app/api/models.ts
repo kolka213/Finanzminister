@@ -220,3 +220,27 @@ export interface NetWorthPoint {
   securities: number;
   total: number;
 }
+
+export interface SavingsGoal {
+  id: number;
+  name: string;
+  targetAmount: number;
+  targetDate: string | null;
+  accountId: number | null;
+  accountName: string | null;
+  savedAmount: number;
+  currentAmount: number;
+  remaining: number;
+  percent: number;
+  monthlyRate: number | null;
+  reached: boolean;
+  overdue: boolean;
+}
+
+export interface SaveSavingsGoalRequest {
+  name: string;
+  targetAmount: number;
+  targetDate: string | null;
+  accountId: number | null;
+  savedAmount: number;
+}

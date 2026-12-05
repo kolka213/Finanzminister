@@ -36,7 +36,7 @@ For MySQL use a `jdbc:mysql://...` URL plus `DB_KIND=mysql`; with a local MySQL 
 
 ## Architecture
 
-Packages are organized by domain under `de.schwabe.finanzminister`: `account`, `booking`, `importer`, `category`, `rule`, `contract`, `budget`, `dashboard`, `common`. Each typically has an entity, a `*Repository`, a `*Service`, a JAX-RS `*Resource` (all under `/api`, see `quarkus.rest.path`) and record DTOs/requests.
+Packages are organized by domain under `de.schwabe.finanzminister`: `account`, `booking`, `importer`, `category`, `rule`, `contract`, `budget`, `savings`, `dashboard`, `common`. Each typically has an entity, a `*Repository`, a `*Service`, a JAX-RS `*Resource` (all under `/api`, see `quarkus.rest.path`) and record DTOs/requests.
 
 **Import pipeline** (`importer.ImportService`), the core flow:
 1. The account's `BankFormat` selects a `BookingParser` CDI bean (`SparkasseCsvParser`, `TradeRepublicCsvParser`). A new bank format = new `BankFormat` value + new `BookingParser` bean + anonymized fixture in `src/test/resources/import`.
@@ -47,7 +47,7 @@ Packages are organized by domain under `de.schwabe.finanzminister`: `account`, `
 
 Dashboard, budget and contract queries exclude `CategoryKind.TRANSFER` so transfers between own accounts are not counted as income/expense.
 
-**Users and security**: HTTP Basic via `quarkus-security-jpa` against `user.User` (table `app_user`, bcrypt, roles `admin`/`user`); all paths except `/q/health` need a login. Accounts, contracts, budgets and user rules have a `user_id`; bookings belong to a user through their account. Every query must be restricted to `user.CurrentUser` (repositories have `...AndUser`/`listByUser` methods); categories and default rules (`user_id` null) are shared. Migration V7 creates `admin` without a password; `AdminBootstrap` sets it at startup from `finanzminister.admin.password` or logs a random one. Tests use `@TestSecurity(user = "admin", roles = "admin")`; `UserResourceTest` covers real Basic logins and data isolation.
+**Users and security**: HTTP Basic via `quarkus-security-jpa` against `user.User` (table `app_user`, bcrypt, roles `admin`/`user`); all paths except `/q/health` need a login. Accounts, contracts, budgets, savings goals and user rules have a `user_id`; bookings belong to a user through their account. Every query must be restricted to `user.CurrentUser` (repositories have `...AndUser`/`listByUser` methods); categories and default rules (`user_id` null) are shared. Migration V7 creates `admin` without a password; `AdminBootstrap` sets it at startup from `finanzminister.admin.password` or logs a random one. Tests use `@TestSecurity(user = "admin", roles = "admin")`; `UserResourceTest` covers real Basic logins and data isolation.
 
 **Errors**: throw an `ApplicationException` subclass (`ResourceNotFoundException`, `ConflictException`, `BadRequestMessageException`, `ImportException`) with an `ErrorCode`. The code carries the English message with `{placeholder}` params; `ExceptionMappers` turns it into an `ErrorDto`, and the frontend translates by code.
 
