@@ -1,0 +1,111 @@
+<div class="page-header">
+  <h1>{{ 'portfolio.title' | t }}</h1>
+</div>
+
+@if (current(); as now) {
+  <section class="tiles">
+    <div class="stat">
+      <span class="muted">{{ 'portfolio.netWorth' | t }}</span>
+      <strong [class.negative]="now.total < 0">{{ now.total | currency: 'EUR' }}</strong>
+    </div>
+    <div class="stat">
+      <span class="muted">{{ 'portfolio.cash' | t }}</span>
+      <strong [class.negative]="now.cash < 0">{{ now.cash | currency: 'EUR' }}</strong>
+    </div>
+    <div class="stat">
+      <span class="muted">{{ 'portfolio.securities' | t }}</span>
+      <strong>{{ now.securities | currency: 'EUR' }}</strong>
+    </div>
+  </section>
+}
+
+<section class="card">
+  <h2>{{ 'portfolio.history' | t }}</h2>
+  @if (historyOption(); as option) {
+    <app-chart [option]="option" [height]="260" />
+    <p class="muted note">{{ 'portfolio.historyNote' | t }}</p>
+  } @else {
+    <p class="muted">
+      {{ 'dashboard.balanceHintBefore' | t }} <a routerLink="/konten">{{ 'nav.accounts' | t }}</a>{{
+        'dashboard.balanceHintAfter' | t
+      }}
+    </p>
+  }
+</section>
+
+<section class="card">
+  <h2>{{ 'portfolio.holdings' | t }}</h2>
+  @if (portfolio(); as data) {
+    @if (data.holdings.length === 0) {
+      <p class="muted">{{ 'portfolio.empty' | t }}</p>
+    } @else {
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>{{ 'portfolio.security' | t }}</th>
+              <th class="num">{{ 'portfolio.quantity' | t }}</th>
+              <th class="num">{{ 'portfolio.price' | t }}</th>
+              <th class="num">{{ 'portfolio.value' | t }}</th>
+              <th class="num">{{ 'portfolio.netInvested' | t }}</th>
+              <th class="num">{{ 'portfolio.gain' | t }}</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (holding of data.holdings; track holding.isin) {
+              <tr>
+                <td>
+                  <strong>{{ holding.name }}</strong>
+                  <div class="muted small">{{ holding.isin }}</div>
+                </td>
+                <td class="num">{{ holding.quantity | number: '1.0-6' }}</td>
+                <td class="num">
+                  <input
+                    class="price"
+                    type="number"
+                    min="0.000001"
+                    step="0.01"
+                    [value]="holding.price"
+                    [attr.aria-label]="'portfolio.priceFor' | t: { name: holding.name }"
+                    (change)="updatePrice(holding, $any($event.target).valueAsNumber)"
+                  />
+                  <div class="muted small">
+                    {{
+                      (holding.priceSource === 'MANUAL'
+                        ? 'portfolio.priceManual'
+                        : 'portfolio.priceTrade'
+                      ) | t
+                    }}
+                    {{ holding.priceDate | date: 'mediumDate' }}
+                  </div>
+                </td>
+                <td class="num">{{ holding.value | currency: 'EUR' }}</td>
+                <td class="num">{{ holding.netInvested | currency: 'EUR' }}</td>
+                <td
+                  class="num"
+                  [class.positive]="holding.gain > 0"
+                  [class.negative]="holding.gain < 0"
+                >
+                  {{ holding.gain | currency: 'EUR' }}
+                </td>
+              </tr>
+            }
+          </tbody>
+          <tfoot>
+            <tr>
+              <th>{{ 'portfolio.total' | t }}</th>
+              <th></th>
+              <th></th>
+              <th class="num">{{ data.value | currency: 'EUR' }}</th>
+              <th class="num">{{ data.netInvested | currency: 'EUR' }}</th>
+              <th class="num" [class.positive]="data.gain > 0" [class.negative]="data.gain < 0">
+                {{ data.gain | currency: 'EUR' }}
+              </th>
+            </tr>
+          </tfoot>
+        </table>
+      </div>
+      <p class="muted note">{{ 'portfolio.priceNote' | t }}</p>
+    }
+  }
+</section>

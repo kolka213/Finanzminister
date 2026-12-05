@@ -24,10 +24,28 @@ public record ParsedBooking(
         String endToEndReference,
         String mccCode,
         BookingStatus status,
-        String externalId) {
+        String externalId,
+        SecurityTrade securityTrade) {
+
+    /**
+     * Securities part of a broker booking.
+     *
+     * @param quantity  positive for a buy, negative for a sell
+     * @param unitPrice execution price per unit, {@code null} if unknown
+     */
+    public record SecurityTrade(String isin, String name, BigDecimal quantity, BigDecimal unitPrice) {
+
+        public Optional<BigDecimal> unitPriceOptional() {
+            return Optional.ofNullable(this.unitPrice);
+        }
+    }
 
     public Optional<String> externalIdOptional() {
         return Optional.ofNullable(this.externalId);
+    }
+
+    public Optional<SecurityTrade> securityTradeOptional() {
+        return Optional.ofNullable(this.securityTrade);
     }
 
     public static Builder builder() {
@@ -51,6 +69,7 @@ public record ParsedBooking(
         private String mccCode;
         private BookingStatus status = BookingStatus.BOOKED;
         private String externalId;
+        private SecurityTrade securityTrade;
 
         private Builder() {
         }
@@ -130,11 +149,16 @@ public record ParsedBooking(
             return this;
         }
 
+        public Builder securityTrade(final SecurityTrade securityTrade) {
+            this.securityTrade = securityTrade;
+            return this;
+        }
+
         public ParsedBooking build() {
             return new ParsedBooking(this.bookingDate, this.valueDate, this.amount, this.currency, this.bookingText,
                     this.purpose, this.counterpartyName, this.counterpartyIban, this.counterpartyBic,
                     this.creditorId, this.mandateReference, this.endToEndReference, this.mccCode, this.status,
-                    this.externalId);
+                    this.externalId, this.securityTrade);
         }
     }
 }

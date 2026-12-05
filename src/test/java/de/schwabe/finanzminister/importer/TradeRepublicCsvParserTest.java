@@ -2,6 +2,7 @@ package de.schwabe.finanzminister.importer;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.math.BigDecimal;
 import java.util.List;
@@ -46,6 +47,18 @@ class TradeRepublicCsvParserTest {
         assertEquals(new BigDecimal("-85.52"), this.byId.get("tr-0004").amount());
         assertEquals(new BigDecimal("1365.16"), this.byId.get("tr-0005").amount());
         assertEquals("All-World ETF", this.byId.get("tr-0005").counterpartyName());
+    }
+
+    @Test
+    void extractsSecurityTrades() {
+        final ParsedBooking.SecurityTrade savingsPlan = this.byId.get("tr-0003").securityTradeOptional().orElseThrow();
+        assertEquals("IE00BK5BQT80", savingsPlan.isin());
+        assertEquals("All-World ETF", savingsPlan.name());
+        assertEquals(new BigDecimal("3.5"), savingsPlan.quantity());
+        assertEquals(new BigDecimal("142.857143"), savingsPlan.unitPrice());
+        assertEquals(new BigDecimal("-10"), this.byId.get("tr-0005").securityTradeOptional().orElseThrow().quantity());
+        assertTrue(this.byId.get("tr-0001").securityTradeOptional().isEmpty());
+        assertTrue(this.byId.get("tr-0007").securityTradeOptional().isEmpty());
     }
 
     @Test

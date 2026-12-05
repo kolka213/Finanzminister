@@ -14,6 +14,7 @@ export const EN = {
     bookings: 'Transactions',
     contracts: 'Contracts',
     budgets: 'Budgets',
+    portfolio: 'Portfolio',
     savingsGoals: 'Savings goals',
     accounts: 'Accounts',
     profile: 'Profile',
@@ -100,6 +101,30 @@ export const EN = {
     limitPlaceholder: 'Monthly limit in €',
     addButton: 'Add',
     missingInput: 'Please enter a category and an amount.',
+  },
+  portfolio: {
+    title: 'Portfolio & net worth',
+    netWorth: 'Net worth',
+    cash: 'Accounts',
+    securities: 'Securities',
+    history: 'Net worth over time',
+    historyNote:
+      'Account balances at each month end plus the portfolio value, valuated with the latest price known at that time.',
+    holdings: 'Holdings',
+    empty:
+      'No holdings yet. Import a Trade Republic export: buys and sells are recognized automatically.',
+    security: 'Security',
+    quantity: 'Quantity',
+    price: 'Price',
+    priceFor: 'Price of {name}',
+    priceManual: 'Own price,',
+    priceTrade: 'Trade price,',
+    value: 'Value',
+    netInvested: 'Net invested',
+    gain: 'Gain/loss',
+    total: 'Total',
+    priceNote:
+      'Holdings are valuated with the latest trade price until you enter a current price. Net invested is buys minus sales including fees and taxes, so gain/loss includes realized gains.',
   },
   savingsGoals: {
     title: 'Savings goals',
