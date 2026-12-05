@@ -1,5 +1,12 @@
 # Changelog
 
+## [2.1.0](https://github.com/kolka213/Finanzminister/compare/v2.0.0...v2.1.0) (2026-12-05)
+
+
+### Features
+
+* **savings:** add savings goals ([#22](https://github.com/kolka213/Finanzminister/issues/22)) ([dfff098](https://github.com/kolka213/Finanzminister/commit/dfff098aa93cc7a69f3fe218d663fef66b07d259))
+
 ## [2.0.0](https://github.com/kolka213/Finanzminister/compare/v1.1.0...v2.0.0) (2026-12-04)
 
 
