@@ -10,6 +10,7 @@ export const DE: Messages = {
   },
   nav: {
     dashboard: 'Dashboard',
+    forecast: 'Prognose',
     bookings: 'Umsätze',
     contracts: 'Verträge',
     budgets: 'Budgets',
@@ -182,6 +183,33 @@ export const DE: Messages = {
     balanceHintAfter:
       ' den aktuellen Kontostand ein. Der Verlauf wird dann aus deinen Umsätzen zurückgerechnet.',
     more: 'Weitere ({count})',
+  },
+  forecast: {
+    title: 'Kontostand-Prognose',
+    period: 'Prognosezeitraum',
+    months: '{count} Monate',
+    months_one: '1 Monat',
+    balanceNow: 'Kontostand heute',
+    endOfMonth: 'Erwartet zum Monatsende',
+    lowest: 'Niedrigster Stand',
+    lowestOn: 'am {date}',
+    endBalance: 'Erwartet am {date}',
+    chartTitle: 'Erwarteter Kontostand',
+    chartNote:
+      'Verträge und regelmäßige Einnahmen an ihren erwarteten Terminen, dazu deine durchschnittlichen variablen Ausgaben gleichmäßig auf alle Tage verteilt. Umbuchungen zwischen eigenen Konten zählen nicht.',
+    assumptions: 'Annahmen pro Monat',
+    incomeMonthly: 'Regelmäßige Einnahmen',
+    fixedCostsMonthly: 'Verträge',
+    variableMonthly: 'Variable Ausgaben (Schnitt der letzten 3 Monate)',
+    upcoming: 'Erwartete Zahlungen',
+    noUpcoming: 'In diesem Zeitraum sind keine regelmäßigen Zahlungen zu erwarten.',
+    kind: {
+      CONTRACT: 'Vertrag',
+      INCOME: 'Einnahme',
+    },
+    noBalanceBefore:
+      'Die Prognose startet beim aktuellen Kontostand. Trage ihn für mindestens ein Konto unter',
+    noBalanceAfter: 'ein.',
   },
   category: {
     SALARY: 'Gehalt & Einkommen',
