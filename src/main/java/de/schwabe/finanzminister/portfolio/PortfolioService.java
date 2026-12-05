@@ -1,7 +1,6 @@
 package de.schwabe.finanzminister.portfolio;
 
 import de.schwabe.finanzminister.account.Account;
-import de.schwabe.finanzminister.account.AccountBalanceCalculator;
 import de.schwabe.finanzminister.account.AccountRepository;
 import de.schwabe.finanzminister.booking.BookingStatus;
 import de.schwabe.finanzminister.user.CurrentUser;
@@ -30,15 +29,12 @@ public class PortfolioService {
     private static final int MONEY_SCALE = 2;
 
     private final AccountRepository accountRepository;
-    private final AccountBalanceCalculator balanceCalculator;
     private final SecurityPriceRepository priceRepository;
     private final CurrentUser currentUser;
 
     public PortfolioService(final AccountRepository accountRepository,
-            final AccountBalanceCalculator balanceCalculator, final SecurityPriceRepository priceRepository,
-            final CurrentUser currentUser) {
+            final SecurityPriceRepository priceRepository, final CurrentUser currentUser) {
         this.accountRepository = accountRepository;
-        this.balanceCalculator = balanceCalculator;
         this.priceRepository = priceRepository;
         this.currentUser = currentUser;
     }
@@ -76,9 +72,7 @@ public class PortfolioService {
      * Net worth at each month end from {@code fromMonth} to {@code toMonth}; the current month ends today.
      */
     public List<NetWorthPoint> netWorth(final YearMonth fromMonth, final YearMonth toMonth) {
-        final List<Account> accounts = this.accountRepository.listByUser(this.currentUser.id()).stream()
-                .filter(account -> account.getBalance().isPresent() && account.getBalanceDate().isPresent())
-                .toList();
+        final List<Account> accounts = this.accountRepository.listByUser(this.currentUser.id());
         final Map<String, List<SecurityTrade>> trades = this.tradesByIsin();
         final Map<String, List<SecurityPrice>> prices = this.pricesByIsin();
         final LocalDate today = LocalDate.now();
@@ -88,7 +82,8 @@ public class PortfolioService {
                 .distinct()
                 .map(date -> {
                     final BigDecimal cash = accounts.stream()
-                            .map(account -> this.balanceCalculator.balanceAt(account, date))
+                            .map(account -> this.accountRepository.balanceAt(account, date))
+                            .flatMap(Optional::stream)
                             .reduce(BigDecimal.ZERO, BigDecimal::add);
                     final BigDecimal securities = trades.entrySet().stream()
                             .map(entry -> this.holding(entry.getKey(), entry.getValue(),

@@ -1,7 +1,6 @@
 package de.schwabe.finanzminister.dashboard;
 
 import de.schwabe.finanzminister.account.Account;
-import de.schwabe.finanzminister.account.AccountBalanceCalculator;
 import de.schwabe.finanzminister.account.AccountRepository;
 import de.schwabe.finanzminister.category.CategoryKind;
 import de.schwabe.finanzminister.contract.ContractService;
@@ -32,15 +31,12 @@ public class DashboardService {
     private static final String UNCATEGORIZED_COLOR = "#BDBDBD";
 
     private final AccountRepository accountRepository;
-    private final AccountBalanceCalculator balanceCalculator;
     private final ContractService contractService;
     private final CurrentUser currentUser;
 
-    public DashboardService(final AccountRepository accountRepository,
-            final AccountBalanceCalculator balanceCalculator, final ContractService contractService,
+    public DashboardService(final AccountRepository accountRepository, final ContractService contractService,
             final CurrentUser currentUser) {
         this.accountRepository = accountRepository;
-        this.balanceCalculator = balanceCalculator;
         this.contractService = contractService;
         this.currentUser = currentUser;
     }
@@ -141,7 +137,7 @@ public class DashboardService {
                 .filter(date -> !date.isBefore(fromMonth.atDay(1)))
                 .distinct()
                 .map(date -> new BalancePoint(date, accounts.stream()
-                        .map(account -> this.balanceCalculator.balanceAt(account, date))
+                        .map(account -> this.accountRepository.balanceAt(account, date).orElseThrow())
                         .reduce(BigDecimal.ZERO, BigDecimal::add)))
                 .toList();
     }

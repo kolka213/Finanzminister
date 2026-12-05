@@ -36,6 +36,11 @@ export class App {
       icon: 'M3 13h8V3H3v10zm0 8h8v-6H3v6zm10 0h8V11h-8v10zm0-18v6h8V3h-8z',
     },
     {
+      path: '/prognose',
+      label: 'nav.forecast',
+      icon: 'M3 17l6-6 4 4 7-7v5h2V4h-9v2h5l-5 5-4-4-8 8 2 2zm0 3h18v2H3v-2z',
+    },
+    {
       path: '/umsaetze',
       label: 'nav.bookings',
       icon: 'M4 6h16v2H4V6zm0 5h16v2H4v-2zm0 5h10v2H4v-2z',

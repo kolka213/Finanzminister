@@ -180,6 +180,36 @@ export interface Dashboard {
   balances: BalancePoint[];
 }
 
+export type ForecastEntryKind = 'CONTRACT' | 'INCOME';
+
+export interface ForecastPoint {
+  date: string;
+  balance: number;
+}
+
+export interface ForecastEntry {
+  date: string;
+  name: string;
+  kind: ForecastEntryKind;
+  amount: number;
+}
+
+export interface Forecast {
+  available: boolean;
+  today: string;
+  until: string;
+  balance: number;
+  endOfMonth: number;
+  endBalance: number;
+  lowest: ForecastPoint;
+  variableMonthly: number;
+  incomeMonthly: number;
+  fixedCostsMonthly: number;
+  points: ForecastPoint[];
+  monthEnds: ForecastPoint[];
+  entries: ForecastEntry[];
+}
+
 export interface User {
   id: number;
   username: string;
