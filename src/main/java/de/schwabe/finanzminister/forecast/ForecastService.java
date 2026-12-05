@@ -38,14 +38,16 @@ public class ForecastService {
     private final AccountRepository accountRepository;
     private final ContractRepository contractRepository;
     private final CurrentUser currentUser;
+    private final EntityManager entityManager;
     private final ContractDetector detector = new ContractDetector();
     private final ForecastCalculator calculator = new ForecastCalculator();
 
     public ForecastService(final AccountRepository accountRepository, final ContractRepository contractRepository,
-            final CurrentUser currentUser) {
+            final CurrentUser currentUser, final EntityManager entityManager) {
         this.accountRepository = accountRepository;
         this.contractRepository = contractRepository;
         this.currentUser = currentUser;
+        this.entityManager = entityManager;
     }
 
     /**
@@ -87,7 +89,7 @@ public class ForecastService {
      * passed in negated. Income counts as active under the same rule as contracts.
      */
     private List<RecurringItem> recurringIncome(final LocalDate today) {
-        final List<Payment> incoming = this.em().createQuery("""
+        final List<Payment> incoming = this.entityManager.createQuery("""
                         select new de.schwabe.finanzminister.contract.Payment(b.id, coalesce(b.valueDate, b.bookingDate),
                             -b.amount, b.counterpartyName, b.counterpartyIban, b.purpose, b.creditorId,
                             b.mandateReference, c.id)
@@ -131,7 +133,7 @@ public class ForecastService {
     }
 
     private Optional<LocalDate> firstBookingDate() {
-        return Optional.ofNullable(this.em()
+        return Optional.ofNullable(this.entityManager
                 .createQuery("select min(b.bookingDate) from Booking b where b.account.user.id = :userId",
                         LocalDate.class)
                 .setParameter("userId", this.currentUser.id())
@@ -139,7 +141,7 @@ public class ForecastService {
     }
 
     private BigDecimal variableSpending(final LocalDate from, final LocalDate to) {
-        return this.em().createQuery("""
+        return this.entityManager.createQuery("""
                         select coalesce(sum(b.amount), 0) from Booking b left join b.category c
                         where b.account.user.id = :userId and b.amount < 0 and b.contract is null
                             and b.bookingDate between :from and :to and (c is null or c.kind <> :transfer)
@@ -150,9 +152,5 @@ public class ForecastService {
                 .setParameter("transfer", CategoryKind.TRANSFER)
                 .getSingleResult()
                 .negate();
-    }
-
-    private EntityManager em() {
-        return this.accountRepository.getEntityManager();
     }
 }
