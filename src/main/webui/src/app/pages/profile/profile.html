@@ -1,6 +1,6 @@
 <h1>{{ 'profile.title' | t }}</h1>
 
-@if (userService.me(); as me) {
+@if (session.user(); as me) {
   <section class="card">
     <p>
       {{ 'profile.signedInAs' | t: { name: me.username } }}

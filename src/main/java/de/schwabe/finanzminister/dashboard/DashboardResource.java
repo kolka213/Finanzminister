@@ -5,8 +5,10 @@ import jakarta.ws.rs.Path;
 import jakarta.ws.rs.QueryParam;
 import java.time.YearMonth;
 import java.util.Optional;
+import org.eclipse.microprofile.openapi.annotations.tags.Tag;
 
 @Path("/dashboard")
+@Tag(name = "Dashboard")
 public class DashboardResource {
 
     private static final int DEFAULT_MONTHS = 12;
@@ -22,7 +24,7 @@ public class DashboardResource {
      * @param to   last month; defaults to the current month
      */
     @GET
-    public Dashboard dashboard(@QueryParam("from") final String from, @QueryParam("to") final String to) {
+    public Dashboard getDashboard(@QueryParam("from") final String from, @QueryParam("to") final String to) {
         final YearMonth toMonth = Optional.ofNullable(to).map(YearMonth::parse).orElseGet(YearMonth::now);
         final YearMonth fromMonth = Optional.ofNullable(from).map(YearMonth::parse)
                 .orElseGet(() -> toMonth.minusMonths(DEFAULT_MONTHS - 1L));

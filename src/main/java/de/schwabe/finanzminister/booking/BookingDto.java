@@ -4,11 +4,14 @@ import de.schwabe.finanzminister.category.Category;
 import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.util.Optional;
+import org.jetbrains.annotations.Nullable;
 
-public record BookingDto(Long id, Long accountId, String accountName, LocalDate bookingDate, LocalDate valueDate,
-        BigDecimal amount, String currency, String bookingText, String purpose, String counterpartyName,
-        String counterpartyIban, String creditorId, String mccCode, BookingStatus status, Long categoryId,
-        String categoryName, String categoryCode, String categoryColor, boolean categoryManual) {
+public record BookingDto(Long id, Long accountId, String accountName, LocalDate bookingDate,
+        @Nullable LocalDate valueDate, BigDecimal amount, String currency, @Nullable String bookingText,
+        @Nullable String purpose, @Nullable String counterpartyName, @Nullable String counterpartyIban,
+        @Nullable String creditorId, @Nullable String mccCode, BookingStatus status, @Nullable Long categoryId,
+        @Nullable String categoryName, @Nullable String categoryCode, @Nullable String categoryColor,
+        boolean categoryManual) {
 
     public static BookingDto from(final Booking booking) {
         final Optional<Category> category = booking.getCategory();

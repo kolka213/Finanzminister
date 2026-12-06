@@ -7,6 +7,7 @@ import jakarta.validation.constraints.Size;
 import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.util.Optional;
+import org.jetbrains.annotations.Nullable;
 
 /**
  * @param targetDate  optional date by which the goal should be reached
@@ -14,8 +15,8 @@ import java.util.Optional;
  * @param savedAmount manually tracked saved amount, defaults to 0
  */
 public record SaveSavingsGoalRequest(@NotBlank @Size(max = 100) String name,
-        @NotNull @DecimalMin("0.01") BigDecimal targetAmount, LocalDate targetDate, Long accountId,
-        @DecimalMin("0") BigDecimal savedAmount) {
+        @NotNull @DecimalMin("0.01") BigDecimal targetAmount, @Nullable LocalDate targetDate, @Nullable Long accountId,
+        @DecimalMin("0") @Nullable BigDecimal savedAmount) {
 
     public Optional<LocalDate> optionalTargetDate() {
         return Optional.ofNullable(this.targetDate);

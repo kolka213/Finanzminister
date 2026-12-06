@@ -2,9 +2,8 @@ import { CurrencyPipe, DatePipe } from '@angular/common';
 import { HttpErrorResponse } from '@angular/common/http';
 import { Component, OnInit, computed, inject, signal } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
-import { AccountService } from '../../api/account.service';
-import { Account, SaveSavingsGoalRequest, SavingsGoal } from '../../api/models';
-import { SavingsGoalService } from '../../api/savings-goal.service';
+import { AccountDto, SaveSavingsGoalRequest, SavingsGoalDto } from '../../api/models';
+import { AccountsService, SavingsGoalsService } from '../../api/services';
 import { I18n } from '../../i18n/i18n';
 import { TranslatePipe } from '../../i18n/translate.pipe';
 
@@ -15,16 +14,16 @@ import { TranslatePipe } from '../../i18n/translate.pipe';
   styleUrl: './savings-goals.scss',
 })
 export class SavingsGoalsPage implements OnInit {
-  private readonly savingsGoalService = inject(SavingsGoalService);
-  private readonly accountService = inject(AccountService);
+  private readonly savingsGoalService = inject(SavingsGoalsService);
+  private readonly accountService = inject(AccountsService);
   private readonly fb = inject(FormBuilder);
   private readonly i18n = inject(I18n);
 
-  protected readonly goals = signal<SavingsGoal[]>([]);
-  protected readonly accounts = signal<Account[]>([]);
+  protected readonly goals = signal<SavingsGoalDto[]>([]);
+  protected readonly accounts = signal<AccountDto[]>([]);
   protected readonly error = signal<string | null>(null);
   /** Goal being edited in the form, or null when the form creates a new goal. */
-  protected readonly editing = signal<SavingsGoal | null>(null);
+  protected readonly editing = signal<SavingsGoalDto | null>(null);
 
   protected readonly totalTarget = computed(() =>
     this.goals().reduce((sum, goal) => sum + goal.targetAmount, 0),
@@ -45,7 +44,7 @@ export class SavingsGoalsPage implements OnInit {
   });
 
   ngOnInit(): void {
-    this.accountService.list().subscribe((accounts) => this.accounts.set(accounts));
+    this.accountService.listAccounts().subscribe((accounts) => this.accounts.set(accounts));
     this.reload();
   }
 
@@ -65,8 +64,8 @@ export class SavingsGoalsPage implements OnInit {
     };
     const editing = this.editing();
     const save = editing
-      ? this.savingsGoalService.update(editing.id, request)
-      : this.savingsGoalService.create(request);
+      ? this.savingsGoalService.updateSavingsGoal({ id: editing.id, body: request })
+      : this.savingsGoalService.createSavingsGoal({ body: request });
     save.subscribe({
       next: () => {
         this.cancel();
@@ -77,7 +76,7 @@ export class SavingsGoalsPage implements OnInit {
     });
   }
 
-  protected edit(goal: SavingsGoal): void {
+  protected edit(goal: SavingsGoalDto): void {
     this.editing.set(goal);
     this.error.set(null);
     this.form.setValue({
@@ -102,22 +101,25 @@ export class SavingsGoalsPage implements OnInit {
   }
 
   /** Sets the manually saved amount of a goal without an account. */
-  protected updateSaved(goal: SavingsGoal, value: number): void {
+  protected updateSaved(goal: SavingsGoalDto, value: number): void {
     if (value >= 0 && value !== goal.savedAmount) {
       this.savingsGoalService
-        .update(goal.id, {
-          name: goal.name,
-          targetAmount: goal.targetAmount,
-          targetDate: goal.targetDate,
-          accountId: null,
-          savedAmount: value,
+        .updateSavingsGoal({
+          id: goal.id,
+          body: {
+            name: goal.name,
+            targetAmount: goal.targetAmount,
+            targetDate: goal.targetDate,
+            accountId: null,
+            savedAmount: value,
+          },
         })
         .subscribe(() => this.reload());
     }
   }
 
-  protected remove(goal: SavingsGoal): void {
-    this.savingsGoalService.delete(goal.id).subscribe(() => {
+  protected remove(goal: SavingsGoalDto): void {
+    this.savingsGoalService.deleteSavingsGoal({ id: goal.id }).subscribe(() => {
       if (this.editing()?.id === goal.id) {
         this.cancel();
       }
@@ -125,7 +127,7 @@ export class SavingsGoalsPage implements OnInit {
     });
   }
 
-  protected level(goal: SavingsGoal): 'done' | 'late' | 'ok' {
+  protected level(goal: SavingsGoalDto): 'done' | 'late' | 'ok' {
     if (goal.reached) {
       return 'done';
     }
@@ -133,7 +135,7 @@ export class SavingsGoalsPage implements OnInit {
   }
 
   private reload(): void {
-    this.savingsGoalService.list().subscribe({
+    this.savingsGoalService.listSavingsGoals().subscribe({
       next: (goals) => this.goals.set(goals),
       error: () => this.error.set(this.i18n.t('common.serverUnreachable')),
     });

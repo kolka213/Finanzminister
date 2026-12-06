@@ -11,10 +11,12 @@ import java.io.InputStream;
 import java.io.UncheckedIOException;
 import java.nio.file.Files;
 import java.util.Optional;
+import org.eclipse.microprofile.openapi.annotations.tags.Tag;
 import org.jboss.resteasy.reactive.RestForm;
 import org.jboss.resteasy.reactive.multipart.FileUpload;
 
 @Path("/accounts/{accountId}/import")
+@Tag(name = "Accounts")
 public class ImportResource {
 
     private final ImportService importService;
@@ -25,7 +27,7 @@ public class ImportResource {
 
     @POST
     @Consumes(MediaType.MULTIPART_FORM_DATA)
-    public ImportResult importFile(@PathParam("accountId") final long accountId,
+    public ImportResult importBookings(@PathParam("accountId") final long accountId,
             @RestForm("file") final FileUpload file) {
         final FileUpload upload = Optional.ofNullable(file)
                 .orElseThrow(() -> new ImportException(ErrorCode.IMPORT_NO_FILE));

@@ -8,15 +8,21 @@ import jakarta.ws.rs.POST;
 import jakarta.ws.rs.PUT;
 import jakarta.ws.rs.Path;
 import jakarta.ws.rs.PathParam;
-import jakarta.ws.rs.core.Response;
+import jakarta.ws.rs.core.MediaType;
 import java.net.URI;
 import java.util.List;
+import org.eclipse.microprofile.openapi.annotations.media.Content;
+import org.eclipse.microprofile.openapi.annotations.media.Schema;
+import org.eclipse.microprofile.openapi.annotations.responses.APIResponse;
+import org.eclipse.microprofile.openapi.annotations.tags.Tag;
+import org.jboss.resteasy.reactive.RestResponse;
 
 /**
  * User management, only for admins.
  */
 @Path("/users")
 @RolesAllowed(Role.ADMIN)
+@Tag(name = "Users")
 public class UserResource {
 
     private final UserService userService;
@@ -26,27 +32,30 @@ public class UserResource {
     }
 
     @GET
-    public List<UserDto> list() {
+    public List<UserDto> listUsers() {
         return this.userService.listAll();
     }
 
     @POST
-    public Response create(@Valid final CreateUserRequest request) {
+    @APIResponse(responseCode = "201", description = "Created",
+            content = @Content(mediaType = MediaType.APPLICATION_JSON,
+                    schema = @Schema(implementation = UserDto.class)))
+    public RestResponse<UserDto> createUser(@Valid final CreateUserRequest request) {
         final UserDto created = this.userService.create(request);
-        return Response.created(URI.create("/api/users/" + created.id())).entity(created).build();
+        return RestResponse.ResponseBuilder.<UserDto>created(URI.create("/api/users/" + created.id()))
+                .entity(created)
+                .build();
     }
 
     @PUT
     @Path("/{id}/password")
-    public Response setPassword(@PathParam("id") final long id, @Valid final SetPasswordRequest request) {
+    public void setUserPassword(@PathParam("id") final long id, @Valid final SetPasswordRequest request) {
         this.userService.setPassword(id, request);
-        return Response.noContent().build();
     }
 
     @DELETE
     @Path("/{id}")
-    public Response delete(@PathParam("id") final long id) {
+    public void deleteUser(@PathParam("id") final long id) {
         this.userService.delete(id);
-        return Response.noContent().build();
     }
 }

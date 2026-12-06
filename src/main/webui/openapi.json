@@ -1,0 +1,1992 @@
+{
+  "openapi" : "3.1.0",
+  "tags" : [ {
+    "name" : "Accounts"
+  }, {
+    "name" : "App Info"
+  }, {
+    "name" : "Bookings"
+  }, {
+    "name" : "Budgets"
+  }, {
+    "name" : "Categories"
+  }, {
+    "name" : "Contracts"
+  }, {
+    "name" : "Dashboard"
+  }, {
+    "name" : "Forecast"
+  }, {
+    "name" : "Me"
+  }, {
+    "name" : "Portfolio"
+  }, {
+    "name" : "Rules"
+  }, {
+    "name" : "Savings Goals"
+  }, {
+    "name" : "Users"
+  } ],
+  "components" : {
+    "schemas" : {
+      "AccountDto" : {
+        "type" : "object",
+        "properties" : {
+          "id" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "name" : {
+            "type" : "string"
+          },
+          "iban" : {
+            "type" : [ "string", "null" ]
+          },
+          "bankFormat" : {
+            "$ref" : "#/components/schemas/BankFormat"
+          },
+          "currency" : {
+            "type" : "string"
+          },
+          "createdAt" : {
+            "$ref" : "#/components/schemas/OffsetDateTime"
+          },
+          "balance" : {
+            "type" : [ "number", "null" ]
+          },
+          "balanceDate" : {
+            "anyOf" : [ {
+              "$ref" : "#/components/schemas/LocalDate"
+            }, {
+              "type" : "null"
+            } ]
+          }
+        },
+        "required" : [ "id", "name", "iban", "bankFormat", "currency", "createdAt", "balance", "balanceDate" ]
+      },
+      "AppInfo" : {
+        "type" : "object",
+        "properties" : {
+          "version" : {
+            "type" : "string"
+          }
+        },
+        "required" : [ "version" ]
+      },
+      "AssignCategoryRequest" : {
+        "type" : "object",
+        "properties" : {
+          "categoryId" : {
+            "type" : [ "integer", "null" ],
+            "format" : "int64"
+          },
+          "createRule" : {
+            "type" : "boolean"
+          }
+        }
+      },
+      "AssignCategoryResult" : {
+        "type" : "object",
+        "properties" : {
+          "booking" : {
+            "$ref" : "#/components/schemas/BookingDto"
+          },
+          "rule" : {
+            "anyOf" : [ {
+              "$ref" : "#/components/schemas/RuleDto"
+            }, {
+              "type" : "null"
+            } ]
+          },
+          "recategorized" : {
+            "type" : "integer",
+            "format" : "int32"
+          }
+        },
+        "required" : [ "booking", "rule", "recategorized" ]
+      },
+      "BalancePoint" : {
+        "type" : "object",
+        "properties" : {
+          "date" : {
+            "$ref" : "#/components/schemas/LocalDate"
+          },
+          "balance" : {
+            "type" : "number"
+          }
+        },
+        "required" : [ "date", "balance" ]
+      },
+      "BankFormat" : {
+        "type" : "string",
+        "enum" : [ "SPARKASSE_CSV_CAMT_V2", "TRADE_REPUBLIC_CSV", "VR_BANK_CSV", "MANUAL" ]
+      },
+      "BillingInterval" : {
+        "type" : "string",
+        "enum" : [ "WEEKLY", "MONTHLY", "QUARTERLY", "HALF_YEARLY", "YEARLY" ]
+      },
+      "BookingDto" : {
+        "type" : "object",
+        "properties" : {
+          "id" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "accountId" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "accountName" : {
+            "type" : "string"
+          },
+          "bookingDate" : {
+            "$ref" : "#/components/schemas/LocalDate"
+          },
+          "valueDate" : {
+            "anyOf" : [ {
+              "$ref" : "#/components/schemas/LocalDate"
+            }, {
+              "type" : "null"
+            } ]
+          },
+          "amount" : {
+            "type" : "number"
+          },
+          "currency" : {
+            "type" : "string"
+          },
+          "bookingText" : {
+            "type" : [ "string", "null" ]
+          },
+          "purpose" : {
+            "type" : [ "string", "null" ]
+          },
+          "counterpartyName" : {
+            "type" : [ "string", "null" ]
+          },
+          "counterpartyIban" : {
+            "type" : [ "string", "null" ]
+          },
+          "creditorId" : {
+            "type" : [ "string", "null" ]
+          },
+          "mccCode" : {
+            "type" : [ "string", "null" ]
+          },
+          "status" : {
+            "$ref" : "#/components/schemas/BookingStatus"
+          },
+          "categoryId" : {
+            "type" : [ "integer", "null" ],
+            "format" : "int64"
+          },
+          "categoryName" : {
+            "type" : [ "string", "null" ]
+          },
+          "categoryCode" : {
+            "type" : [ "string", "null" ]
+          },
+          "categoryColor" : {
+            "type" : [ "string", "null" ]
+          },
+          "categoryManual" : {
+            "type" : "boolean"
+          }
+        },
+        "required" : [ "id", "accountId", "accountName", "bookingDate", "valueDate", "amount", "currency", "bookingText", "purpose", "counterpartyName", "counterpartyIban", "creditorId", "mccCode", "status", "categoryId", "categoryName", "categoryCode", "categoryColor", "categoryManual" ]
+      },
+      "BookingPage" : {
+        "type" : "object",
+        "properties" : {
+          "items" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/BookingDto"
+            }
+          },
+          "totalCount" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "page" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "size" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "income" : {
+            "type" : "number"
+          },
+          "expenses" : {
+            "type" : "number"
+          }
+        },
+        "required" : [ "items", "totalCount", "page", "size", "income", "expenses" ]
+      },
+      "BookingStatus" : {
+        "type" : "string",
+        "enum" : [ "BOOKED", "PENDING" ]
+      },
+      "BudgetDto" : {
+        "type" : "object",
+        "properties" : {
+          "id" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "categoryId" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "categoryName" : {
+            "type" : "string"
+          },
+          "categoryCode" : {
+            "type" : [ "string", "null" ]
+          },
+          "categoryColor" : {
+            "type" : "string"
+          },
+          "monthlyLimit" : {
+            "type" : "number"
+          },
+          "spent" : {
+            "type" : "number"
+          },
+          "remaining" : {
+            "type" : "number"
+          },
+          "percent" : {
+            "type" : "integer",
+            "format" : "int32"
+          }
+        },
+        "required" : [ "id", "categoryId", "categoryName", "categoryCode", "categoryColor", "monthlyLimit", "spent", "remaining", "percent" ]
+      },
+      "BudgetOverview" : {
+        "type" : "object",
+        "properties" : {
+          "month" : {
+            "type" : "string"
+          },
+          "budgets" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/BudgetDto"
+            }
+          },
+          "totalLimit" : {
+            "type" : "number"
+          },
+          "totalSpent" : {
+            "type" : "number"
+          }
+        },
+        "required" : [ "month", "budgets", "totalLimit", "totalSpent" ]
+      },
+      "CategoryDto" : {
+        "type" : "object",
+        "properties" : {
+          "id" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "name" : {
+            "type" : "string"
+          },
+          "code" : {
+            "type" : [ "string", "null" ]
+          },
+          "kind" : {
+            "$ref" : "#/components/schemas/CategoryKind"
+          },
+          "parentId" : {
+            "type" : [ "integer", "null" ],
+            "format" : "int64"
+          },
+          "color" : {
+            "type" : "string"
+          }
+        },
+        "required" : [ "id", "name", "code", "kind", "parentId", "color" ]
+      },
+      "CategoryKind" : {
+        "type" : "string",
+        "enum" : [ "INCOME", "EXPENSE", "TRANSFER" ]
+      },
+      "CategorySpending" : {
+        "type" : "object",
+        "properties" : {
+          "categoryId" : {
+            "type" : [ "integer", "null" ],
+            "format" : "int64"
+          },
+          "name" : {
+            "type" : "string"
+          },
+          "code" : {
+            "type" : [ "string", "null" ]
+          },
+          "color" : {
+            "type" : "string"
+          },
+          "amount" : {
+            "type" : "number"
+          }
+        },
+        "required" : [ "categoryId", "name", "code", "color", "amount" ]
+      },
+      "ChangePasswordRequest" : {
+        "type" : "object",
+        "required" : [ "currentPassword", "newPassword" ],
+        "properties" : {
+          "currentPassword" : {
+            "type" : "string",
+            "pattern" : "\\S"
+          },
+          "newPassword" : {
+            "type" : "string",
+            "pattern" : "\\S",
+            "minLength" : 8,
+            "maxLength" : 72
+          }
+        }
+      },
+      "ContractDto" : {
+        "type" : "object",
+        "properties" : {
+          "id" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "name" : {
+            "type" : "string"
+          },
+          "categoryId" : {
+            "type" : [ "integer", "null" ],
+            "format" : "int64"
+          },
+          "categoryName" : {
+            "type" : [ "string", "null" ]
+          },
+          "categoryCode" : {
+            "type" : [ "string", "null" ]
+          },
+          "categoryColor" : {
+            "type" : [ "string", "null" ]
+          },
+          "interval" : {
+            "$ref" : "#/components/schemas/BillingInterval"
+          },
+          "expectedAmount" : {
+            "type" : "number"
+          },
+          "monthlyCost" : {
+            "type" : "number"
+          },
+          "firstSeen" : {
+            "anyOf" : [ {
+              "$ref" : "#/components/schemas/LocalDate"
+            }, {
+              "type" : "null"
+            } ]
+          },
+          "lastSeen" : {
+            "anyOf" : [ {
+              "$ref" : "#/components/schemas/LocalDate"
+            }, {
+              "type" : "null"
+            } ]
+          },
+          "nextDue" : {
+            "anyOf" : [ {
+              "$ref" : "#/components/schemas/LocalDate"
+            }, {
+              "type" : "null"
+            } ]
+          },
+          "active" : {
+            "type" : "boolean"
+          },
+          "ignored" : {
+            "type" : "boolean"
+          },
+          "bookingCount" : {
+            "type" : "integer",
+            "format" : "int64"
+          }
+        },
+        "required" : [ "id", "name", "categoryId", "categoryName", "categoryCode", "categoryColor", "interval", "expectedAmount", "monthlyCost", "firstSeen", "lastSeen", "nextDue", "active", "ignored", "bookingCount" ]
+      },
+      "ContractOverview" : {
+        "type" : "object",
+        "properties" : {
+          "contracts" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/ContractDto"
+            }
+          },
+          "monthlyFixedCosts" : {
+            "type" : "number"
+          }
+        },
+        "required" : [ "contracts", "monthlyFixedCosts" ]
+      },
+      "CreateAccountRequest" : {
+        "type" : "object",
+        "required" : [ "name", "bankFormat" ],
+        "properties" : {
+          "name" : {
+            "type" : "string",
+            "pattern" : "\\S",
+            "maxLength" : 120
+          },
+          "iban" : {
+            "type" : [ "string", "null" ],
+            "pattern" : "^[A-Za-z]{2}[0-9]{2}[A-Za-z0-9 ]{11,40}$"
+          },
+          "bankFormat" : {
+            "$ref" : "#/components/schemas/BankFormat"
+          }
+        }
+      },
+      "CreateUserRequest" : {
+        "type" : "object",
+        "required" : [ "username", "password" ],
+        "properties" : {
+          "username" : {
+            "type" : "string",
+            "pattern" : "^[A-Za-z0-9._@-]+$",
+            "maxLength" : 60
+          },
+          "password" : {
+            "type" : "string",
+            "pattern" : "\\S",
+            "minLength" : 8,
+            "maxLength" : 72
+          },
+          "admin" : {
+            "type" : "boolean"
+          }
+        }
+      },
+      "Dashboard" : {
+        "type" : "object",
+        "properties" : {
+          "from" : {
+            "$ref" : "#/components/schemas/LocalDate"
+          },
+          "to" : {
+            "$ref" : "#/components/schemas/LocalDate"
+          },
+          "income" : {
+            "type" : "number"
+          },
+          "expenses" : {
+            "type" : "number"
+          },
+          "savingsRate" : {
+            "type" : [ "integer", "null" ],
+            "format" : "int32"
+          },
+          "monthlyFixedCosts" : {
+            "type" : "number"
+          },
+          "uncategorizedCount" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "months" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/MonthlyCashflow"
+            }
+          },
+          "categories" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/CategorySpending"
+            }
+          },
+          "balances" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/BalancePoint"
+            }
+          }
+        },
+        "required" : [ "from", "to", "income", "expenses", "savingsRate", "monthlyFixedCosts", "uncategorizedCount", "months", "categories", "balances" ]
+      },
+      "Forecast" : {
+        "type" : "object",
+        "properties" : {
+          "available" : {
+            "type" : "boolean"
+          },
+          "today" : {
+            "$ref" : "#/components/schemas/LocalDate"
+          },
+          "until" : {
+            "$ref" : "#/components/schemas/LocalDate"
+          },
+          "balance" : {
+            "type" : "number"
+          },
+          "endOfMonth" : {
+            "type" : "number"
+          },
+          "endBalance" : {
+            "type" : "number"
+          },
+          "lowest" : {
+            "$ref" : "#/components/schemas/ForecastPoint"
+          },
+          "variableMonthly" : {
+            "type" : "number"
+          },
+          "incomeMonthly" : {
+            "type" : "number"
+          },
+          "fixedCostsMonthly" : {
+            "type" : "number"
+          },
+          "points" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/ForecastPoint"
+            }
+          },
+          "monthEnds" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/ForecastPoint"
+            }
+          },
+          "entries" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/ForecastEntry"
+            }
+          }
+        },
+        "required" : [ "available", "today", "until", "balance", "endOfMonth", "endBalance", "lowest", "variableMonthly", "incomeMonthly", "fixedCostsMonthly", "points", "monthEnds", "entries" ]
+      },
+      "ForecastEntry" : {
+        "type" : "object",
+        "properties" : {
+          "date" : {
+            "$ref" : "#/components/schemas/LocalDate"
+          },
+          "name" : {
+            "type" : "string"
+          },
+          "kind" : {
+            "$ref" : "#/components/schemas/ForecastEntryKind"
+          },
+          "amount" : {
+            "type" : "number"
+          }
+        },
+        "required" : [ "date", "name", "kind", "amount" ]
+      },
+      "ForecastEntryKind" : {
+        "type" : "string",
+        "enum" : [ "CONTRACT", "INCOME" ]
+      },
+      "ForecastPoint" : {
+        "type" : "object",
+        "properties" : {
+          "date" : {
+            "$ref" : "#/components/schemas/LocalDate"
+          },
+          "balance" : {
+            "type" : "number"
+          }
+        },
+        "required" : [ "date", "balance" ]
+      },
+      "Holding" : {
+        "type" : "object",
+        "properties" : {
+          "isin" : {
+            "type" : "string"
+          },
+          "name" : {
+            "type" : "string"
+          },
+          "quantity" : {
+            "type" : "number"
+          },
+          "netInvested" : {
+            "type" : "number"
+          },
+          "price" : {
+            "type" : "number"
+          },
+          "priceDate" : {
+            "$ref" : "#/components/schemas/LocalDate"
+          },
+          "priceSource" : {
+            "$ref" : "#/components/schemas/PriceSource"
+          },
+          "value" : {
+            "type" : "number"
+          },
+          "gain" : {
+            "type" : "number"
+          }
+        },
+        "required" : [ "isin", "name", "quantity", "netInvested", "price", "priceDate", "priceSource", "value", "gain" ]
+      },
+      "ImportResult" : {
+        "type" : "object",
+        "properties" : {
+          "total" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "imported" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "duplicates" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "pendingReplaced" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "uncategorized" : {
+            "type" : "integer",
+            "format" : "int32"
+          }
+        },
+        "required" : [ "total", "imported", "duplicates", "pendingReplaced", "uncategorized" ]
+      },
+      "LocalDate" : {
+        "type" : "string",
+        "format" : "date",
+        "examples" : [ "2022-03-10" ]
+      },
+      "MatchType" : {
+        "type" : "string",
+        "enum" : [ "EQUALS", "CONTAINS", "REGEX" ]
+      },
+      "MonthlyCashflow" : {
+        "type" : "object",
+        "properties" : {
+          "month" : {
+            "type" : "string"
+          },
+          "income" : {
+            "type" : "number"
+          },
+          "expenses" : {
+            "type" : "number"
+          },
+          "net" : {
+            "type" : "number"
+          }
+        },
+        "required" : [ "month", "income", "expenses", "net" ]
+      },
+      "NetWorthPoint" : {
+        "type" : "object",
+        "properties" : {
+          "date" : {
+            "$ref" : "#/components/schemas/LocalDate"
+          },
+          "cash" : {
+            "type" : "number"
+          },
+          "securities" : {
+            "type" : "number"
+          },
+          "total" : {
+            "type" : "number"
+          }
+        },
+        "required" : [ "date", "cash", "securities", "total" ]
+      },
+      "OffsetDateTime" : {
+        "type" : "string",
+        "format" : "date-time",
+        "examples" : [ "2022-03-10T12:15:50-04:00" ]
+      },
+      "Portfolio" : {
+        "type" : "object",
+        "properties" : {
+          "holdings" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/Holding"
+            }
+          },
+          "value" : {
+            "type" : "number"
+          },
+          "netInvested" : {
+            "type" : "number"
+          },
+          "gain" : {
+            "type" : "number"
+          }
+        },
+        "required" : [ "holdings", "value", "netInvested", "gain" ]
+      },
+      "PriceSource" : {
+        "type" : "string",
+        "enum" : [ "TRADE", "MANUAL" ]
+      },
+      "RuleDto" : {
+        "type" : "object",
+        "properties" : {
+          "id" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "categoryId" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "categoryName" : {
+            "type" : "string"
+          },
+          "categoryCode" : {
+            "type" : [ "string", "null" ]
+          },
+          "field" : {
+            "$ref" : "#/components/schemas/RuleField"
+          },
+          "matchType" : {
+            "$ref" : "#/components/schemas/MatchType"
+          },
+          "pattern" : {
+            "type" : "string"
+          },
+          "priority" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "shared" : {
+            "type" : "boolean"
+          }
+        },
+        "required" : [ "id", "categoryId", "categoryName", "categoryCode", "field", "matchType", "pattern", "priority", "shared" ]
+      },
+      "RuleField" : {
+        "type" : "string",
+        "enum" : [ "COUNTERPARTY_NAME", "COUNTERPARTY_IBAN", "PURPOSE", "BOOKING_TEXT", "CREDITOR_ID", "MCC_CODE" ]
+      },
+      "SaveBudgetRequest" : {
+        "type" : "object",
+        "required" : [ "categoryId", "monthlyLimit" ],
+        "properties" : {
+          "categoryId" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "monthlyLimit" : {
+            "type" : "number",
+            "minimum" : 0.01
+          }
+        }
+      },
+      "SavePriceRequest" : {
+        "type" : "object",
+        "required" : [ "price" ],
+        "properties" : {
+          "price" : {
+            "type" : "number",
+            "exclusiveMinimum" : 0
+          },
+          "date" : {
+            "anyOf" : [ {
+              "$ref" : "#/components/schemas/LocalDate"
+            }, {
+              "type" : "null"
+            } ]
+          }
+        }
+      },
+      "SaveSavingsGoalRequest" : {
+        "type" : "object",
+        "required" : [ "name", "targetAmount" ],
+        "properties" : {
+          "name" : {
+            "type" : "string",
+            "pattern" : "\\S",
+            "maxLength" : 100
+          },
+          "targetAmount" : {
+            "type" : "number",
+            "minimum" : 0.01
+          },
+          "targetDate" : {
+            "anyOf" : [ {
+              "$ref" : "#/components/schemas/LocalDate"
+            }, {
+              "type" : "null"
+            } ]
+          },
+          "accountId" : {
+            "type" : [ "integer", "null" ],
+            "format" : "int64"
+          },
+          "savedAmount" : {
+            "type" : [ "number", "null" ],
+            "minimum" : 0
+          }
+        }
+      },
+      "SavedBudget" : {
+        "type" : "object",
+        "properties" : {
+          "id" : {
+            "type" : "integer",
+            "format" : "int64"
+          }
+        },
+        "required" : [ "id" ]
+      },
+      "SavingsGoalDto" : {
+        "type" : "object",
+        "properties" : {
+          "id" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "name" : {
+            "type" : "string"
+          },
+          "targetAmount" : {
+            "type" : "number"
+          },
+          "targetDate" : {
+            "anyOf" : [ {
+              "$ref" : "#/components/schemas/LocalDate"
+            }, {
+              "type" : "null"
+            } ]
+          },
+          "accountId" : {
+            "type" : [ "integer", "null" ],
+            "format" : "int64"
+          },
+          "accountName" : {
+            "type" : [ "string", "null" ]
+          },
+          "savedAmount" : {
+            "type" : "number"
+          },
+          "currentAmount" : {
+            "type" : "number"
+          },
+          "remaining" : {
+            "type" : "number"
+          },
+          "percent" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "monthlyRate" : {
+            "type" : [ "number", "null" ]
+          },
+          "reached" : {
+            "type" : "boolean"
+          },
+          "overdue" : {
+            "type" : "boolean"
+          }
+        },
+        "required" : [ "id", "name", "targetAmount", "targetDate", "accountId", "accountName", "savedAmount", "currentAmount", "remaining", "percent", "monthlyRate", "reached", "overdue" ]
+      },
+      "SetPasswordRequest" : {
+        "type" : "object",
+        "required" : [ "password" ],
+        "properties" : {
+          "password" : {
+            "type" : "string",
+            "pattern" : "\\S",
+            "minLength" : 8,
+            "maxLength" : 72
+          }
+        }
+      },
+      "UpdateBalanceRequest" : {
+        "type" : "object",
+        "required" : [ "balance" ],
+        "properties" : {
+          "balance" : {
+            "type" : "number"
+          },
+          "balanceDate" : {
+            "anyOf" : [ {
+              "$ref" : "#/components/schemas/LocalDate"
+            }, {
+              "type" : "null"
+            } ]
+          }
+        }
+      },
+      "UpdateContractRequest" : {
+        "type" : "object",
+        "properties" : {
+          "name" : {
+            "type" : [ "string", "null" ],
+            "minLength" : 1,
+            "maxLength" : 120
+          },
+          "ignored" : {
+            "type" : [ "boolean", "null" ]
+          }
+        }
+      },
+      "UserDto" : {
+        "type" : "object",
+        "properties" : {
+          "id" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "username" : {
+            "type" : "string"
+          },
+          "admin" : {
+            "type" : "boolean"
+          },
+          "createdAt" : {
+            "$ref" : "#/components/schemas/OffsetDateTime"
+          }
+        },
+        "required" : [ "id", "username", "admin", "createdAt" ]
+      }
+    },
+    "securitySchemes" : {
+      "SecurityScheme" : {
+        "type" : "http",
+        "scheme" : "basic",
+        "description" : "Authentication"
+      }
+    }
+  },
+  "paths" : {
+    "/api/accounts" : {
+      "get" : {
+        "operationId" : "listAccounts",
+        "tags" : [ "Accounts" ],
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "type" : "array",
+                  "items" : {
+                    "$ref" : "#/components/schemas/AccountDto"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "summary" : "List Accounts"
+      },
+      "post" : {
+        "operationId" : "createAccount",
+        "tags" : [ "Accounts" ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/CreateAccountRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "201" : {
+            "description" : "Created",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/AccountDto"
+                }
+              }
+            }
+          },
+          "400" : {
+            "description" : "Bad Request"
+          }
+        },
+        "summary" : "Create Account"
+      }
+    },
+    "/api/accounts/{accountId}/import" : {
+      "post" : {
+        "operationId" : "importBookings",
+        "tags" : [ "Accounts" ],
+        "parameters" : [ {
+          "name" : "accountId",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int64"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "multipart/form-data" : {
+              "schema" : {
+                "type" : "object",
+                "properties" : {
+                  "file" : {
+                    "type" : "string",
+                    "format" : "binary"
+                  }
+                }
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ImportResult"
+                }
+              }
+            }
+          }
+        },
+        "summary" : "Import Bookings"
+      }
+    },
+    "/api/accounts/{id}" : {
+      "get" : {
+        "operationId" : "getAccount",
+        "tags" : [ "Accounts" ],
+        "parameters" : [ {
+          "name" : "id",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int64"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/AccountDto"
+                }
+              }
+            }
+          }
+        },
+        "summary" : "Get Account"
+      },
+      "delete" : {
+        "operationId" : "deleteAccount",
+        "tags" : [ "Accounts" ],
+        "parameters" : [ {
+          "name" : "id",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int64"
+          }
+        } ],
+        "responses" : {
+          "204" : {
+            "description" : "No Content"
+          }
+        },
+        "summary" : "Delete Account"
+      }
+    },
+    "/api/accounts/{id}/balance" : {
+      "put" : {
+        "operationId" : "updateAccountBalance",
+        "tags" : [ "Accounts" ],
+        "parameters" : [ {
+          "name" : "id",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int64"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/UpdateBalanceRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/AccountDto"
+                }
+              }
+            }
+          },
+          "400" : {
+            "description" : "Bad Request"
+          }
+        },
+        "summary" : "Update Account Balance"
+      }
+    },
+    "/api/bookings" : {
+      "get" : {
+        "operationId" : "searchBookings",
+        "tags" : [ "Bookings" ],
+        "parameters" : [ {
+          "name" : "accountId",
+          "in" : "query",
+          "schema" : {
+            "type" : "integer",
+            "format" : "int64"
+          }
+        }, {
+          "name" : "categoryId",
+          "in" : "query",
+          "schema" : {
+            "type" : "integer",
+            "format" : "int64"
+          }
+        }, {
+          "name" : "contractId",
+          "in" : "query",
+          "schema" : {
+            "type" : "integer",
+            "format" : "int64"
+          }
+        }, {
+          "name" : "from",
+          "in" : "query",
+          "schema" : {
+            "$ref" : "#/components/schemas/LocalDate"
+          }
+        }, {
+          "name" : "page",
+          "in" : "query",
+          "schema" : {
+            "type" : "integer",
+            "format" : "int32",
+            "default" : 0
+          }
+        }, {
+          "name" : "search",
+          "in" : "query",
+          "schema" : {
+            "type" : "string"
+          }
+        }, {
+          "name" : "size",
+          "in" : "query",
+          "schema" : {
+            "type" : "integer",
+            "format" : "int32",
+            "default" : 50
+          }
+        }, {
+          "name" : "to",
+          "in" : "query",
+          "schema" : {
+            "$ref" : "#/components/schemas/LocalDate"
+          }
+        }, {
+          "name" : "uncategorized",
+          "in" : "query",
+          "schema" : {
+            "type" : "boolean",
+            "default" : false
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/BookingPage"
+                }
+              }
+            }
+          }
+        },
+        "summary" : "Search Bookings"
+      }
+    },
+    "/api/bookings/{id}/category" : {
+      "put" : {
+        "operationId" : "assignBookingCategory",
+        "tags" : [ "Bookings" ],
+        "parameters" : [ {
+          "name" : "id",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int64"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/AssignCategoryRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/AssignCategoryResult"
+                }
+              }
+            }
+          },
+          "400" : {
+            "description" : "Bad Request"
+          }
+        },
+        "summary" : "Assign Booking Category"
+      }
+    },
+    "/api/budgets" : {
+      "post" : {
+        "operationId" : "saveBudget",
+        "tags" : [ "Budgets" ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/SaveBudgetRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/SavedBudget"
+                }
+              }
+            }
+          },
+          "400" : {
+            "description" : "Bad Request"
+          }
+        },
+        "summary" : "Save Budget"
+      },
+      "get" : {
+        "operationId" : "getBudgetOverview",
+        "tags" : [ "Budgets" ],
+        "parameters" : [ {
+          "name" : "month",
+          "in" : "query",
+          "schema" : {
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/BudgetOverview"
+                }
+              }
+            }
+          }
+        },
+        "summary" : "Get Budget Overview"
+      }
+    },
+    "/api/budgets/{id}" : {
+      "delete" : {
+        "operationId" : "deleteBudget",
+        "tags" : [ "Budgets" ],
+        "parameters" : [ {
+          "name" : "id",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int64"
+          }
+        } ],
+        "responses" : {
+          "204" : {
+            "description" : "No Content"
+          }
+        },
+        "summary" : "Delete Budget"
+      }
+    },
+    "/api/categories" : {
+      "get" : {
+        "operationId" : "listCategories",
+        "tags" : [ "Categories" ],
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "type" : "array",
+                  "items" : {
+                    "$ref" : "#/components/schemas/CategoryDto"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "summary" : "List Categories"
+      }
+    },
+    "/api/contracts" : {
+      "get" : {
+        "operationId" : "getContractOverview",
+        "tags" : [ "Contracts" ],
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ContractOverview"
+                }
+              }
+            }
+          }
+        },
+        "summary" : "Get Contract Overview"
+      }
+    },
+    "/api/contracts/detect" : {
+      "post" : {
+        "operationId" : "detectContracts",
+        "tags" : [ "Contracts" ],
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ContractOverview"
+                }
+              }
+            }
+          }
+        },
+        "summary" : "Detect Contracts"
+      }
+    },
+    "/api/contracts/{id}" : {
+      "patch" : {
+        "operationId" : "updateContract",
+        "tags" : [ "Contracts" ],
+        "parameters" : [ {
+          "name" : "id",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int64"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/UpdateContractRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ContractDto"
+                }
+              }
+            }
+          }
+        },
+        "summary" : "Update Contract"
+      }
+    },
+    "/api/dashboard" : {
+      "get" : {
+        "operationId" : "getDashboard",
+        "tags" : [ "Dashboard" ],
+        "parameters" : [ {
+          "name" : "from",
+          "in" : "query",
+          "schema" : {
+            "type" : "string"
+          }
+        }, {
+          "name" : "to",
+          "in" : "query",
+          "schema" : {
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/Dashboard"
+                }
+              }
+            }
+          }
+        },
+        "summary" : "Get Dashboard"
+      }
+    },
+    "/api/forecast" : {
+      "get" : {
+        "operationId" : "getForecast",
+        "tags" : [ "Forecast" ],
+        "parameters" : [ {
+          "name" : "months",
+          "in" : "query",
+          "schema" : {
+            "type" : "integer",
+            "format" : "int32",
+            "default" : 3
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/Forecast"
+                }
+              }
+            }
+          }
+        },
+        "summary" : "Get Forecast"
+      }
+    },
+    "/api/info" : {
+      "get" : {
+        "operationId" : "getAppInfo",
+        "tags" : [ "App Info" ],
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/AppInfo"
+                }
+              }
+            }
+          }
+        },
+        "summary" : "Get App Info"
+      }
+    },
+    "/api/me" : {
+      "get" : {
+        "operationId" : "getMe",
+        "tags" : [ "Me" ],
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/UserDto"
+                }
+              }
+            }
+          },
+          "401" : {
+            "description" : "Not Authorized"
+          },
+          "403" : {
+            "description" : "Not Allowed"
+          }
+        },
+        "summary" : "Get Me",
+        "security" : [ {
+          "SecurityScheme" : [ ]
+        } ]
+      }
+    },
+    "/api/me/password" : {
+      "put" : {
+        "operationId" : "changeOwnPassword",
+        "tags" : [ "Me" ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/ChangePasswordRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "204" : {
+            "description" : "No Content"
+          },
+          "401" : {
+            "description" : "Not Authorized"
+          },
+          "403" : {
+            "description" : "Not Allowed"
+          },
+          "400" : {
+            "description" : "Bad Request"
+          }
+        },
+        "summary" : "Change Own Password",
+        "security" : [ {
+          "SecurityScheme" : [ ]
+        } ]
+      }
+    },
+    "/api/portfolio" : {
+      "get" : {
+        "operationId" : "getPortfolio",
+        "tags" : [ "Portfolio" ],
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/Portfolio"
+                }
+              }
+            }
+          }
+        },
+        "summary" : "Get Portfolio"
+      }
+    },
+    "/api/portfolio/net-worth" : {
+      "get" : {
+        "operationId" : "getNetWorth",
+        "tags" : [ "Portfolio" ],
+        "parameters" : [ {
+          "name" : "from",
+          "in" : "query",
+          "schema" : {
+            "type" : "string"
+          }
+        }, {
+          "name" : "to",
+          "in" : "query",
+          "schema" : {
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "type" : "array",
+                  "items" : {
+                    "$ref" : "#/components/schemas/NetWorthPoint"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "summary" : "Get Net Worth"
+      }
+    },
+    "/api/portfolio/prices/{isin}" : {
+      "put" : {
+        "operationId" : "savePrice",
+        "tags" : [ "Portfolio" ],
+        "parameters" : [ {
+          "name" : "isin",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "pattern" : "[A-Z]{2}[A-Z0-9]{9}[0-9]"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/SavePriceRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "204" : {
+            "description" : "No Content"
+          },
+          "400" : {
+            "description" : "Bad Request"
+          }
+        },
+        "summary" : "Save Price"
+      }
+    },
+    "/api/rules" : {
+      "get" : {
+        "operationId" : "listRules",
+        "tags" : [ "Rules" ],
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "type" : "array",
+                  "items" : {
+                    "$ref" : "#/components/schemas/RuleDto"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "summary" : "List Rules"
+      }
+    },
+    "/api/rules/{id}" : {
+      "delete" : {
+        "operationId" : "deleteRule",
+        "tags" : [ "Rules" ],
+        "parameters" : [ {
+          "name" : "id",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int64"
+          }
+        } ],
+        "responses" : {
+          "204" : {
+            "description" : "No Content"
+          }
+        },
+        "summary" : "Delete Rule"
+      }
+    },
+    "/api/savings-goals" : {
+      "get" : {
+        "operationId" : "listSavingsGoals",
+        "tags" : [ "Savings Goals" ],
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "type" : "array",
+                  "items" : {
+                    "$ref" : "#/components/schemas/SavingsGoalDto"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "summary" : "List Savings Goals"
+      },
+      "post" : {
+        "operationId" : "createSavingsGoal",
+        "tags" : [ "Savings Goals" ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/SaveSavingsGoalRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "201" : {
+            "description" : "Created",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/SavingsGoalDto"
+                }
+              }
+            }
+          },
+          "400" : {
+            "description" : "Bad Request"
+          }
+        },
+        "summary" : "Create Savings Goal"
+      }
+    },
+    "/api/savings-goals/{id}" : {
+      "put" : {
+        "operationId" : "updateSavingsGoal",
+        "tags" : [ "Savings Goals" ],
+        "parameters" : [ {
+          "name" : "id",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int64"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/SaveSavingsGoalRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/SavingsGoalDto"
+                }
+              }
+            }
+          },
+          "400" : {
+            "description" : "Bad Request"
+          }
+        },
+        "summary" : "Update Savings Goal"
+      },
+      "delete" : {
+        "operationId" : "deleteSavingsGoal",
+        "tags" : [ "Savings Goals" ],
+        "parameters" : [ {
+          "name" : "id",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int64"
+          }
+        } ],
+        "responses" : {
+          "204" : {
+            "description" : "No Content"
+          }
+        },
+        "summary" : "Delete Savings Goal"
+      }
+    },
+    "/api/users" : {
+      "get" : {
+        "operationId" : "listUsers",
+        "tags" : [ "Users" ],
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "type" : "array",
+                  "items" : {
+                    "$ref" : "#/components/schemas/UserDto"
+                  }
+                }
+              }
+            }
+          },
+          "401" : {
+            "description" : "Not Authorized"
+          },
+          "403" : {
+            "description" : "Not Allowed"
+          }
+        },
+        "summary" : "List Users",
+        "security" : [ {
+          "SecurityScheme" : [ "admin" ]
+        } ]
+      },
+      "post" : {
+        "operationId" : "createUser",
+        "tags" : [ "Users" ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/CreateUserRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "201" : {
+            "description" : "Created",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/UserDto"
+                }
+              }
+            }
+          },
+          "401" : {
+            "description" : "Not Authorized"
+          },
+          "403" : {
+            "description" : "Not Allowed"
+          },
+          "400" : {
+            "description" : "Bad Request"
+          }
+        },
+        "summary" : "Create User",
+        "security" : [ {
+          "SecurityScheme" : [ "admin" ]
+        } ]
+      }
+    },
+    "/api/users/{id}" : {
+      "delete" : {
+        "operationId" : "deleteUser",
+        "tags" : [ "Users" ],
+        "parameters" : [ {
+          "name" : "id",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int64"
+          }
+        } ],
+        "responses" : {
+          "204" : {
+            "description" : "No Content"
+          },
+          "401" : {
+            "description" : "Not Authorized"
+          },
+          "403" : {
+            "description" : "Not Allowed"
+          }
+        },
+        "summary" : "Delete User",
+        "security" : [ {
+          "SecurityScheme" : [ "admin" ]
+        } ]
+      }
+    },
+    "/api/users/{id}/password" : {
+      "put" : {
+        "operationId" : "setUserPassword",
+        "tags" : [ "Users" ],
+        "parameters" : [ {
+          "name" : "id",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int64"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/SetPasswordRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "204" : {
+            "description" : "No Content"
+          },
+          "401" : {
+            "description" : "Not Authorized"
+          },
+          "403" : {
+            "description" : "Not Allowed"
+          },
+          "400" : {
+            "description" : "Bad Request"
+          }
+        },
+        "summary" : "Set User Password",
+        "security" : [ {
+          "SecurityScheme" : [ "admin" ]
+        } ]
+      }
+    }
+  },
+  "info" : {
+    "title" : "Finanzminister API",
+    "version" : "1.0"
+  }
+}

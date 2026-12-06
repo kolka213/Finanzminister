@@ -1,6 +1,8 @@
 package de.schwabe.finanzminister.rule;
 
-public record RuleDto(Long id, Long categoryId, String categoryName, String categoryCode,
+import org.jetbrains.annotations.Nullable;
+
+public record RuleDto(Long id, Long categoryId, String categoryName, @Nullable String categoryCode,
         RuleField field, MatchType matchType,
         String pattern, int priority, boolean shared) {
 

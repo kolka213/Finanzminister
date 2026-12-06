@@ -2,8 +2,9 @@ import { DatePipe } from '@angular/common';
 import { HttpErrorResponse } from '@angular/common/http';
 import { Component, OnInit, inject, signal } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
-import { User } from '../../api/models';
-import { UserService } from '../../api/user.service';
+import { UserDto } from '../../api/models';
+import { MeService, UsersService } from '../../api/services';
+import { Session } from '../../core/session';
 import { I18n } from '../../i18n/i18n';
 import { TranslatePipe } from '../../i18n/translate.pipe';
 
@@ -20,12 +21,14 @@ const MIN_PASSWORD_LENGTH = 8;
   styleUrl: './profile.scss',
 })
 export class ProfilePage implements OnInit {
-  protected readonly userService = inject(UserService);
+  protected readonly session = inject(Session);
+  private readonly meService = inject(MeService);
+  private readonly usersService = inject(UsersService);
   private readonly fb = inject(FormBuilder);
   private readonly i18n = inject(I18n);
 
   protected readonly minLength = MIN_PASSWORD_LENGTH;
-  protected readonly users = signal<User[]>([]);
+  protected readonly users = signal<UserDto[]>([]);
   protected readonly passwordMessage = signal<{ text: string; error: boolean } | null>(null);
   protected readonly usersMessage = signal<{ text: string; error: boolean } | null>(null);
   /** User whose password the admin is resetting. */
@@ -51,10 +54,10 @@ export class ProfilePage implements OnInit {
   });
 
   ngOnInit(): void {
-    if (this.userService.me()) {
+    if (this.session.user()) {
       this.reloadUsers();
     } else {
-      this.userService.loadMe().subscribe(() => this.reloadUsers());
+      this.session.loadUser().subscribe(() => this.reloadUsers());
     }
   }
 
@@ -68,7 +71,8 @@ export class ProfilePage implements OnInit {
       });
       return;
     }
-    this.userService.changeOwnPassword(value.currentPassword, value.newPassword).subscribe({
+    const request = { currentPassword: value.currentPassword, newPassword: value.newPassword };
+    this.meService.changeOwnPassword({ body: request }).subscribe({
       next: () => {
         this.passwordForm.reset();
         this.passwordMessage.set({ text: this.i18n.t('profile.passwordChanged'), error: false });
@@ -90,7 +94,7 @@ export class ProfilePage implements OnInit {
       });
       return;
     }
-    this.userService.create(this.userForm.getRawValue()).subscribe({
+    this.usersService.createUser({ body: this.userForm.getRawValue() }).subscribe({
       next: (user) => {
         this.userForm.reset();
         this.usersMessage.set({
@@ -103,12 +107,12 @@ export class ProfilePage implements OnInit {
     });
   }
 
-  protected startReset(user: User): void {
+  protected startReset(user: UserDto): void {
     this.resetForm.reset();
     this.resetting.set(this.resetting() === user.id ? null : user.id);
   }
 
-  protected resetPassword(user: User): void {
+  protected resetPassword(user: UserDto): void {
     if (this.resetForm.invalid) {
       this.usersMessage.set({
         text: this.i18n.t('profile.passwordTooShort', { min: MIN_PASSWORD_LENGTH }),
@@ -116,7 +120,8 @@ export class ProfilePage implements OnInit {
       });
       return;
     }
-    this.userService.setPassword(user.id, this.resetForm.getRawValue().password).subscribe({
+    const request = { password: this.resetForm.getRawValue().password };
+    this.usersService.setUserPassword({ id: user.id, body: request }).subscribe({
       next: () => {
         this.resetting.set(null);
         this.usersMessage.set({
@@ -128,8 +133,8 @@ export class ProfilePage implements OnInit {
     });
   }
 
-  protected remove(user: User): void {
-    this.userService.delete(user.id).subscribe({
+  protected remove(user: UserDto): void {
+    this.usersService.deleteUser({ id: user.id }).subscribe({
       next: () => {
         this.usersMessage.set({
           text: this.i18n.t('profile.userDeleted', { name: user.username }),
@@ -142,8 +147,8 @@ export class ProfilePage implements OnInit {
   }
 
   private reloadUsers(): void {
-    if (this.userService.me()?.admin) {
-      this.userService.list().subscribe((users) => this.users.set(users));
+    if (this.session.user()?.admin) {
+      this.usersService.listUsers().subscribe((users) => this.users.set(users));
     }
   }
 
