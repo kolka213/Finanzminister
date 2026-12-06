@@ -1,5 +1,0 @@
-"Auftragskonto";"Buchungstag";"Valutadatum";"Buchungstext";"Verwendungszweck";"Glaeubiger ID";"Mandatsreferenz";"Kundenreferenz (End-to-End)";"Sammlerreferenz";"Lastschrift Ursprungsbetrag";"Auslagenersatz Ruecklastschrift";"Beguenstigter/Zahlungspflichtiger";"Kontonummer/IBAN";"BIC (SWIFT-Code)";"Betrag";"Waehrung";"Info"
-"DE11100000000000000001";"01.12.26";"01.12.26";"GUTSCHR. UEBERWEISUNG";"Gehalt 11/2026";"";"";"";"";"";"";"Beispiel Arbeitgeber GmbH";"DE33100000000000000003";"COBADEFFXXX";"3000,00";"EUR";"Umsatz gebucht"
-"DE11100000000000000001";"02.12.26";"02.12.26";"DAUERAUFTRAG";"Miete 12/2026";"";"";"";"";"";"";"Hausverwaltung Beispiel";"DE44100000000000000004";"COBADEFFXXX";"-1000,00";"EUR";"Umsatz gebucht"
-"DE11100000000000000001";"03.12.26";"03.12.26";"ONLINE-UEBERWEISUNG";"Ruecklage";"";"";"";"";"";"";"Erika Musterfrau";"DE22100000000000000002";"COBADEFFXXX";"-500,00";"EUR";"Umsatz gebucht"
-"DE11100000000000000001";"04.12.26";"04.12.26";"FOLGELASTSCHRIFT";"Sparplan 12/2026";"DE00ZZZ00000000001";"TR-SPARPLAN-1";"";"";"";"";"Trade Republic Bank GmbH";"DE55100000000000000005";"TRBKDEBBXXX";"-100,00";"EUR";"Umsatz gebucht"
