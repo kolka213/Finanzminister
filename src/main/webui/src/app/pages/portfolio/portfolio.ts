@@ -1,8 +1,8 @@
 import { CurrencyPipe, DatePipe, DecimalPipe } from '@angular/common';
 import { Component, LOCALE_ID, OnInit, computed, inject, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
-import { NetWorthPoint, Portfolio, Holding } from '../../api/models';
-import { PortfolioService } from '../../api/portfolio.service';
+import { Holding, NetWorthPoint, Portfolio } from '../../api/models';
+import { PortfolioService } from '../../api/services';
 import { I18n } from '../../i18n/i18n';
 import { TranslatePipe } from '../../i18n/translate.pipe';
 import { ChartComponent, ChartOption } from '../../shared/chart';
@@ -101,9 +101,9 @@ export class PortfolioPage implements OnInit {
   protected reload(): void {
     const now = new Date();
     const from = new Date(now.getFullYear(), now.getMonth() - (HISTORY_MONTHS - 1), 1);
-    this.portfolioService.portfolio().subscribe((portfolio) => this.portfolio.set(portfolio));
+    this.portfolioService.getPortfolio().subscribe((portfolio) => this.portfolio.set(portfolio));
     this.portfolioService
-      .netWorth(this.yearMonth(from), this.yearMonth(now))
+      .getNetWorth({ from: this.yearMonth(from), to: this.yearMonth(now) })
       .subscribe((history) => this.history.set(history));
   }
 
@@ -111,7 +111,9 @@ export class PortfolioPage implements OnInit {
     if (value > 0 && value !== holding.price) {
       const today = new Date();
       const date = `${this.yearMonth(today)}-${String(today.getDate()).padStart(2, '0')}`;
-      this.portfolioService.savePrice(holding.isin, value, date).subscribe(() => this.reload());
+      this.portfolioService
+        .savePrice({ isin: holding.isin, body: { price: value, date } })
+        .subscribe(() => this.reload());
     }
   }
 

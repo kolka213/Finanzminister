@@ -4,11 +4,12 @@ import de.schwabe.finanzminister.category.Category;
 import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.util.Optional;
+import org.jetbrains.annotations.Nullable;
 
-public record ContractDto(Long id, String name, Long categoryId, String categoryName, String categoryCode,
-        String categoryColor,
-        BillingInterval interval, BigDecimal expectedAmount, BigDecimal monthlyCost, LocalDate firstSeen,
-        LocalDate lastSeen, LocalDate nextDue, boolean active, boolean ignored, long bookingCount) {
+public record ContractDto(Long id, String name, @Nullable Long categoryId, @Nullable String categoryName,
+        @Nullable String categoryCode, @Nullable String categoryColor, BillingInterval interval,
+        BigDecimal expectedAmount, BigDecimal monthlyCost, @Nullable LocalDate firstSeen, @Nullable LocalDate lastSeen,
+        @Nullable LocalDate nextDue, boolean active, boolean ignored, long bookingCount) {
 
     public static ContractDto from(final Contract contract, final long bookingCount) {
         final Optional<Category> category = contract.getCategory();

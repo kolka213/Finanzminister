@@ -18,6 +18,7 @@
         <skipITs>true</skipITs>
         <surefire-plugin.version>3.5.6</surefire-plugin.version>
         <jacoco.version>0.8.14</jacoco.version>
+        <jetbrains-annotations.version>26.1.0</jetbrains-annotations.version>
     </properties>
 
     <dependencyManagement>
@@ -80,6 +81,13 @@
         <dependency>
             <groupId>io.quarkus</groupId>
             <artifactId>quarkus-arc</artifactId>
+        </dependency>
+        <!-- @Nullable on DTO record components: SmallRye OpenAPI marks these properties as nullable,
+             which the generated TypeScript client turns into "T | null" -->
+        <dependency>
+            <groupId>org.jetbrains</groupId>
+            <artifactId>annotations</artifactId>
+            <version>${jetbrains-annotations.version}</version>
         </dependency>
         <dependency>
             <groupId>io.quarkiverse.quinoa</groupId>

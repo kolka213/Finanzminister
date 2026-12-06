@@ -1,6 +1,9 @@
 package de.schwabe.finanzminister.category;
 
-public record CategoryDto(Long id, String name, String code, CategoryKind kind, Long parentId, String color) {
+import org.jetbrains.annotations.Nullable;
+
+public record CategoryDto(Long id, String name, @Nullable String code, CategoryKind kind, @Nullable Long parentId,
+        String color) {
 
     public static CategoryDto from(final Category category) {
         return new CategoryDto(category.getId(), category.getName(),

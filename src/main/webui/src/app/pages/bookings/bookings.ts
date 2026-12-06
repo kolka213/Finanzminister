@@ -2,10 +2,8 @@ import { CurrencyPipe, DatePipe } from '@angular/common';
 import { Component, OnInit, computed, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { ActivatedRoute } from '@angular/router';
-import { AccountService } from '../../api/account.service';
-import { BookingService } from '../../api/booking.service';
-import { CategoryService } from '../../api/category.service';
-import { Account, Booking, BookingPage, Category } from '../../api/models';
+import { AccountDto, BookingDto, BookingPage, CategoryDto } from '../../api/models';
+import { AccountsService, BookingsService, CategoriesService } from '../../api/services';
 import { I18n } from '../../i18n/i18n';
 import { CategoryNamePipe, TranslatePipe } from '../../i18n/translate.pipe';
 
@@ -19,15 +17,15 @@ const PAGE_SIZE = 50;
   styleUrl: './bookings.scss',
 })
 export class BookingsPage implements OnInit {
-  private readonly bookingService = inject(BookingService);
-  private readonly accountService = inject(AccountService);
-  private readonly categoryService = inject(CategoryService);
+  private readonly bookingService = inject(BookingsService);
+  private readonly accountService = inject(AccountsService);
+  private readonly categoryService = inject(CategoriesService);
   private readonly route = inject(ActivatedRoute);
   private readonly i18n = inject(I18n);
 
   protected readonly uncategorizedValue = UNCATEGORIZED;
-  protected readonly accounts = signal<Account[]>([]);
-  protected readonly categories = signal<Category[]>([]);
+  protected readonly accounts = signal<AccountDto[]>([]);
+  protected readonly categories = signal<CategoryDto[]>([]);
   protected readonly result = signal<BookingPage | null>(null);
   protected readonly notice = signal<string | null>(null);
   protected readonly filtersOpen = signal(false);
@@ -45,8 +43,8 @@ export class BookingsPage implements OnInit {
   });
 
   ngOnInit(): void {
-    this.accountService.list().subscribe((accounts) => this.accounts.set(accounts));
-    this.categoryService.list().subscribe((categories) => this.categories.set(categories));
+    this.accountService.listAccounts().subscribe((accounts) => this.accounts.set(accounts));
+    this.categoryService.listCategories().subscribe((categories) => this.categories.set(categories));
     const params = this.route.snapshot.queryParamMap;
     this.accountId = params.has('accountId') ? Number(params.get('accountId')) : null;
     this.category = params.get('category') ?? '';
@@ -88,9 +86,10 @@ export class BookingsPage implements OnInit {
     this.reload();
   }
 
-  protected changeCategory(booking: Booking, value: string): void {
+  protected changeCategory(booking: BookingDto, value: string): void {
     const categoryId = value === '' ? null : Number(value);
-    this.bookingService.assignCategory(booking.id, categoryId, categoryId !== null).subscribe((result) => {
+    const request = { categoryId, createRule: categoryId !== null };
+    this.bookingService.assignBookingCategory({ id: booking.id, body: request }).subscribe((result) => {
       if (result.rule) {
         const others =
           result.recategorized > 0 ? this.i18n.t('bookings.recategorized', { count: result.recategorized }) : '';
@@ -103,21 +102,21 @@ export class BookingsPage implements OnInit {
     });
   }
 
-  protected title(booking: Booking): string {
+  protected title(booking: BookingDto): string {
     return booking.counterpartyName ?? booking.bookingText ?? this.i18n.t('common.unknown');
   }
 
   private reload(): void {
     const [from, to] = this.monthRange();
     this.bookingService
-      .search({
-        accountId: this.accountId,
-        categoryId: this.category && this.category !== UNCATEGORIZED ? Number(this.category) : null,
-        contractId: this.contractId,
-        uncategorized: this.category === UNCATEGORIZED,
-        from,
-        to,
-        search: this.search,
+      .searchBookings({
+        accountId: this.accountId ?? undefined,
+        categoryId: this.category && this.category !== UNCATEGORIZED ? Number(this.category) : undefined,
+        contractId: this.contractId ?? undefined,
+        uncategorized: this.category === UNCATEGORIZED || undefined,
+        from: from ?? undefined,
+        to: to ?? undefined,
+        search: this.search || undefined,
         page: this.page,
         size: PAGE_SIZE,
       })

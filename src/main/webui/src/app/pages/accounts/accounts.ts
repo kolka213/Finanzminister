@@ -3,8 +3,9 @@ import { Component, OnInit, inject, signal } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { RouterLink } from '@angular/router';
 import { DatePipe } from '@angular/common';
-import { AccountService } from '../../api/account.service';
-import { Account, BANK_FORMATS, BankFormat, ImportResult } from '../../api/models';
+import { AccountDto, BankFormat, ImportResult } from '../../api/models';
+import { BANK_FORMAT } from '../../api/models/bank-format-array';
+import { AccountsService } from '../../api/services';
 import { I18n } from '../../i18n/i18n';
 import { TranslatePipe } from '../../i18n/translate.pipe';
 
@@ -15,15 +16,15 @@ import { TranslatePipe } from '../../i18n/translate.pipe';
   styleUrl: './accounts.scss',
 })
 export class AccountsPage implements OnInit {
-  private readonly accountService = inject(AccountService);
+  private readonly accountService = inject(AccountsService);
   private readonly fb = inject(FormBuilder);
   private readonly i18n = inject(I18n);
 
-  protected readonly accounts = signal<Account[]>([]);
+  protected readonly accounts = signal<AccountDto[]>([]);
   protected readonly error = signal<string | null>(null);
   protected readonly importing = signal<number | null>(null);
   protected readonly importResults = signal<Record<number, ImportResult>>({});
-  protected readonly formats = BANK_FORMATS;
+  protected readonly formats = BANK_FORMAT;
 
   protected readonly form = this.fb.nonNullable.group({
     name: ['', [Validators.required, Validators.maxLength(120)]],
@@ -42,7 +43,9 @@ export class AccountsPage implements OnInit {
     }
     const value = this.form.getRawValue();
     this.accountService
-      .create({ name: value.name, iban: value.iban.trim() || null, bankFormat: value.bankFormat })
+      .createAccount({
+        body: { name: value.name, iban: value.iban.trim() || null, bankFormat: value.bankFormat },
+      })
       .subscribe({
         next: () => {
           this.form.reset();
@@ -53,7 +56,7 @@ export class AccountsPage implements OnInit {
       });
   }
 
-  protected importFile(account: Account, event: Event): void {
+  protected importFile(account: AccountDto, event: Event): void {
     const input = event.target as HTMLInputElement;
     const file = input.files?.item(0);
     if (!file) {
@@ -61,7 +64,7 @@ export class AccountsPage implements OnInit {
     }
     this.importing.set(account.id);
     this.error.set(null);
-    this.accountService.importFile(account.id, file).subscribe({
+    this.accountService.importBookings({ accountId: account.id, body: { file } }).subscribe({
       next: (result) => {
         this.importResults.update((results) => ({ ...results, [account.id]: result }));
         this.importing.set(null);
@@ -75,17 +78,19 @@ export class AccountsPage implements OnInit {
     });
   }
 
-  protected saveBalance(account: Account, value: number): void {
+  protected saveBalance(account: AccountDto, value: number): void {
     if (Number.isNaN(value) || value === account.balance) {
       return;
     }
     const today = new Date();
     const date = `${today.getFullYear()}-${String(today.getMonth() + 1).padStart(2, '0')}-${String(today.getDate()).padStart(2, '0')}`;
-    this.accountService.updateBalance(account.id, value, date).subscribe(() => this.reload());
+    this.accountService
+      .updateAccountBalance({ id: account.id, body: { balance: value, balanceDate: date } })
+      .subscribe(() => this.reload());
   }
 
-  protected remove(account: Account): void {
-    this.accountService.delete(account.id).subscribe(() => this.reload());
+  protected remove(account: AccountDto): void {
+    this.accountService.deleteAccount({ id: account.id }).subscribe(() => this.reload());
   }
 
   protected importSummary(result: ImportResult): string {
@@ -99,7 +104,7 @@ export class AccountsPage implements OnInit {
   }
 
   private reload(): void {
-    this.accountService.list().subscribe({
+    this.accountService.listAccounts().subscribe({
       next: (accounts) => this.accounts.set(accounts),
       error: (err: HttpErrorResponse) => this.error.set(this.describe(err)),
     });

@@ -4,10 +4,11 @@ import jakarta.ws.rs.DELETE;
 import jakarta.ws.rs.GET;
 import jakarta.ws.rs.Path;
 import jakarta.ws.rs.PathParam;
-import jakarta.ws.rs.core.Response;
 import java.util.List;
+import org.eclipse.microprofile.openapi.annotations.tags.Tag;
 
 @Path("/rules")
+@Tag(name = "Rules")
 public class RuleResource {
 
     private final RuleService ruleService;
@@ -17,14 +18,13 @@ public class RuleResource {
     }
 
     @GET
-    public List<RuleDto> list() {
+    public List<RuleDto> listRules() {
         return this.ruleService.listAll();
     }
 
     @DELETE
     @Path("/{id}")
-    public Response delete(@PathParam("id") final long id) {
+    public void deleteRule(@PathParam("id") final long id) {
         this.ruleService.delete(id);
-        return Response.noContent().build();
     }
 }

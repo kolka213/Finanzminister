@@ -2,8 +2,8 @@ import { CurrencyPipe, DatePipe } from '@angular/common';
 import { Component, LOCALE_ID, OnInit, computed, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
-import { DashboardService } from '../../api/dashboard.service';
 import { CategorySpending, Dashboard } from '../../api/models';
+import { DashboardService } from '../../api/services';
 import { ChartComponent, ChartOption } from '../../shared/chart';
 import { I18n } from '../../i18n/i18n';
 import { TranslatePipe } from '../../i18n/translate.pipe';
@@ -201,7 +201,7 @@ export class DashboardPage implements OnInit {
     const to = this.yearMonth(now.getFullYear(), now.getMonth());
     const start = new Date(now.getFullYear(), now.getMonth() - (months - 1), 1);
     const from = this.yearMonth(start.getFullYear(), start.getMonth());
-    this.dashboardService.load(from, to).subscribe((data) => this.data.set(data));
+    this.dashboardService.getDashboard({ from, to }).subscribe((data) => this.data.set(data));
   }
 
   protected openCategory(row: CategorySpending): void {

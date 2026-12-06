@@ -12,7 +12,7 @@
     </button>
     <span class="brand">Finanzminister</span>
     <span class="page-title">{{ pageTitle() }}</span>
-    @if (userService.me(); as me) {
+    @if (session.user(); as me) {
       <a class="user" routerLink="/profil" [attr.title]="'app.signedInAs' | t: { name: me.username }">
         {{ me.username }}
       </a>
@@ -42,7 +42,7 @@
         <span class="label">{{ item.label | t }}</span>
       </a>
     }
-    @if (appInfoService.info(); as info) {
+    @if (session.appInfo(); as info) {
       <div class="sidebar-version" [attr.title]="'app.version' | t: { version: info.version }">
         <span class="label">{{ 'app.version' | t: { version: info.version } }}</span>
         <span class="short" aria-hidden="true">v{{ info.version }}</span>

@@ -1,8 +1,8 @@
 import { CurrencyPipe, DatePipe } from '@angular/common';
 import { Component, LOCALE_ID, OnInit, computed, inject, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
-import { ForecastService } from '../../api/forecast.service';
 import { Forecast } from '../../api/models';
+import { ForecastService } from '../../api/services';
 import { I18n } from '../../i18n/i18n';
 import { TranslatePipe } from '../../i18n/translate.pipe';
 import { ChartComponent, ChartOption } from '../../shared/chart';
@@ -93,7 +93,7 @@ export class ForecastPage implements OnInit {
   }
 
   private reload(): void {
-    this.forecastService.load(this.months()).subscribe((data) => this.data.set(data));
+    this.forecastService.getForecast({ months: this.months() }).subscribe((data) => this.data.set(data));
   }
 
   /** Parses an ISO date as a local date, so the day does not shift with the time zone. */

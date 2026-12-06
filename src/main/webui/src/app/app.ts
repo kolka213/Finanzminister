@@ -9,8 +9,7 @@ import {
   RouterOutlet,
 } from '@angular/router';
 import { filter } from 'rxjs';
-import { AppInfoService } from './api/app-info.service';
-import { UserService } from './api/user.service';
+import { Session } from './core/session';
 import { I18n } from './i18n/i18n';
 import { LANGUAGES, Language } from './i18n/language';
 import { TranslatePipe } from './i18n/translate.pipe';
@@ -27,8 +26,7 @@ export class App {
   private readonly router = inject(Router);
   private readonly route = inject(ActivatedRoute);
   protected readonly i18n = inject(I18n);
-  protected readonly userService = inject(UserService);
-  protected readonly appInfoService = inject(AppInfoService);
+  protected readonly session = inject(Session);
   protected readonly languages = LANGUAGES;
 
   protected readonly navigation = [
@@ -88,8 +86,8 @@ export class App {
   private readonly desktop = window.matchMedia?.(DESKTOP_QUERY);
 
   constructor() {
-    this.userService.loadMe().subscribe();
-    this.appInfoService.load().subscribe();
+    this.session.loadUser().subscribe();
+    this.session.loadAppInfo().subscribe();
     this.router.events
       .pipe(
         filter((event) => event instanceof NavigationEnd),

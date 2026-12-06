@@ -7,11 +7,17 @@ import jakarta.ws.rs.POST;
 import jakarta.ws.rs.PUT;
 import jakarta.ws.rs.Path;
 import jakarta.ws.rs.PathParam;
-import jakarta.ws.rs.core.Response;
+import jakarta.ws.rs.core.MediaType;
 import java.net.URI;
 import java.util.List;
+import org.eclipse.microprofile.openapi.annotations.media.Content;
+import org.eclipse.microprofile.openapi.annotations.media.Schema;
+import org.eclipse.microprofile.openapi.annotations.responses.APIResponse;
+import org.eclipse.microprofile.openapi.annotations.tags.Tag;
+import org.jboss.resteasy.reactive.RestResponse;
 
 @Path("/accounts")
+@Tag(name = "Accounts")
 public class AccountResource {
 
     private final AccountService accountService;
@@ -21,37 +27,41 @@ public class AccountResource {
     }
 
     @GET
-    public List<AccountDto> list() {
+    public List<AccountDto> listAccounts() {
         return this.accountService.listAll();
     }
 
     @GET
     @Path("/{id}")
-    public Response get(@PathParam("id") final long id) {
+    public RestResponse<AccountDto> getAccount(@PathParam("id") final long id) {
         return this.accountService.findById(id)
-                .map(account -> Response.ok(account).build())
-                .orElseGet(() -> Response.status(Response.Status.NOT_FOUND).build());
+                .map(RestResponse::ok)
+                .orElseGet(RestResponse::notFound);
     }
 
     @POST
-    public Response create(@Valid final CreateAccountRequest request) {
+    @APIResponse(responseCode = "201", description = "Created",
+            content = @Content(mediaType = MediaType.APPLICATION_JSON,
+                    schema = @Schema(implementation = AccountDto.class)))
+    public RestResponse<AccountDto> createAccount(@Valid final CreateAccountRequest request) {
         final AccountDto created = this.accountService.create(request);
-        return Response.created(URI.create("/api/accounts/" + created.id())).entity(created).build();
+        return RestResponse.ResponseBuilder.<AccountDto>created(URI.create("/api/accounts/" + created.id()))
+                .entity(created)
+                .build();
     }
 
     @PUT
     @Path("/{id}/balance")
-    public Response updateBalance(@PathParam("id") final long id, @Valid final UpdateBalanceRequest request) {
+    public RestResponse<AccountDto> updateAccountBalance(@PathParam("id") final long id,
+            @Valid final UpdateBalanceRequest request) {
         return this.accountService.updateBalance(id, request)
-                .map(account -> Response.ok(account).build())
-                .orElseGet(() -> Response.status(Response.Status.NOT_FOUND).build());
+                .map(RestResponse::ok)
+                .orElseGet(RestResponse::notFound);
     }
 
     @DELETE
     @Path("/{id}")
-    public Response delete(@PathParam("id") final long id) {
-        return this.accountService.delete(id)
-                ? Response.noContent().build()
-                : Response.status(Response.Status.NOT_FOUND).build();
+    public RestResponse<Void> deleteAccount(@PathParam("id") final long id) {
+        return this.accountService.delete(id) ? RestResponse.noContent() : RestResponse.notFound();
     }
 }

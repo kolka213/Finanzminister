@@ -7,11 +7,12 @@ import jakarta.ws.rs.POST;
 import jakarta.ws.rs.Path;
 import jakarta.ws.rs.PathParam;
 import jakarta.ws.rs.QueryParam;
-import jakarta.ws.rs.core.Response;
 import java.time.YearMonth;
 import java.util.Optional;
+import org.eclipse.microprofile.openapi.annotations.tags.Tag;
 
 @Path("/budgets")
+@Tag(name = "Budgets")
 public class BudgetResource {
 
     private final BudgetService budgetService;
@@ -24,21 +25,20 @@ public class BudgetResource {
      * @param month month in the format {@code 2026-11}, defaults to the current month
      */
     @GET
-    public BudgetOverview overview(@QueryParam("month") final String month) {
+    public BudgetOverview getBudgetOverview(@QueryParam("month") final String month) {
         return this.budgetService.overview(Optional.ofNullable(month).map(YearMonth::parse).orElseGet(YearMonth::now));
     }
 
     @POST
-    public Response save(@Valid final SaveBudgetRequest request) {
+    public SavedBudget saveBudget(@Valid final SaveBudgetRequest request) {
         final Budget budget = this.budgetService.save(request);
-        return Response.ok(new SavedBudget(budget.getId())).build();
+        return new SavedBudget(budget.getId());
     }
 
     @DELETE
     @Path("/{id}")
-    public Response delete(@PathParam("id") final long id) {
+    public void deleteBudget(@PathParam("id") final long id) {
         this.budgetService.delete(id);
-        return Response.noContent().build();
     }
 
     public record SavedBudget(Long id) {

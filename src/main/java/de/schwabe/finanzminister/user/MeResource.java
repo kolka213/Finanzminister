@@ -5,13 +5,14 @@ import jakarta.validation.Valid;
 import jakarta.ws.rs.GET;
 import jakarta.ws.rs.PUT;
 import jakarta.ws.rs.Path;
-import jakarta.ws.rs.core.Response;
+import org.eclipse.microprofile.openapi.annotations.tags.Tag;
 
 /**
  * The logged-in user.
  */
 @Path("/me")
 @Authenticated
+@Tag(name = "Me")
 public class MeResource {
 
     private final UserService userService;
@@ -21,14 +22,13 @@ public class MeResource {
     }
 
     @GET
-    public UserDto me() {
+    public UserDto getMe() {
         return this.userService.me();
     }
 
     @PUT
     @Path("/password")
-    public Response changePassword(@Valid final ChangePasswordRequest request) {
+    public void changeOwnPassword(@Valid final ChangePasswordRequest request) {
         this.userService.changeOwnPassword(request);
-        return Response.noContent().build();
     }
 }

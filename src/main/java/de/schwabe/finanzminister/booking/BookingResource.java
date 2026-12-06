@@ -8,8 +8,10 @@ import jakarta.ws.rs.PathParam;
 import jakarta.ws.rs.QueryParam;
 import java.time.LocalDate;
 import java.util.Optional;
+import org.eclipse.microprofile.openapi.annotations.tags.Tag;
 
 @Path("/bookings")
+@Tag(name = "Bookings")
 public class BookingResource {
 
     private final BookingService bookingService;
@@ -19,7 +21,7 @@ public class BookingResource {
     }
 
     @GET
-    public BookingPage search(@QueryParam("accountId") final Long accountId,
+    public BookingPage searchBookings(@QueryParam("accountId") final Long accountId,
             @QueryParam("categoryId") final Long categoryId,
             @QueryParam("contractId") final Long contractId,
             @QueryParam("uncategorized") @DefaultValue("false") final boolean uncategorized,
@@ -36,7 +38,8 @@ public class BookingResource {
 
     @PUT
     @Path("/{id}/category")
-    public AssignCategoryResult assignCategory(@PathParam("id") final long id, final AssignCategoryRequest request) {
+    public AssignCategoryResult assignBookingCategory(@PathParam("id") final long id,
+            final AssignCategoryRequest request) {
         return this.bookingService.assignCategory(id, request);
     }
 }

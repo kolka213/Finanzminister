@@ -2,6 +2,7 @@ package de.schwabe.finanzminister.savings;
 
 import java.math.BigDecimal;
 import java.time.LocalDate;
+import org.jetbrains.annotations.Nullable;
 
 /**
  * @param savedAmount   manually tracked amount, only used without a linked account
@@ -12,7 +13,7 @@ import java.time.LocalDate;
  *                      {@code null} without a target date or when the goal is reached
  * @param overdue       the target date has passed and the goal is not reached
  */
-public record SavingsGoalDto(Long id, String name, BigDecimal targetAmount, LocalDate targetDate, Long accountId,
-        String accountName, BigDecimal savedAmount, BigDecimal currentAmount, BigDecimal remaining, int percent,
-        BigDecimal monthlyRate, boolean reached, boolean overdue) {
+public record SavingsGoalDto(Long id, String name, BigDecimal targetAmount, @Nullable LocalDate targetDate,
+        @Nullable Long accountId, @Nullable String accountName, BigDecimal savedAmount, BigDecimal currentAmount,
+        BigDecimal remaining, int percent, @Nullable BigDecimal monthlyRate, boolean reached, boolean overdue) {
 }

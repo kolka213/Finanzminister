@@ -2,8 +2,8 @@ import { CurrencyPipe, DatePipe } from '@angular/common';
 import { Component, OnInit, computed, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
-import { ContractService } from '../../api/contract.service';
-import { Contract, ContractOverview } from '../../api/models';
+import { ContractDto, ContractOverview } from '../../api/models';
+import { ContractsService } from '../../api/services';
 import { CategoryNamePipe, TranslatePipe } from '../../i18n/translate.pipe';
 
 @Component({
@@ -13,7 +13,7 @@ import { CategoryNamePipe, TranslatePipe } from '../../i18n/translate.pipe';
   styleUrl: './contracts.scss',
 })
 export class ContractsPage implements OnInit {
-  private readonly contractService = inject(ContractService);
+  private readonly contractService = inject(ContractsService);
 
   protected readonly overview = signal<ContractOverview | null>(null);
   protected readonly showHidden = signal(false);
@@ -28,31 +28,33 @@ export class ContractsPage implements OnInit {
   );
 
   ngOnInit(): void {
-    this.contractService.overview().subscribe((overview) => this.overview.set(overview));
+    this.contractService.getContractOverview().subscribe((overview) => this.overview.set(overview));
   }
 
   protected detect(): void {
-    this.contractService.detect().subscribe((overview) => this.overview.set(overview));
+    this.contractService.detectContracts().subscribe((overview) => this.overview.set(overview));
   }
 
-  protected startEdit(contract: Contract): void {
+  protected startEdit(contract: ContractDto): void {
     this.editingId.set(contract.id);
     this.editName = contract.name;
   }
 
-  protected saveName(contract: Contract): void {
+  protected saveName(contract: ContractDto): void {
     const name = this.editName.trim();
     if (!name || name === contract.name) {
       this.editingId.set(null);
       return;
     }
-    this.contractService.update(contract.id, { name }).subscribe(() => {
+    this.contractService.updateContract({ id: contract.id, body: { name } }).subscribe(() => {
       this.editingId.set(null);
       this.ngOnInit();
     });
   }
 
-  protected toggleHidden(contract: Contract): void {
-    this.contractService.update(contract.id, { ignored: !contract.ignored }).subscribe(() => this.ngOnInit());
+  protected toggleHidden(contract: ContractDto): void {
+    this.contractService
+      .updateContract({ id: contract.id, body: { ignored: !contract.ignored } })
+      .subscribe(() => this.ngOnInit());
   }
 }

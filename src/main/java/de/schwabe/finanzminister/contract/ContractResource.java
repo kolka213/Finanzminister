@@ -7,9 +7,11 @@ import jakarta.ws.rs.PATCH;
 import jakarta.ws.rs.POST;
 import jakarta.ws.rs.Path;
 import jakarta.ws.rs.PathParam;
-import jakarta.ws.rs.core.Response;
+import org.eclipse.microprofile.openapi.annotations.tags.Tag;
+import org.jboss.resteasy.reactive.RestResponse;
 
 @Path("/contracts")
+@Tag(name = "Contracts")
 public class ContractResource {
 
     private final ContractService contractService;
@@ -24,22 +26,23 @@ public class ContractResource {
     }
 
     @GET
-    public ContractOverview overview() {
+    public ContractOverview getContractOverview() {
         return this.contractService.overview();
     }
 
     @POST
     @Path("/detect")
-    public ContractOverview detect() {
+    public ContractOverview detectContracts() {
         this.detectionService.detect(this.currentUser.id());
         return this.contractService.overview();
     }
 
     @PATCH
     @Path("/{id}")
-    public Response update(@PathParam("id") final long id, @Valid final UpdateContractRequest request) {
+    public RestResponse<ContractDto> updateContract(@PathParam("id") final long id,
+            @Valid final UpdateContractRequest request) {
         return this.contractService.update(id, request)
-                .map(contract -> Response.ok(contract).build())
-                .orElseGet(() -> Response.status(Response.Status.NOT_FOUND).build());
+                .map(RestResponse::ok)
+                .orElseGet(RestResponse::notFound);
     }
 }

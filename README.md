@@ -89,7 +89,7 @@ Transactions are categorized automatically by rules (default rules in `db/migrat
 
 ```bash
 ./mvnw test                      # backend (needs Docker for PostgreSQL)
-cd src/main/webui && npx ng test # frontend
+cd src/main/webui && npm test    # frontend
 ```
 
 Without Docker, a local PostgreSQL database can be used:
