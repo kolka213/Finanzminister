@@ -132,6 +132,24 @@ docker run -p 8080:8080 \
 
 If the database from `docker-compose.yml` runs on the same machine, `<host>` is simply `localhost` on Linux with `--network host`, otherwise `host.docker.internal`.
 
+#### Upgrading a container
+
+If app and database run as separate containers started with `docker run`, `scripts/upgrade.sh` upgrades the app container in one step:
+
+```bash
+scripts/upgrade.sh                                # newest image (latest / latest-mysql)
+scripts/upgrade.sh --tag 3.2.0                    # a specific release
+scripts/upgrade.sh --app finanzminister --db finanzminister-db --tag 3.2.0
+```
+
+The script reads the current container's settings with `docker inspect` (environment, ports, networks, volumes, restart policy, extra hosts), pulls the new image, stops the app, backs up the database to `./backups` (`pg_dump` or `mysqldump` inside the database container), and starts a new container with the same settings.
+It then waits for Flyway and `/q/health/ready`. If the new version does not come up, it removes the new container, restores the backup if the schema was already migrated, and starts the old container again.
+App and database containers are detected automatically when there is only one of each; otherwise pass `--app` and `--db`. MySQL setups get the `-mysql` tag suffix automatically. `scripts/upgrade.sh --help` lists all options.
+
+To restore a backup by hand, stop the app and run
+`docker exec -i <db-container> psql -U finanzminister -d finanzminister < backups/<file>.sql` (into an empty database)
+or `docker exec -i <db-container> mysql -u finanzminister -p finanzminister < backups/<file>.sql`.
+
 ## Privacy
 
 Real bank statements do **not** belong in the repository. Test data under `src/test/resources` is anonymized.

@@ -86,3 +86,6 @@ src/main/webui/.angular/
 jacoco-quarkus.exec
 report-classes.txt
 report-sources.txt
+
+# Database backups written by scripts/upgrade.sh
+/backups/
