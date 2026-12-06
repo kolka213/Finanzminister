@@ -9,6 +9,7 @@ import {
   RouterOutlet,
 } from '@angular/router';
 import { filter } from 'rxjs';
+import { AppInfoService } from './api/app-info.service';
 import { UserService } from './api/user.service';
 import { I18n } from './i18n/i18n';
 import { LANGUAGES, Language } from './i18n/language';
@@ -27,6 +28,7 @@ export class App {
   private readonly route = inject(ActivatedRoute);
   protected readonly i18n = inject(I18n);
   protected readonly userService = inject(UserService);
+  protected readonly appInfoService = inject(AppInfoService);
   protected readonly languages = LANGUAGES;
 
   protected readonly navigation = [
@@ -87,6 +89,7 @@ export class App {
 
   constructor() {
     this.userService.loadMe().subscribe();
+    this.appInfoService.load().subscribe();
     this.router.events
       .pipe(
         filter((event) => event instanceof NavigationEnd),

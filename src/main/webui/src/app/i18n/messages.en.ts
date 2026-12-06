@@ -8,6 +8,7 @@ export const EN = {
     mainNavigation: 'Main navigation',
     language: 'Language',
     signedInAs: 'Signed in as {name}',
+    version: 'Version {version}',
   },
   nav: {
     dashboard: 'Dashboard',
