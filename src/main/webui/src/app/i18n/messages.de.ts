@@ -7,6 +7,7 @@ export const DE: Messages = {
     mainNavigation: 'Hauptnavigation',
     language: 'Sprache',
     signedInAs: 'Angemeldet als {name}',
+    version: 'Version {version}',
   },
   nav: {
     dashboard: 'Dashboard',

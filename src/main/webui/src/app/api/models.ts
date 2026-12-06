@@ -279,3 +279,8 @@ export interface SaveSavingsGoalRequest {
   accountId: number | null;
   savedAmount: number;
 }
+
+/** Build information of the running backend. */
+export interface AppInfo {
+  version: string;
+}

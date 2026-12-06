@@ -42,6 +42,12 @@
         <span class="label">{{ item.label | t }}</span>
       </a>
     }
+    @if (appInfoService.info(); as info) {
+      <div class="sidebar-version" [attr.title]="'app.version' | t: { version: info.version }">
+        <span class="label">{{ 'app.version' | t: { version: info.version } }}</span>
+        <span class="short" aria-hidden="true">v{{ info.version }}</span>
+      </div>
+    }
   </nav>
 
   <main class="content">

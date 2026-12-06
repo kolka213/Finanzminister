@@ -31,4 +31,15 @@ describe('App', () => {
     const compiled = fixture.nativeElement as HTMLElement;
     expect(compiled.querySelector('.topbar .user')?.textContent?.trim()).toBe('anna');
   });
+
+  it('should show the release version at the bottom of the sidebar', async () => {
+    const fixture = TestBed.createComponent(App);
+    TestBed.inject(HttpTestingController).expectOne('/api/info').flush({ version: '3.1.0' });
+    await fixture.whenStable();
+    fixture.detectChanges();
+    const compiled = fixture.nativeElement as HTMLElement;
+    expect(compiled.querySelector('.sidebar .sidebar-version .label')?.textContent?.trim()).toBe(
+      'Version 3.1.0',
+    );
+  });
 });
