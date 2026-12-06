@@ -1,5 +1,12 @@
 # Changelog
 
+## [3.1.0](https://github.com/kolka213/Finanzminister/compare/v3.0.0...v3.1.0) (2026-12-06)
+
+
+### Features
+
+* **importer:** add VR Bank CSV import ([70ad1e0](https://github.com/kolka213/Finanzminister/commit/70ad1e0f4e4d5bf5dedb9d7f228cd5f8b039536d))
+
 ## [3.0.0](https://github.com/kolka213/Finanzminister/compare/v2.1.1...v3.0.0) (2026-12-05)
 
 
