@@ -1,5 +1,21 @@
 # Changelog
 
+## [3.2.0](https://github.com/kolka213/Finanzminister/compare/v3.1.0...v3.2.0) (2026-12-06)
+
+
+### Features
+
+* **app:** show release version at the bottom of the sidebar ([a699326](https://github.com/kolka213/Finanzminister/commit/a6993267b2a472e50b586c2343697b27cc24844c))
+* **app:** show release version at the bottom of the sidebar ([369a194](https://github.com/kolka213/Finanzminister/commit/369a19428ad13690999673604d6c824afc16d64a))
+* **docker:** add upgrade script for docker run setups ([d3f489d](https://github.com/kolka213/Finanzminister/commit/d3f489d04f8e64c0590f534cffe6336791c9d18e))
+* **docker:** add upgrade script for docker run setups ([de512e6](https://github.com/kolka213/Finanzminister/commit/de512e6522322f7e1ece444e14c8c6a8625f1aa3))
+
+
+### Bug Fixes
+
+* **web:** revalidate index.html so browsers load new bundles after an update ([ccb6144](https://github.com/kolka213/Finanzminister/commit/ccb61449d6265a800576bec2bd47734939cc148d))
+* **web:** revalidate index.html so browsers load new bundles after an update ([10c739c](https://github.com/kolka213/Finanzminister/commit/10c739c4596e0e1fdfc8ae09f8cae5e70f1882fc))
+
 ## [3.1.0](https://github.com/kolka213/Finanzminister/compare/v3.0.0...v3.1.0) (2026-12-06)
 
 
