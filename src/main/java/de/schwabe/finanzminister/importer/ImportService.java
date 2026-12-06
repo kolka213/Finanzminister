@@ -76,7 +76,7 @@ public class ImportService {
         final List<Booking> created = partitioned.get(true).stream()
                 .map(candidate -> this.toEntity(account, candidate))
                 .toList();
-        partitioned.get(false).forEach(candidate -> this.addMissingSecurityTrade(accountId, candidate));
+        partitioned.get(false).forEach(candidate -> this.refreshSecurityTrade(accountId, candidate));
 
         created.forEach(categorizer::apply);
         this.bookingRepository.persist(created);
@@ -107,12 +107,12 @@ public class ImportService {
     }
 
     /**
-     * Bookings imported before securities trades were recognized get their trade data on the next re-import.
+     * A re-import updates the trade data of known bookings, so bookings imported before securities trades were
+     * recognized, or with quantities rounded by an older version, get the current data.
      */
-    private void addMissingSecurityTrade(final long accountId, final FingerprintedBooking candidate) {
+    private void refreshSecurityTrade(final long accountId, final FingerprintedBooking candidate) {
         candidate.booking().securityTradeOptional()
                 .ifPresent(trade -> this.bookingRepository.findByFingerprint(accountId, candidate.fingerprint())
-                        .filter(booking -> booking.getSecurityIsin().isEmpty())
                         .ifPresent(booking -> this.applySecurityTrade(booking, trade)));
     }
 

@@ -74,4 +74,54 @@ class TradeRepublicCsvParserTest {
         assertEquals("Supermarkt Muster", card.counterpartyName());
         assertEquals("5411", card.mccCode());
     }
+
+    @Test
+    void keepsAllDecimalsOfFractionalShares() {
+        final ParsedBooking.SecurityTrade savingsPlan = this.trades().get("tt-0001").securityTradeOptional()
+                .orElseThrow();
+        assertEquals(new BigDecimal("0.346021"), savingsPlan.quantity());
+        assertEquals(new BigDecimal("72.250431"), savingsPlan.unitPrice());
+    }
+
+    @Test
+    void roundsSharesToSixDecimals() {
+        assertEquals(new BigDecimal("1.123457"),
+                this.trades().get("tt-0008").securityTradeOptional().orElseThrow().quantity());
+    }
+
+    @Test
+    void sellIsNegativeWhateverSignTheExportGivesTheShares() {
+        final Map<String, ParsedBooking> trades = this.trades();
+        final ParsedBooking.SecurityTrade negativeShares = trades.get("tt-0002").securityTradeOptional()
+                .orElseThrow();
+        assertEquals(new BigDecimal("-1.5"), negativeShares.quantity());
+        assertEquals(new BigDecimal("80.00"), negativeShares.unitPrice());
+        final ParsedBooking.SecurityTrade positiveShares = trades.get("tt-0003").securityTradeOptional()
+                .orElseThrow();
+        assertEquals(new BigDecimal("-2"), positiveShares.quantity());
+        assertEquals(new BigDecimal("100.00"), positiveShares.unitPrice());
+    }
+
+    @Test
+    void readsQuantityWithDecimalCommaFromTheDescription() {
+        final ParsedBooking.SecurityTrade trade = this.trades().get("tt-0004").securityTradeOptional()
+                .orElseThrow();
+        assertEquals(new BigDecimal("0.5"), trade.quantity());
+        assertEquals(new BigDecimal("100.000000"), trade.unitPrice());
+    }
+
+    @Test
+    void ignoresTradesWithoutQuantityIsinOrTradingCategory() {
+        final Map<String, ParsedBooking> trades = this.trades();
+        assertTrue(trades.get("tt-0005").securityTradeOptional().isEmpty());
+        assertTrue(trades.get("tt-0006").securityTradeOptional().isEmpty());
+        assertTrue(trades.get("tt-0007").securityTradeOptional().isEmpty());
+        assertEquals(new BigDecimal("-50.00"), trades.get("tt-0005").amount());
+    }
+
+    private Map<String, ParsedBooking> trades() {
+        return new TradeRepublicCsvParser()
+                .parse(this.getClass().getResourceAsStream("/import/trade-republic-trades.csv")).stream()
+                .collect(Collectors.toMap(ParsedBooking::externalId, Function.identity()));
+    }
 }

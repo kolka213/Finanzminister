@@ -59,4 +59,22 @@ class ParseSupportTest {
     void ignoresValuesThatAreNoIban(final String raw) {
         assertEquals(Optional.empty(), ParseSupport.iban(raw));
     }
+
+    @ParameterizedTest
+    @CsvSource(delimiter = '|', value = {
+            "0.346021|0.346021",
+            "-1.5|-1.5",
+            "10|10",
+            "1.1234565|1.123457",
+            "' 0.000001 '|0.000001",
+            "72.25043149|72.250431"})
+    void keepsDecimalsOfQuantitiesUpToTheScale(final String raw, final String expected) {
+        assertEquals(new BigDecimal(expected), ParseSupport.exactDecimal(raw, 6));
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = {"", "abc", "1,5"})
+    void rejectsInvalidQuantities(final String raw) {
+        assertThrows(ImportException.class, () -> ParseSupport.exactDecimal(raw, 6));
+    }
 }

@@ -87,33 +87,43 @@ public class TradeRepublicCsvParser implements BookingParser {
 
     /**
      * Buys and sells (including savings plan executions) carry the security; the quantity comes from the
-     * {@code shares} column or, in older exports, from the description ("..., quantity: 3.5").
+     * {@code shares} column or, in older exports, from the description ("..., quantity: 3.5"). The type decides
+     * the direction, whatever sign the export gives the shares, and quantities keep all their decimals so that
+     * a sale of all fractional savings plan shares closes the position exactly.
      */
     private Optional<ParsedBooking.SecurityTrade> securityTrade(final CsvReader.Row row) {
-        final Optional<String> type = row.get("type").filter(TRADE_TYPES::contains);
+        final Optional<String> type = row.get("type").map(String::strip).filter(TRADE_TYPES::contains);
         final Optional<String> isin = row.get("symbol").map(String::strip).filter(ISIN.asMatchPredicate());
         return row.get("category")
+                .map(String::strip)
                 .filter(TRADING::equals)
                 .flatMap(category -> type)
                 .flatMap(tradeType -> isin.flatMap(symbol -> this.quantity(row)
+                        .map(BigDecimal::abs)
                         .filter(quantity -> quantity.signum() > 0)
-                        .map(quantity -> {
-                            final BigDecimal unitPrice = row.get("price").map(ParseSupport::decimal)
-                                    .filter(price -> price.signum() > 0)
-                                    .or(() -> row.get("amount").map(ParseSupport::decimal)
-                                            .map(amount -> amount.abs()
-                                                    .divide(quantity, PRICE_SCALE, RoundingMode.HALF_UP)))
-                                    .orElse(null);
-                            return new ParsedBooking.SecurityTrade(symbol, row.get("name").orElse(symbol),
-                                    SELL.equals(tradeType) ? quantity.negate() : quantity, unitPrice);
-                        })));
+                        .map(quantity -> new ParsedBooking.SecurityTrade(symbol, row.get("name").orElse(symbol),
+                                SELL.equals(tradeType) ? quantity.negate() : quantity,
+                                this.unitPrice(row, quantity).orElse(null)))));
     }
 
     private Optional<BigDecimal> quantity(final CsvReader.Row row) {
-        return row.get("shares").map(ParseSupport::decimal)
+        return row.get("shares").map(shares -> ParseSupport.exactDecimal(shares, PRICE_SCALE))
+                .filter(shares -> shares.signum() != 0)
                 .or(() -> row.get("description")
                         .map(QUANTITY::matcher)
                         .filter(Matcher::find)
-                        .map(matcher -> new BigDecimal(matcher.group(1).replace(',', '.'))));
+                        .map(matcher -> ParseSupport.exactDecimal(matcher.group(1).replace(',', '.'),
+                                PRICE_SCALE)));
+    }
+
+    /**
+     * The execution price, otherwise the traded amount (without fees and taxes) per share.
+     */
+    private Optional<BigDecimal> unitPrice(final CsvReader.Row row, final BigDecimal quantity) {
+        return row.get("price").map(price -> ParseSupport.exactDecimal(price, PRICE_SCALE))
+                .map(BigDecimal::abs)
+                .filter(price -> price.signum() > 0)
+                .or(() -> row.get("amount").map(ParseSupport::decimal)
+                        .map(amount -> amount.abs().divide(quantity, PRICE_SCALE, RoundingMode.HALF_UP)));
     }
 }

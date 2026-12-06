@@ -40,6 +40,20 @@ public final class ParseSupport {
         }
     }
 
+    /**
+     * Parses a share quantity or unit price with a dot as decimal separator like {@code 0.123456}, keeping its
+     * precision up to {@code maxScale} decimals. Rounding it to cents would leave residual shares when fractional
+     * savings plan purchases are summed up and sold.
+     */
+    public static BigDecimal exactDecimal(final String raw, final int maxScale) {
+        try {
+            final BigDecimal value = new BigDecimal(raw.strip());
+            return value.scale() > maxScale ? value.setScale(maxScale, RoundingMode.HALF_UP) : value;
+        } catch (final NumberFormatException e) {
+            throw new ImportException(ErrorCode.IMPORT_INVALID_AMOUNT, Map.of("value", raw), e);
+        }
+    }
+
     public static LocalDate date(final String raw, final DateTimeFormatter formatter) {
         try {
             return LocalDate.parse(raw.strip(), formatter);

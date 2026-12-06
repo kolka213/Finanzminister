@@ -8,7 +8,6 @@ import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.persistence.Tuple;
 import jakarta.transaction.Transactional;
 import java.math.BigDecimal;
-import java.math.RoundingMode;
 import java.time.LocalDate;
 import java.time.YearMonth;
 import java.util.Comparator;
@@ -26,11 +25,10 @@ import java.util.stream.Stream;
 @ApplicationScoped
 public class PortfolioService {
 
-    private static final int MONEY_SCALE = 2;
-
     private final AccountRepository accountRepository;
     private final SecurityPriceRepository priceRepository;
     private final CurrentUser currentUser;
+    private final HoldingCalculator holdingCalculator = new HoldingCalculator();
 
     public PortfolioService(final AccountRepository accountRepository,
             final SecurityPriceRepository priceRepository, final CurrentUser currentUser) {
@@ -41,10 +39,10 @@ public class PortfolioService {
 
     public Portfolio portfolio() {
         final Map<String, List<SecurityTrade>> trades = this.tradesByIsin();
-        final Map<String, List<SecurityPrice>> prices = this.pricesByIsin();
+        final Map<String, List<PricePoint>> prices = this.pricesByIsin();
         final LocalDate today = LocalDate.now();
         final List<Holding> holdings = trades.entrySet().stream()
-                .map(entry -> this.holding(entry.getKey(), entry.getValue(),
+                .map(entry -> this.holdingCalculator.holding(entry.getKey(), entry.getValue(),
                         prices.getOrDefault(entry.getKey(), List.of()), today))
                 .flatMap(Optional::stream)
                 .sorted(Comparator.comparing(Holding::value).reversed())
@@ -74,7 +72,7 @@ public class PortfolioService {
     public List<NetWorthPoint> netWorth(final YearMonth fromMonth, final YearMonth toMonth) {
         final List<Account> accounts = this.accountRepository.listByUser(this.currentUser.id());
         final Map<String, List<SecurityTrade>> trades = this.tradesByIsin();
-        final Map<String, List<SecurityPrice>> prices = this.pricesByIsin();
+        final Map<String, List<PricePoint>> prices = this.pricesByIsin();
         final LocalDate today = LocalDate.now();
         return Stream.iterate(fromMonth, month -> !month.isAfter(toMonth), month -> month.plusMonths(1))
                 .map(month -> month.atEndOfMonth().isAfter(today) ? today : month.atEndOfMonth())
@@ -86,7 +84,7 @@ public class PortfolioService {
                             .flatMap(Optional::stream)
                             .reduce(BigDecimal.ZERO, BigDecimal::add);
                     final BigDecimal securities = trades.entrySet().stream()
-                            .map(entry -> this.holding(entry.getKey(), entry.getValue(),
+                            .map(entry -> this.holdingCalculator.holding(entry.getKey(), entry.getValue(),
                                     prices.getOrDefault(entry.getKey(), List.of()), date))
                             .flatMap(Optional::stream)
                             .map(Holding::value)
@@ -94,42 +92,6 @@ public class PortfolioService {
                     return new NetWorthPoint(date, cash, securities, cash.add(securities));
                 })
                 .toList();
-    }
-
-    /**
-     * The position in one security on a day; empty if nothing was held then (no trades yet or sold out).
-     */
-    private Optional<Holding> holding(final String isin, final List<SecurityTrade> allTrades,
-            final List<SecurityPrice> allPrices, final LocalDate date) {
-        final List<SecurityTrade> trades = allTrades.stream().filter(trade -> !trade.date().isAfter(date)).toList();
-        final BigDecimal quantity = trades.stream().map(SecurityTrade::quantity)
-                .reduce(BigDecimal.ZERO, BigDecimal::add);
-        return Optional.of(quantity)
-                .filter(held -> held.signum() > 0)
-                .flatMap(held -> this.latestPrice(trades, allPrices, date)
-                        .map(price -> {
-                            final BigDecimal netInvested = trades.stream().map(SecurityTrade::amount)
-                                    .reduce(BigDecimal.ZERO, BigDecimal::add).negate();
-                            final BigDecimal value = held.multiply(price.price())
-                                    .setScale(MONEY_SCALE, RoundingMode.HALF_UP);
-                            return new Holding(isin, trades.getLast().name(), held, netInvested, price.price(),
-                                    price.date(), price.source(), value, value.subtract(netInvested));
-                        }));
-    }
-
-    /**
-     * The newest price on or before the day; on the same day the user's price wins over the execution price.
-     */
-    private Optional<PricePoint> latestPrice(final List<SecurityTrade> trades, final List<SecurityPrice> prices,
-            final LocalDate date) {
-        final Stream<PricePoint> tradePrices = trades.stream()
-                .flatMap(trade -> trade.unitPriceOptional().stream()
-                        .map(price -> new PricePoint(trade.date(), price, PriceSource.TRADE)));
-        final Stream<PricePoint> manualPrices = prices.stream()
-                .filter(price -> !price.getPriceDate().isAfter(date))
-                .map(price -> new PricePoint(price.getPriceDate(), price.getPrice(), PriceSource.MANUAL));
-        return Stream.concat(tradePrices, manualPrices)
-                .max(Comparator.comparing(PricePoint::date).thenComparing(PricePoint::source));
     }
 
     private Map<String, List<SecurityTrade>> tradesByIsin() {
@@ -149,11 +111,11 @@ public class PortfolioService {
                 .collect(Collectors.groupingBy(SecurityTrade::isin));
     }
 
-    private Map<String, List<SecurityPrice>> pricesByIsin() {
+    private Map<String, List<PricePoint>> pricesByIsin() {
         return this.priceRepository.listByUser(this.currentUser.id()).stream()
-                .collect(Collectors.groupingBy(SecurityPrice::getIsin));
+                .collect(Collectors.groupingBy(SecurityPrice::getIsin, Collectors.mapping(
+                        price -> new PricePoint(price.getPriceDate(), price.getPrice(), PriceSource.MANUAL),
+                        Collectors.toList())));
     }
 
-    private record PricePoint(LocalDate date, BigDecimal price, PriceSource source) {
-    }
 }
