@@ -1,5 +1,13 @@
 # Changelog
 
+## [3.2.1](https://github.com/kolka213/Finanzminister/compare/v3.2.0...v3.2.1) (2026-12-06)
+
+
+### Bug Fixes
+
+* **booking:** leave transfers out of booking list totals ([1e30bcd](https://github.com/kolka213/Finanzminister/commit/1e30bcdfb284c86711171082d086c63c0289a3fa))
+* **dashboard:** keep uncategorized debits in the category spending ([c8933e9](https://github.com/kolka213/Finanzminister/commit/c8933e9b18aaf0f566d5dbce42978139d22fcfd2))
+
 ## [3.2.0](https://github.com/kolka213/Finanzminister/compare/v3.1.0...v3.2.0) (2026-12-06)
 
 
