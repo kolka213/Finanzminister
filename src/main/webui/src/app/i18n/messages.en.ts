@@ -76,6 +76,8 @@ export const EN = {
     contractOnly: 'Only payments of one contract',
     balance: 'Balance',
     count: 'Transactions',
+    totalsHint:
+      'Income and expenses leave out transfers between your own accounts and securities trades.',
     empty: 'No transactions found. Import a file under “Accounts”.',
     date: 'Date',
     payeePurpose: 'Payee / reference',

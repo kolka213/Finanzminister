@@ -75,6 +75,8 @@ export const DE: Messages = {
     contractOnly: 'Nur Zahlungen eines Vertrags',
     balance: 'Saldo',
     count: 'Umsätze',
+    totalsHint:
+      'Einnahmen und Ausgaben ohne Umbuchungen zwischen deinen Konten und ohne Wertpapiergeschäfte.',
     empty: 'Keine Umsätze gefunden. Importiere eine Datei unter „Konten“.',
     date: 'Datum',
     payeePurpose: 'Empfänger / Zweck',

@@ -1,6 +1,7 @@
 package de.schwabe.finanzminister.booking;
 
 import de.schwabe.finanzminister.category.Category;
+import de.schwabe.finanzminister.category.CategoryKind;
 import de.schwabe.finanzminister.category.CategoryRepository;
 import de.schwabe.finanzminister.common.ErrorCode;
 import de.schwabe.finanzminister.common.ResourceNotFoundException;
@@ -27,6 +28,7 @@ import java.util.Optional;
 public class BookingService {
 
     private static final int MAX_PAGE_SIZE = 500;
+    private static final String NOT_TRANSFER = "(c is null or c.kind <> :transfer)";
 
     private final BookingRepository bookingRepository;
     private final CategoryRepository categoryRepository;
@@ -62,17 +64,33 @@ public class BookingService {
                 .map(BookingDto::from)
                 .toList();
 
+        final String counted = this.countsAsCashflow(filter);
         final TypedQuery<Tuple> totals = em.createQuery(
                 "select count(b), "
-                        + "coalesce(sum(case when b.amount > 0 then b.amount else 0 end), 0), "
-                        + "coalesce(sum(case when b.amount < 0 then b.amount else 0 end), 0) "
-                        + "from Booking b left join b.category" + where.clause(),
+                        + "coalesce(sum(case when b.amount > 0 and " + counted + " then b.amount else 0 end), 0), "
+                        + "coalesce(sum(case when b.amount < 0 and " + counted + " then b.amount else 0 end), 0) "
+                        + "from Booking b left join b.category c" + where.clause(),
                 Tuple.class);
         where.params().forEach(totals::setParameter);
+        Optional.of(counted)
+                .filter(NOT_TRANSFER::equals)
+                .ifPresent(condition -> totals.setParameter("transfer", CategoryKind.TRANSFER));
         final Tuple result = totals.getSingleResult();
 
         return new BookingPage(items, result.get(0, Long.class), pageIndex, pageSize,
                 result.get(1, BigDecimal.class), result.get(2, BigDecimal.class));
+    }
+
+    /**
+     * Income and expense totals leave out transfers between own accounts and securities trades, like the
+     * dashboard does; otherwise every transfer would count once as expense and once as income. Only an explicit
+     * category filter sums up exactly the selected category, so transfer categories still show their volume.
+     */
+    private String countsAsCashflow(final BookingFilter filter) {
+        return filter.categoryId()
+                .filter(id -> !filter.uncategorized())
+                .map(id -> "1 = 1")
+                .orElse(NOT_TRANSFER);
     }
 
     @Transactional

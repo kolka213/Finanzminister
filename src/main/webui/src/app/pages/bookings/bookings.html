@@ -80,6 +80,9 @@
       <strong>{{ page.totalCount }}</strong>
     </div>
   </section>
+  @if (category === '' || category === uncategorizedValue) {
+    <p class="muted totals-hint">{{ 'bookings.totalsHint' | t }}</p>
+  }
 
   @if (notice(); as message) {
     <p class="notice" role="status">{{ message }}</p>
