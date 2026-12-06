@@ -22,6 +22,7 @@ public enum ErrorCode {
     IMPORT_INVALID_DATE("Invalid date: {value}"),
     IMPORT_NOT_SPARKASSE("The file is not a Sparkasse export in CSV-CAMT V2 format"),
     IMPORT_NOT_TRADE_REPUBLIC("The file is not a Trade Republic transaction export"),
+    IMPORT_NOT_VR_BANK("The file is not a VR Bank CSV export"),
     IMPORT_FORMAT_MISSING("No import format is configured for this account"),
     RULE_NOT_FOUND("Rule not found"),
     RULE_DEFAULT_READ_ONLY("Only an admin can delete default rules"),

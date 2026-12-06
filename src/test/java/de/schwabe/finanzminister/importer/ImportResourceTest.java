@@ -67,6 +67,32 @@ class ImportResourceTest {
     }
 
     @Test
+    void importsVrBankFileIdempotentlyAndCategorizesBookingTypes() {
+        final int giro = this.createAccount("Giro VR", "DE38120300004711000001", "VR_BANK_CSV");
+
+        this.importFile(giro, "vr-bank.csv")
+                .body("total", equalTo(7))
+                .body("imported", equalTo(7))
+                .body("duplicates", equalTo(0));
+
+        this.importFile(giro, "vr-bank.csv")
+                .body("imported", equalTo(0))
+                .body("duplicates", equalTo(7));
+
+        final List<Map<String, Object>> items = given().queryParam("accountId", giro).queryParam("size", 100)
+                .when().get("/api/bookings")
+                .then().statusCode(200).extract().jsonPath().getList("items");
+        final Map<String, String> categoryByBookingText = items.stream()
+                .collect(Collectors.toMap(item -> String.valueOf(item.get("bookingText")) + "|" + item.get("purpose"),
+                        item -> String.valueOf(item.get("categoryName")), (first, second) -> first));
+        assertEquals("Bargeld", this.categoryOf(categoryByBookingText, "Auszahlung girocard"));
+        assertEquals("Gehalt & Einkommen", this.categoryOf(categoryByBookingText, "Lohn/Gehalt/Rente"));
+        assertEquals("Bankgebühren", this.categoryOf(categoryByBookingText, "Abschluss"));
+        assertEquals("Versicherungen", this.categoryOf(categoryByBookingText, "Basislastschrift|Beitrag"));
+        assertEquals("Energie & Nebenkosten", this.categoryOf(categoryByBookingText, "Basislastschrift|Abschlag"));
+    }
+
+    @Test
     void rejectsWrongFormat() {
         final int giro = this.createAccount("Giro falsch", "DE75512108001245126199", "SPARKASSE_CSV_CAMT_V2");
         this.importFile(giro, "trade-republic.csv", 400);
