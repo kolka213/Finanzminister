@@ -87,9 +87,14 @@ public class DashboardService {
         return new MonthlyCashflow(month.toString(), income, expenses, income.subtract(expenses));
     }
 
+    /**
+     * Net spending per expense category (refunds reduce it) plus the debits without a category.
+     * Uncategorized credits are income, so they must not offset the uncategorized spending.
+     */
     private List<CategorySpending> categorySpending(final LocalDate from, final LocalDate to) {
         return this.em().createQuery("""
-                        select c.id, c.name, c.code, c.color, sum(b.amount)
+                        select c.id, c.name, c.code, c.color,
+                            sum(case when c is not null or b.amount < 0 then b.amount else 0 end)
                         from Booking b left join b.category c
                         where b.account.user.id = :userId and b.bookingDate between :from and :to
                             and (c is null or c.kind = :expense)

@@ -2,6 +2,7 @@ package de.schwabe.finanzminister.account;
 
 import de.schwabe.finanzminister.common.ConflictException;
 import de.schwabe.finanzminister.common.ErrorCode;
+import de.schwabe.finanzminister.rule.CategorizationService;
 import de.schwabe.finanzminister.user.CurrentUser;
 import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.transaction.Transactional;
@@ -13,10 +14,13 @@ import java.util.Optional;
 public class AccountService {
 
     private final AccountRepository accountRepository;
+    private final CategorizationService categorizationService;
     private final CurrentUser currentUser;
 
-    public AccountService(final AccountRepository accountRepository, final CurrentUser currentUser) {
+    public AccountService(final AccountRepository accountRepository,
+            final CategorizationService categorizationService, final CurrentUser currentUser) {
         this.accountRepository = accountRepository;
+        this.categorizationService = categorizationService;
         this.currentUser = currentUser;
     }
 
@@ -40,6 +44,7 @@ public class AccountService {
                 });
         final Account account = new Account(this.currentUser.reference(), normalized.name(), normalized.iban(), normalized.bankFormat());
         this.accountRepository.persist(account);
+        this.recategorizeForOwnIbans();
         return AccountDto.from(account);
     }
 
@@ -58,8 +63,18 @@ public class AccountService {
         return this.accountRepository.findByIdAndUser(id, this.currentUser.id())
                 .map(account -> {
                     this.accountRepository.delete(account);
+                    this.recategorizeForOwnIbans();
                     return true;
                 })
                 .orElse(false);
+    }
+
+    /**
+     * Transfers between own accounts are recognized by the account IBANs. Bookings imported before another
+     * account existed are recategorized, so payments to that account become transfers (or stop being ones).
+     */
+    private void recategorizeForOwnIbans() {
+        this.accountRepository.flush();
+        this.categorizationService.recategorizeAll(this.currentUser.id());
     }
 }
