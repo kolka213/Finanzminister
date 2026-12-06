@@ -1,4 +1,4 @@
-export type BankFormat = 'SPARKASSE_CSV_CAMT_V2' | 'TRADE_REPUBLIC_CSV' | 'MANUAL';
+export type BankFormat = 'SPARKASSE_CSV_CAMT_V2' | 'TRADE_REPUBLIC_CSV' | 'VR_BANK_CSV' | 'MANUAL';
 
 export interface Account {
   id: number;
@@ -29,7 +29,12 @@ export interface Category {
   color: string;
 }
 
-export const BANK_FORMATS: BankFormat[] = ['SPARKASSE_CSV_CAMT_V2', 'TRADE_REPUBLIC_CSV', 'MANUAL'];
+export const BANK_FORMATS: BankFormat[] = [
+  'SPARKASSE_CSV_CAMT_V2',
+  'TRADE_REPUBLIC_CSV',
+  'VR_BANK_CSV',
+  'MANUAL',
+];
 
 export type BookingStatus = 'BOOKED' | 'PENDING';
 
