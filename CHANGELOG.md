@@ -1,5 +1,12 @@
 # Changelog
 
+## [3.2.2](https://github.com/kolka213/Finanzminister/compare/v3.2.1...v3.2.2) (2026-12-07)
+
+
+### Bug Fixes
+
+* **portfolio:** drop sold positions from the portfolio ([174911f](https://github.com/kolka213/Finanzminister/commit/174911ffd4cc18e0edb34f4c74066894dc95448e))
+
 ## [3.2.1](https://github.com/kolka213/Finanzminister/compare/v3.2.0...v3.2.1) (2026-12-06)
 
 
