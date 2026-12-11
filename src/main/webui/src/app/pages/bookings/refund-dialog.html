@@ -1,0 +1,104 @@
+<dialog #dialog class="refund-dialog" (cancel)="close()" [attr.aria-labelledby]="'refund-title'">
+  <header>
+    <h2 id="refund-title">
+      {{ (booking().amount > 0 ? 'refunds.titleForRefund' : 'refunds.titleForExpense') | t }}
+    </h2>
+    <p class="muted">
+      {{ booking().bookingDate | date: 'shortDate' }} · {{ title(booking()) }} ·
+      <strong [class.positive]="booking().amount > 0" [class.negative]="booking().amount < 0">
+        {{ booking().amount | currency: booking().currency }}
+      </strong>
+    </p>
+    <p class="muted hint">
+      {{ (booking().amount > 0 ? 'refunds.hintForRefund' : 'refunds.hintForExpense') | t }}
+    </p>
+  </header>
+
+  <input
+    type="search"
+    [ngModel]="filter()"
+    (ngModelChange)="filter.set($event)"
+    [placeholder]="'refunds.filterPlaceholder' | t"
+    [attr.aria-label]="'refunds.filterPlaceholder' | t"
+  />
+
+  <div class="candidates">
+    @if (loading()) {
+      <p class="muted">{{ 'refunds.loading' | t }}</p>
+    } @else if (visibleCandidates().length === 0) {
+      <p class="muted">{{ 'refunds.noCandidates' | t }}</p>
+    } @else {
+      <ul>
+        @for (candidate of visibleCandidates(); track candidate.id) {
+          <li>
+            <label>
+              <input
+                type="checkbox"
+                [checked]="selected().has(candidate.id)"
+                (change)="toggle(candidate.id)"
+              />
+              <span class="date">{{ candidate.bookingDate | date: 'shortDate' }}</span>
+              <span class="name">
+                {{ title(candidate) }}
+                @if (suggested().has(candidate.id)) {
+                  <span class="badge suggested">{{ 'refunds.suggested' | t }}</span>
+                }
+                <span class="muted account">{{ candidate.accountName }}</span>
+              </span>
+              <span
+                class="amount"
+                [class.positive]="candidate.amount > 0"
+                [class.negative]="candidate.amount < 0"
+              >
+                {{ candidate.amount | currency: candidate.currency }}
+              </span>
+            </label>
+          </li>
+        }
+      </ul>
+    }
+  </div>
+
+  <dl class="summary">
+    <div>
+      <dt>{{ 'refunds.expenses' | t }}</dt>
+      <dd class="negative">{{ -expenses() | currency: 'EUR' }}</dd>
+    </div>
+    <div>
+      <dt>{{ 'refunds.refunds' | t }}</dt>
+      <dd class="positive">{{ refunds() | currency: 'EUR' }}</dd>
+    </div>
+    <div>
+      <dt>{{ 'refunds.remainder' | t }}</dt>
+      <dd [class.positive]="remainder() > 0" [class.negative]="remainder() < 0">
+        {{ remainder() | currency: 'EUR' }}
+      </dd>
+    </div>
+  </dl>
+  <p class="muted hint">
+    @if (remainder() < 0) {
+      {{ 'refunds.remainderExpense' | t }}
+    } @else if (remainder() > 0) {
+      {{ 'refunds.remainderIncome' | t }}
+    } @else {
+      {{ 'refunds.remainderNone' | t }}
+    }
+  </p>
+
+  @if (error(); as message) {
+    <p class="error" role="alert">{{ message }}</p>
+  }
+
+  <footer>
+    @if (isLinked()) {
+      <button type="button" class="secondary danger" [disabled]="saving()" (click)="unlink()">
+        {{ 'refunds.unlink' | t }}
+      </button>
+    }
+    <span class="spacer"></span>
+    <button type="button" class="secondary" (click)="close()">{{ 'refunds.cancel' | t }}</button>
+    <button type="button" [disabled]="!valid() || saving()" (click)="save()">
+      {{ 'refunds.save' | t }}
+    </button>
+  </footer>
+</dialog>

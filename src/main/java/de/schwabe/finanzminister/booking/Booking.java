@@ -3,6 +3,7 @@ package de.schwabe.finanzminister.booking;
 import de.schwabe.finanzminister.account.Account;
 import de.schwabe.finanzminister.category.Category;
 import de.schwabe.finanzminister.contract.Contract;
+import de.schwabe.finanzminister.refund.RefundLink;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.EnumType;
@@ -105,6 +106,13 @@ public class Booking {
 
     @Column(name = "security_unit_price", precision = 19, scale = 6)
     private BigDecimal securityUnitPrice;
+
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "refund_link_id")
+    private RefundLink refundLink;
+
+    @Column(name = "netted_amount", nullable = false, precision = 15, scale = 2)
+    private BigDecimal nettedAmount = BigDecimal.ZERO;
 
     protected Booking() {
     }
@@ -297,5 +305,36 @@ public class Booking {
         this.securityName = name;
         this.securityQuantity = quantity;
         this.securityUnitPrice = unitPrice;
+    }
+
+    /**
+     * The refund link that groups this booking with the expenses or refunds it offsets.
+     */
+    public Optional<RefundLink> getRefundLink() {
+        return Optional.ofNullable(this.refundLink);
+    }
+
+    /**
+     * Part of the amount offset by the other side of the refund link, with the sign of the amount; 0 without link.
+     */
+    public BigDecimal getNettedAmount() {
+        return this.nettedAmount;
+    }
+
+    /**
+     * Amount that counts as income or expense: the amount minus the part a refund link offsets.
+     */
+    public BigDecimal getCountedAmount() {
+        return this.amount.subtract(this.nettedAmount);
+    }
+
+    public void linkRefund(final RefundLink link, final BigDecimal netted) {
+        this.refundLink = link;
+        this.nettedAmount = netted;
+    }
+
+    public void unlinkRefund() {
+        this.refundLink = null;
+        this.nettedAmount = BigDecimal.ZERO;
     }
 }

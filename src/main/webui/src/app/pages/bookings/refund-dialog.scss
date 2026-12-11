@@ -1,0 +1,143 @@
+.refund-dialog {
+  width: min(640px, calc(100vw - 24px));
+  max-height: calc(100vh - 24px);
+  padding: 16px;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: var(--surface);
+  color: var(--text);
+  box-sizing: border-box;
+
+  &[open] {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  &::backdrop {
+    background: rgb(0 0 0 / 40%);
+  }
+
+  h2 {
+    margin: 0 0 4px;
+    font-size: 1.15rem;
+  }
+
+  header p {
+    margin: 0;
+  }
+}
+
+.hint {
+  font-size: 0.85rem;
+  margin: 4px 0 0;
+}
+
+.candidates {
+  flex: 1;
+  min-height: 120px;
+  overflow-y: auto;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+
+  p {
+    padding: 12px;
+    margin: 0;
+  }
+
+  ul {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+
+  li + li {
+    border-top: 1px solid var(--border);
+  }
+
+  label {
+    display: grid;
+    grid-template-columns: auto 70px minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 10px;
+    padding: 8px 12px;
+    cursor: pointer;
+
+    &:hover {
+      background: var(--hover);
+    }
+  }
+
+  .date {
+    font-size: 0.8rem;
+    color: var(--muted);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .name {
+    overflow-wrap: anywhere;
+  }
+
+  .account {
+    display: block;
+    font-size: 0.75rem;
+  }
+
+  .amount {
+    white-space: nowrap;
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+  }
+}
+
+.badge.suggested {
+  font-size: 0.7rem;
+  padding: 1px 6px;
+  margin-left: 6px;
+  border-radius: 999px;
+  background: var(--accent-soft);
+  color: var(--accent);
+  white-space: nowrap;
+}
+
+.summary {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+  margin: 0;
+
+  div {
+    display: flex;
+    flex-direction: column;
+  }
+
+  dt {
+    font-size: 0.8rem;
+    color: var(--muted);
+  }
+
+  dd {
+    margin: 0;
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+  }
+}
+
+.error {
+  color: var(--negative);
+  margin: 0;
+}
+
+footer {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+
+  .spacer {
+    flex: 1;
+  }
+
+  .danger {
+    color: var(--negative);
+  }
+}

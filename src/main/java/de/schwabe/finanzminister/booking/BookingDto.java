@@ -1,6 +1,7 @@
 package de.schwabe.finanzminister.booking;
 
 import de.schwabe.finanzminister.category.Category;
+import de.schwabe.finanzminister.refund.RefundLink;
 import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.util.Optional;
@@ -11,7 +12,7 @@ public record BookingDto(Long id, Long accountId, String accountName, LocalDate 
         @Nullable String purpose, @Nullable String counterpartyName, @Nullable String counterpartyIban,
         @Nullable String creditorId, @Nullable String mccCode, BookingStatus status, @Nullable Long categoryId,
         @Nullable String categoryName, @Nullable String categoryCode, @Nullable String categoryColor,
-        boolean categoryManual) {
+        boolean categoryManual, @Nullable Long refundLinkId, BigDecimal nettedAmount, BigDecimal countedAmount) {
 
     public static BookingDto from(final Booking booking) {
         final Optional<Category> category = booking.getCategory();
@@ -22,6 +23,7 @@ public record BookingDto(Long id, Long accountId, String accountName, LocalDate 
                 booking.getCreditorId().orElse(null), booking.getMccCode().orElse(null), booking.getStatus(),
                 category.map(Category::getId).orElse(null), category.map(Category::getName).orElse(null),
                 category.flatMap(Category::getCode).orElse(null), category.map(Category::getColor).orElse(null),
-                booking.isCategoryManual());
+                booking.isCategoryManual(), booking.getRefundLink().map(RefundLink::getId).orElse(null),
+                booking.getNettedAmount(), booking.getCountedAmount());
     }
 }

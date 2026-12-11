@@ -29,6 +29,10 @@ public class BookingService {
 
     private static final int MAX_PAGE_SIZE = 500;
     private static final String NOT_TRANSFER = "(c is null or c.kind <> :transfer)";
+    /**
+     * The part of a booking that counts as income or expense: refund links net out their offset part.
+     */
+    private static final String COUNTED_AMOUNT = "(b.amount - b.nettedAmount)";
 
     private final BookingRepository bookingRepository;
     private final CategoryRepository categoryRepository;
@@ -67,8 +71,10 @@ public class BookingService {
         final String counted = this.countsAsCashflow(filter);
         final TypedQuery<Tuple> totals = em.createQuery(
                 "select count(b), "
-                        + "coalesce(sum(case when b.amount > 0 and " + counted + " then b.amount else 0 end), 0), "
-                        + "coalesce(sum(case when b.amount < 0 and " + counted + " then b.amount else 0 end), 0) "
+                        + "coalesce(sum(case when b.amount > 0 and " + counted + " then " + COUNTED_AMOUNT
+                        + " else 0 end), 0), "
+                        + "coalesce(sum(case when b.amount < 0 and " + counted + " then " + COUNTED_AMOUNT
+                        + " else 0 end), 0) "
                         + "from Booking b left join b.category c" + where.clause(),
                 Tuple.class);
         where.params().forEach(totals::setParameter);
@@ -83,7 +89,8 @@ public class BookingService {
 
     /**
      * Income and expense totals leave out transfers between own accounts and securities trades, like the
-     * dashboard does; otherwise every transfer would count once as expense and once as income. Only an explicit
+     * dashboard does; otherwise every transfer would count once as expense and once as income. Expenses and
+     * refunds linked to each other only count with their remainder. Only an explicit
      * category filter sums up exactly the selected category, so transfer categories still show their volume.
      */
     private String countsAsCashflow(final BookingFilter filter) {
