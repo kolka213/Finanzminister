@@ -14,11 +14,11 @@ public class RefundLinkRepository implements PanacheRepository<RefundLink> {
     /**
      * Deletes the user's links that no longer have any booking, e.g. after their account was deleted.
      */
-    public long deleteEmpty(final long userId) {
-        return this.getEntityManager()
-                .createQuery("delete from RefundLink l where l.user.id = :userId "
+    public void deleteEmpty(final long userId) {
+        this.getEntityManager()
+                .createStatement("delete from RefundLink l where l.user.id = :userId "
                         + "and not exists (select b.id from Booking b where b.refundLink = l)")
                 .setParameter("userId", userId)
-                .executeUpdate();
+                .execute();
     }
 }
