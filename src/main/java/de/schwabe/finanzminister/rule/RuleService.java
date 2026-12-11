@@ -1,6 +1,11 @@
 package de.schwabe.finanzminister.rule;
 
+import de.schwabe.finanzminister.booking.Booking;
+import de.schwabe.finanzminister.booking.BookingRepository;
 import de.schwabe.finanzminister.category.Category;
+import de.schwabe.finanzminister.category.CategoryKind;
+import de.schwabe.finanzminister.category.CategoryRepository;
+import de.schwabe.finanzminister.common.BadRequestMessageException;
 import de.schwabe.finanzminister.common.ErrorCode;
 import de.schwabe.finanzminister.common.ForbiddenActionException;
 import de.schwabe.finanzminister.common.ResourceNotFoundException;
@@ -10,6 +15,7 @@ import de.schwabe.finanzminister.user.UserRepository;
 import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.transaction.Transactional;
 import java.util.List;
+import java.util.Optional;
 
 @ApplicationScoped
 public class RuleService {
@@ -20,19 +26,91 @@ public class RuleService {
     private final CategoryRuleRepository ruleRepository;
     private final CategorizationService categorizationService;
     private final UserRepository userRepository;
+    private final BookingRepository bookingRepository;
+    private final CategoryRepository categoryRepository;
     private final CurrentUser currentUser;
 
     public RuleService(final CategoryRuleRepository ruleRepository,
             final CategorizationService categorizationService, final UserRepository userRepository,
+            final BookingRepository bookingRepository, final CategoryRepository categoryRepository,
             final CurrentUser currentUser) {
         this.ruleRepository = ruleRepository;
         this.categorizationService = categorizationService;
         this.userRepository = userRepository;
+        this.bookingRepository = bookingRepository;
+        this.categoryRepository = categoryRepository;
         this.currentUser = currentUser;
     }
 
     public List<RuleDto> listAll() {
         return this.ruleRepository.listForUser(this.currentUser.id()).stream().map(RuleDto::from).toList();
+    }
+
+    /**
+     * Derives a rule from one of the user's transactions and counts the user's transactions it would match,
+     * without saving anything.
+     */
+    @Transactional
+    public RuleProposal propose(final long bookingId) {
+        final RuleSuggestion suggestion = this.suggestionFor(this.booking(bookingId));
+        final CategoryRule probe = this.probe(suggestion);
+        final RuleMatcher matcher = new RuleMatcher();
+        final long matching = this.bookingRepository.stream("account.user.id = ?1", this.currentUser.id())
+                .filter(booking -> matcher.matches(probe, booking))
+                .count();
+        return new RuleProposal(suggestion.field(), suggestion.matchType(), suggestion.pattern(), matching);
+    }
+
+    /**
+     * Creates a user rule derived from one of the user's transactions (or changes the category of an identical
+     * rule) and recategorizes the user's transactions that were not categorized by hand.
+     */
+    @Transactional
+    public CreatedRule createFromBooking(final long bookingId, final long categoryId) {
+        final RuleSuggestion suggestion = this.suggestionFor(this.booking(bookingId));
+        final Category category = this.categoryRepository.findByIdOptional(categoryId)
+                .orElseThrow(() -> new ResourceNotFoundException(ErrorCode.CATEGORY_NOT_FOUND));
+        if (category.getKind() == CategoryKind.TRANSFER && this.matchesRefundLinked(suggestion)) {
+            throw new BadRequestMessageException(ErrorCode.RULE_TRANSFER_REFUND_LINKED);
+        }
+        final Optional<String> previousCategory = this.ruleRepository
+                .findSame(this.currentUser.id(), suggestion.field(), suggestion.matchType(), suggestion.pattern())
+                .map(existing -> existing.getCategory().getName());
+        final CategoryRule rule = this.upsert(suggestion, category);
+        this.ruleRepository.flush();
+        final int recategorized = this.categorizationService.recategorizeAll(this.currentUser.id());
+        return new CreatedRule(RuleDto.from(rule), previousCategory.orElse(null), recategorized);
+    }
+
+    /**
+     * A transfer rule must not reach refund-linked bookings: transfers never count, so the link would net out
+     * only its other side.
+     */
+    private boolean matchesRefundLinked(final RuleSuggestion suggestion) {
+        final CategoryRule probe = this.probe(suggestion);
+        final RuleMatcher matcher = new RuleMatcher();
+        return this.bookingRepository
+                .stream("categoryManual = false and account.user.id = ?1", this.currentUser.id())
+                .filter(booking -> booking.getRefundLink().isPresent())
+                .anyMatch(booking -> matcher.matches(probe, booking));
+    }
+
+    /**
+     * Unsaved rule used only for matching: the matcher reads field, match type and pattern.
+     */
+    private CategoryRule probe(final RuleSuggestion suggestion) {
+        return new CategoryRule(this.currentUser.reference(), null, suggestion.field(), suggestion.matchType(),
+                suggestion.pattern(), USER_RULE_PRIORITY);
+    }
+
+    private Booking booking(final long bookingId) {
+        return this.bookingRepository.findByIdAndUser(bookingId, this.currentUser.id())
+                .orElseThrow(() -> new ResourceNotFoundException(ErrorCode.BOOKING_NOT_FOUND));
+    }
+
+    private RuleSuggestion suggestionFor(final Booking booking) {
+        return RuleSuggestion.forBooking(booking)
+                .orElseThrow(() -> new BadRequestMessageException(ErrorCode.NO_RULE_DERIVABLE));
     }
 
     /**

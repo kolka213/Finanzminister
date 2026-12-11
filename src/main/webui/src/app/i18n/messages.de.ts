@@ -359,6 +359,7 @@ export const DE: Messages = {
     ACCOUNT_NOT_FOUND: 'Konto nicht gefunden',
     ACCOUNT_IBAN_EXISTS: 'Ein Konto mit dieser IBAN existiert bereits',
     BOOKING_NOT_FOUND: 'Umsatz nicht gefunden',
+    BOOKING_ID_NOT_FOUND: 'Umsatz {id} nicht gefunden',
     CATEGORY_NOT_FOUND: 'Kategorie nicht gefunden',
     BUDGET_NOT_FOUND: 'Budget nicht gefunden',
     BUDGET_EXPENSE_CATEGORY_ONLY: 'Budgets gibt es nur für Ausgabenkategorien',
@@ -382,7 +383,13 @@ export const DE: Messages = {
     REFUND_LINK_TRANSFER:
       'Umbuchungen zwischen deinen eigenen Konten können nicht als Erstattung verknüpft werden',
     REFUND_BOOKING_ALREADY_LINKED: 'Ein Umsatz ist bereits mit einer anderen Erstattung verknüpft',
+    TOO_MANY_IDS: 'Höchstens 200 Umsätze pro Aufruf',
+    EMPTY_ID: 'Umsatz-IDs dürfen nicht leer sein',
+    TOO_MANY_MONTHS: 'Höchstens 120 Monate pro Aufruf',
     RULE_NOT_FOUND: 'Regel nicht gefunden',
+    NO_RULE_DERIVABLE: 'Aus diesem Umsatz lässt sich keine Regel ableiten',
+    RULE_TRANSFER_REFUND_LINKED:
+      'Die Regel würde Umsätze mit Erstattungsverknüpfung zu Umbuchungen machen; entferne zuerst die Verknüpfungen',
     RULE_DEFAULT_READ_ONLY: 'Nur ein Admin kann Standardregeln löschen',
     USER_NOT_FOUND: 'Benutzer nicht gefunden',
     USERNAME_EXISTS: 'Ein Benutzer mit diesem Namen existiert bereits',

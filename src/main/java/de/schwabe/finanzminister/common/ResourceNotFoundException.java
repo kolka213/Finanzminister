@@ -12,6 +12,10 @@ public class ResourceNotFoundException extends ApplicationException {
         super(code, Map.of(), null);
     }
 
+    public ResourceNotFoundException(final ErrorCode code, final Map<String, String> params) {
+        super(code, params, null);
+    }
+
     @Override
     public Response.Status getStatus() {
         return Response.Status.NOT_FOUND;

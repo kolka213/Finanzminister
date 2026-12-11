@@ -85,6 +85,35 @@ Migrating existing data between PostgreSQL and MySQL is not supported.
 
 Transactions are categorized automatically by rules (default rules in `db/migration/<database>/V3__default_rules.sql`). Changing a category in the transaction list creates your own rule, which also re-sorts all similar transactions.
 
+## Using Finanzminister from Claude
+
+The app has a built-in [MCP](https://modelcontextprotocol.io) server at `/mcp`, so Claude Code or Claude Desktop on the same machine can search your transactions, categorize them, link refunds, create rules and answer questions about cash flow, budgets, contracts, savings goals, forecast, portfolio and net worth. It uses the same login as the web app and only sees the data of that user. Claude asks before it changes anything; `reviewMonth` is a ready-made prompt for a monthly review.
+
+The login is sent as an HTTP Basic header: `Basic ` followed by the Base64 encoding of `user:password`, e.g. `echo -n 'pascal:secret' | base64`.
+
+**Claude Code:**
+
+```bash
+claude mcp add --transport http finanzminister http://localhost:8080/mcp \
+  --header "Authorization: Basic <base64 of user:password>"
+```
+
+**Claude Desktop** (Settings → Developer → Edit Config, `claude_desktop_config.json`; needs Node.js for `npx`):
+
+```json
+{
+  "mcpServers": {
+    "finanzminister": {
+      "command": "npx",
+      "args": ["mcp-remote", "http://localhost:8080/mcp", "--header", "Authorization:${AUTH_HEADER}"],
+      "env": { "AUTH_HEADER": "Basic <base64 of user:password>" }
+    }
+  }
+}
+```
+
+The endpoint only accepts requests without a browser origin or from the app itself, so web pages cannot call it. To switch it off, set `FINANZMINISTER_MCP_ENABLED=false`; `/mcp` then answers 404 and the rest of the app is unaffected.
+
 ## Security prices
 
 The portfolio values holdings with the latest trade price, a price you enter, or a market price fetched with your own API key. Each user adds a provider and key under **Profile → Price data** (currently [EODHD](https://eodhd.com/financial-apis/), whose free plan allows 20 calls per day). Prices are fetched once a day at 23:00 and on demand with **Update prices** on the portfolio page; securities are found by ISIN on Xetra or another euro exchange.
