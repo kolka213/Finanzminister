@@ -44,7 +44,7 @@ public class TransactionTools {
     @Tool(description = "Sets one category on the given transactions, like a manual change in the app: no rule "
             + "is created and rules never change these transactions again. Omit categoryId to remove the "
             + "category. All or nothing: if one id is unknown, nothing changes. At most 200 ids.",
-            structuredContent = true, annotations = @Tool.Annotations(readOnlyHint = false))
+            structuredContent = true, annotations = @Tool.Annotations)
     public AssignCategoriesResult categorizeTransactions(
             @ToolArg(description = "Transaction ids from searchTransactions") final List<Long> transactionIds,
             @ToolArg(description = "Category id from listCategories; omit to remove the category")

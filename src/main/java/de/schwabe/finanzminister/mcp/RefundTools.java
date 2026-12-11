@@ -40,14 +40,14 @@ public class RefundTools {
     }
 
     @Tool(description = "Creates a refund link from at least one expense and one refund. " + LINKS,
-            structuredContent = true, annotations = @Tool.Annotations(readOnlyHint = false, destructiveHint = false))
+            structuredContent = true, annotations = @Tool.Annotations(destructiveHint = false))
     public RefundLinkDto linkRefund(
             @ToolArg(description = "Ids of all expenses and refunds of the link") final List<Long> transactionIds) {
         return this.refundService.create(new SaveRefundLinkRequest(McpArguments.ids(transactionIds)));
     }
 
     @Tool(description = "Replaces the transactions of a refund link; transactions left out are unlinked.",
-            structuredContent = true, annotations = @Tool.Annotations(readOnlyHint = false))
+            structuredContent = true, annotations = @Tool.Annotations)
     public RefundLinkDto updateRefundLink(@ToolArg(description = "Refund link id") final long linkId,
             @ToolArg(description = "Ids of all expenses and refunds the link should have")
             final List<Long> transactionIds) {
@@ -55,7 +55,7 @@ public class RefundTools {
     }
 
     @Tool(description = "Removes a refund link; its transactions count fully again.", structuredContent = true,
-            annotations = @Tool.Annotations(readOnlyHint = false, destructiveHint = true))
+            annotations = @Tool.Annotations)
     public Removed removeRefundLink(@ToolArg(description = "Refund link id") final long linkId) {
         this.refundService.delete(linkId);
         return new Removed("Refund link " + linkId + " removed");
