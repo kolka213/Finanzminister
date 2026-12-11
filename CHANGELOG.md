@@ -1,5 +1,23 @@
 # Changelog
 
+## [3.4.0](https://github.com/kolka213/Finanzminister/compare/v3.3.0...v3.4.0) (2026-12-11)
+
+
+### Features
+
+* **mcp:** add MCP endpoint with guard and account tools ([68a4261](https://github.com/kolka213/Finanzminister/commit/68a426129284f114adf295bc45b85bd073c226be))
+* **mcp:** add refund link tools ([6a303d9](https://github.com/kolka213/Finanzminister/commit/6a303d927eb69d23704fa41a2f8b82e4a88dae0e))
+* **mcp:** add report tools for cashflow, budgets, contracts, goals, forecast and portfolio ([10952b5](https://github.com/kolka213/Finanzminister/commit/10952b5d1cac76f33535ea28d015ff0a0b8d84ba))
+* **mcp:** add rule suggestion and creation tools ([82f6324](https://github.com/kolka213/Finanzminister/commit/82f6324bbf59663b52ea3eaa47826149d6ffd68b))
+* **mcp:** add transaction search and categorize tools ([1fd00ae](https://github.com/kolka213/Finanzminister/commit/1fd00ae2cc755c0368447a61707e64d748b12d79))
+* **mcp:** MCP server for Claude Desktop and Claude Code ([866b270](https://github.com/kolka213/Finanzminister/commit/866b270fe37065a9e35bac88d60d933e04c44b90))
+
+
+### Bug Fixes
+
+* **mcp:** cap month ranges, reject empty ids and mark overwriting tools destructive ([79e7eb5](https://github.com/kolka213/Finanzminister/commit/79e7eb53690586ab6060af4b12f247c5ec7d21d1))
+* **mcp:** name the missing id and block transfer rules on refund-linked transactions ([e172cca](https://github.com/kolka213/Finanzminister/commit/e172cca14272315e45d73137555008c64f63f11a))
+
 ## [3.3.0](https://github.com/kolka213/Finanzminister/compare/v3.2.2...v3.3.0) (2026-12-11)
 
 
