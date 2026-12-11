@@ -354,6 +354,7 @@ export const DE: Messages = {
     REFUND_BOOKING_ALREADY_LINKED: 'Ein Umsatz ist bereits mit einer anderen Erstattung verknüpft',
     TOO_MANY_IDS: 'Höchstens 200 Umsätze pro Aufruf',
     RULE_NOT_FOUND: 'Regel nicht gefunden',
+    NO_RULE_DERIVABLE: 'Aus diesem Umsatz lässt sich keine Regel ableiten',
     RULE_DEFAULT_READ_ONLY: 'Nur ein Admin kann Standardregeln löschen',
     USER_NOT_FOUND: 'Benutzer nicht gefunden',
     USERNAME_EXISTS: 'Ein Benutzer mit diesem Namen existiert bereits',

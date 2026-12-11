@@ -30,6 +30,7 @@ public enum ErrorCode {
     REFUND_BOOKING_ALREADY_LINKED("A transaction is already linked to another refund"),
     TOO_MANY_IDS("At most 200 transactions per call"),
     RULE_NOT_FOUND("Rule not found"),
+    NO_RULE_DERIVABLE("No rule can be derived from this transaction"),
     RULE_DEFAULT_READ_ONLY("Only an admin can delete default rules"),
     USER_NOT_FOUND("User not found"),
     USERNAME_EXISTS("A user with this name already exists"),
