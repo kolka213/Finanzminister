@@ -17,6 +17,7 @@ import java.util.Comparator;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import java.util.concurrent.locks.ReentrantLock;
 import java.util.function.BooleanSupplier;
 import java.util.stream.Collectors;
 import java.util.regex.Pattern;
@@ -50,6 +51,7 @@ public class PriceRefreshService {
     private final PortfolioService portfolioService;
     private final Instance<PriceProvider> providers;
     private final int maxCalls;
+    private final ReentrantLock lock = new ReentrantLock();
 
     public PriceRefreshService(final PriceProviderSettingRepository settingRepository,
             final SecuritySymbolRepository symbolRepository, final SecurityPriceRepository priceRepository,
@@ -86,6 +88,17 @@ public class PriceRefreshService {
      * @throws BadRequestMessageException if the user has no provider configured
      */
     public PriceRefreshResult refresh(final long userId) {
+        // One refresh at a time: a manual refresh during the daily run (or a double click) would otherwise fetch
+        // the same prices twice and insert the same symbol or price row concurrently.
+        this.lock.lock();
+        try {
+            return this.refreshLocked(userId);
+        } finally {
+            this.lock.unlock();
+        }
+    }
+
+    private PriceRefreshResult refreshLocked(final long userId) {
         final Credentials credentials = QuarkusTransaction.requiringNew()
                 .call(() -> this.settingRepository.findByUser(userId)
                         .map(setting -> new Credentials(setting.getProvider(), setting.getApiKey())))
