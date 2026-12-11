@@ -72,11 +72,13 @@ public class BudgetService {
     }
 
     /**
-     * Net spending per category in the month, at least 0.
+     * Net spending per category in the month, at least 0. Expenses refunded through a refund link only count
+     * with their remainder.
      */
     private Map<Long, BigDecimal> spentByCategory(final YearMonth month) {
         return this.budgetRepository.getEntityManager()
-                .createQuery("select b.category.id, sum(b.amount) from Booking b where b.category is not null "
+                .createQuery("select b.category.id, sum(b.amount - b.nettedAmount) from Booking b "
+                        + "where b.category is not null "
                         + "and b.account.user.id = :userId and b.bookingDate between :from and :to "
                         + "group by b.category.id", Tuple.class)
                 .setParameter("userId", this.currentUser.id())

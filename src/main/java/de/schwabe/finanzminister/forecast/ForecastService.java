@@ -95,7 +95,7 @@ public class ForecastService {
                             b.mandateReference, c.id)
                         from Booking b left join b.category c
                         where b.account.user.id = :userId and b.amount > 0 and b.bookingDate >= :from
-                            and (c is null or c.kind <> :transfer)
+                            and (c is null or c.kind <> :transfer) and b.refundLink is null
                         """, Payment.class)
                 .setParameter("userId", this.currentUser.id())
                 .setParameter("from", today.minusMonths(INCOME_MONTHS))
@@ -142,7 +142,7 @@ public class ForecastService {
 
     private BigDecimal variableSpending(final LocalDate from, final LocalDate to) {
         return this.entityManager.createQuery("""
-                        select coalesce(sum(b.amount), 0) from Booking b left join b.category c
+                        select coalesce(sum(b.amount - b.nettedAmount), 0) from Booking b left join b.category c
                         where b.account.user.id = :userId and b.amount < 0 and b.contract is null
                             and b.bookingDate between :from and :to and (c is null or c.kind <> :transfer)
                         """, BigDecimal.class)

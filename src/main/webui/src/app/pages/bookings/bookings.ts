@@ -6,13 +6,14 @@ import { AccountDto, BookingDto, BookingPage, CategoryDto } from '../../api/mode
 import { AccountsService, BookingsService, CategoriesService } from '../../api/services';
 import { I18n } from '../../i18n/i18n';
 import { CategoryNamePipe, TranslatePipe } from '../../i18n/translate.pipe';
+import { RefundChange, RefundDialog } from './refund-dialog';
 
 const UNCATEGORIZED = 'none';
 const PAGE_SIZE = 50;
 
 @Component({
   selector: 'app-bookings',
-  imports: [FormsModule, CurrencyPipe, DatePipe, TranslatePipe, CategoryNamePipe],
+  imports: [FormsModule, CurrencyPipe, DatePipe, TranslatePipe, CategoryNamePipe, RefundDialog],
   templateUrl: './bookings.html',
   styleUrl: './bookings.scss',
 })
@@ -29,6 +30,8 @@ export class BookingsPage implements OnInit {
   protected readonly result = signal<BookingPage | null>(null);
   protected readonly notice = signal<string | null>(null);
   protected readonly filtersOpen = signal(false);
+  /** Booking whose refund dialog is open. */
+  protected readonly refundBooking = signal<BookingDto | null>(null);
 
   protected accountId: number | null = null;
   protected contractId: number | null = null;
@@ -44,7 +47,9 @@ export class BookingsPage implements OnInit {
 
   ngOnInit(): void {
     this.accountService.listAccounts().subscribe((accounts) => this.accounts.set(accounts));
-    this.categoryService.listCategories().subscribe((categories) => this.categories.set(categories));
+    this.categoryService
+      .listCategories()
+      .subscribe((categories) => this.categories.set(categories));
     const params = this.route.snapshot.queryParamMap;
     this.accountId = params.has('accountId') ? Number(params.get('accountId')) : null;
     this.category = params.get('category') ?? '';
@@ -58,9 +63,12 @@ export class BookingsPage implements OnInit {
 
   /** Number of active filters besides the search, for the filter button on phones. */
   protected activeFilters(): number {
-    return [this.accountId !== null, this.category !== '', this.month !== '', this.contractId !== null].filter(
-      Boolean,
-    ).length;
+    return [
+      this.accountId !== null,
+      this.category !== '',
+      this.month !== '',
+      this.contractId !== null,
+    ].filter(Boolean).length;
   }
 
   protected resetFilters(): void {
@@ -89,17 +97,36 @@ export class BookingsPage implements OnInit {
   protected changeCategory(booking: BookingDto, value: string): void {
     const categoryId = value === '' ? null : Number(value);
     const request = { categoryId, createRule: categoryId !== null };
-    this.bookingService.assignBookingCategory({ id: booking.id, body: request }).subscribe((result) => {
-      if (result.rule) {
-        const others =
-          result.recategorized > 0 ? this.i18n.t('bookings.recategorized', { count: result.recategorized }) : '';
-        const category = this.i18n.categoryName(result.rule.categoryName, result.rule.categoryCode);
-        this.notice.set(this.i18n.t('bookings.ruleSaved', { pattern: result.rule.pattern, category }) + others);
-      } else {
-        this.notice.set(null);
-      }
+    this.bookingService
+      .assignBookingCategory({ id: booking.id, body: request })
+      .subscribe((result) => {
+        if (result.rule) {
+          const others =
+            result.recategorized > 0
+              ? this.i18n.t('bookings.recategorized', { count: result.recategorized })
+              : '';
+          const category = this.i18n.categoryName(
+            result.rule.categoryName,
+            result.rule.categoryCode,
+          );
+          this.notice.set(
+            this.i18n.t('bookings.ruleSaved', { pattern: result.rule.pattern, category }) + others,
+          );
+        } else {
+          this.notice.set(null);
+        }
+        this.reload();
+      });
+  }
+
+  protected refundClosed(change: RefundChange | null): void {
+    this.refundBooking.set(null);
+    if (change !== null) {
+      this.notice.set(
+        this.i18n.t(change === 'saved' ? 'bookings.refundSaved' : 'bookings.refundRemoved'),
+      );
       this.reload();
-    });
+    }
   }
 
   protected title(booking: BookingDto): string {
@@ -111,7 +138,8 @@ export class BookingsPage implements OnInit {
     this.bookingService
       .searchBookings({
         accountId: this.accountId ?? undefined,
-        categoryId: this.category && this.category !== UNCATEGORIZED ? Number(this.category) : undefined,
+        categoryId:
+          this.category && this.category !== UNCATEGORIZED ? Number(this.category) : undefined,
         contractId: this.contractId ?? undefined,
         uncategorized: this.category === UNCATEGORIZED || undefined,
         from: from ?? undefined,

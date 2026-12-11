@@ -2,6 +2,7 @@ package de.schwabe.finanzminister.account;
 
 import de.schwabe.finanzminister.common.ConflictException;
 import de.schwabe.finanzminister.common.ErrorCode;
+import de.schwabe.finanzminister.refund.RefundService;
 import de.schwabe.finanzminister.rule.CategorizationService;
 import de.schwabe.finanzminister.user.CurrentUser;
 import jakarta.enterprise.context.ApplicationScoped;
@@ -15,12 +16,15 @@ public class AccountService {
 
     private final AccountRepository accountRepository;
     private final CategorizationService categorizationService;
+    private final RefundService refundService;
     private final CurrentUser currentUser;
 
     public AccountService(final AccountRepository accountRepository,
-            final CategorizationService categorizationService, final CurrentUser currentUser) {
+            final CategorizationService categorizationService,
+            final RefundService refundService, final CurrentUser currentUser) {
         this.accountRepository = accountRepository;
         this.categorizationService = categorizationService;
+        this.refundService = refundService;
         this.currentUser = currentUser;
     }
 
@@ -64,6 +68,8 @@ public class AccountService {
                 .map(account -> {
                     this.accountRepository.delete(account);
                     this.recategorizeForOwnIbans();
+                    // Links that lost their expenses or refunds with the account are recalculated or removed.
+                    this.refundService.recalculate(this.currentUser.id());
                     return true;
                 })
                 .orElse(false);
