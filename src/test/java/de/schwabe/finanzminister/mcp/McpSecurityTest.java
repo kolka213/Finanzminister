@@ -1,6 +1,7 @@
 package de.schwabe.finanzminister.mcp;
 
 import static io.restassured.RestAssured.given;
+import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import de.schwabe.finanzminister.testsupport.TestUser;
@@ -66,6 +67,22 @@ class McpSecurityTest {
                 .toolsList(page -> names.set(page.tools().stream().map(tool -> tool.name()).toList()))
                 .thenAssertResults();
         assertTrue(names.get().containsAll(List.of("listAccounts", "listCategories")), names::toString);
+    }
+
+    @Test
+    void toolsThatOverwriteDataAreMarkedDestructive() {
+        final AtomicReference<List<McpAssured.ToolInfo>> tools = new AtomicReference<>();
+        TestUser.create().mcp().when().toolsList(page -> tools.set(page.tools())).thenAssertResults();
+        final List<String> destructive = tools.get().stream()
+                .filter(tool -> tool.annotations()
+                        .filter(annotations -> !annotations.readOnlyHint())
+                        .map(McpAssured.ToolAnnotations::destructiveHint)
+                        .orElse(false))
+                .map(McpAssured.ToolInfo::name)
+                .sorted()
+                .toList();
+        assertEquals(List.of("categorizeTransactions", "createRule", "removeRefundLink", "updateRefundLink"),
+                destructive);
     }
 
     @Test

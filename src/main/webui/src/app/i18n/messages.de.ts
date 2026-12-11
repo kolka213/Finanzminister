@@ -384,6 +384,8 @@ export const DE: Messages = {
       'Umbuchungen zwischen deinen eigenen Konten können nicht als Erstattung verknüpft werden',
     REFUND_BOOKING_ALREADY_LINKED: 'Ein Umsatz ist bereits mit einer anderen Erstattung verknüpft',
     TOO_MANY_IDS: 'Höchstens 200 Umsätze pro Aufruf',
+    EMPTY_ID: 'Umsatz-IDs dürfen nicht leer sein',
+    TOO_MANY_MONTHS: 'Höchstens 120 Monate pro Aufruf',
     RULE_NOT_FOUND: 'Regel nicht gefunden',
     NO_RULE_DERIVABLE: 'Aus diesem Umsatz lässt sich keine Regel ableiten',
     RULE_TRANSFER_REFUND_LINKED:

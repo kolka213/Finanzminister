@@ -59,6 +59,16 @@ class ReportToolsTest {
                 McpCalls.error(user, "getNetWorth", Map.of("fromMonth", "2026-04", "toMonth", "2026-03")));
     }
 
+    @Test
+    void monthRangesAreCappedAtTenYears() {
+        final TestUser user = TestUser.create();
+        assertEquals("At most 120 months per call",
+                McpCalls.error(user, "getNetWorth", Map.of("fromMonth", "2016-03", "toMonth", "2026-03")));
+        assertEquals("At most 120 months per call",
+                McpCalls.error(user, "getCashflow", Map.of("fromMonth", "0001-01", "toMonth", "9999-12")));
+        McpCalls.call(user, "getCashflow", Map.of("fromMonth", "2016-04", "toMonth", "2026-03"));
+    }
+
     private JsonPath rest(final TestUser user, final String path) {
         return user.request().when().get(path).then().statusCode(200).extract().jsonPath();
     }

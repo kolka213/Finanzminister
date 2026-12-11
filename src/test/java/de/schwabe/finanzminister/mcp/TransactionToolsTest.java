@@ -10,6 +10,7 @@ import de.schwabe.finanzminister.testsupport.SparkasseCsv;
 import de.schwabe.finanzminister.testsupport.TestUser;
 import io.quarkus.test.junit.QuarkusTest;
 import io.restassured.path.json.JsonPath;
+import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -89,6 +90,17 @@ class TransactionToolsTest {
 
         assertEquals("Transaction 999999999 not found", McpCalls.error(user, "categorizeTransactions",
                 Map.of("transactionIds", List.of(shop, 999_999_999), "categoryId", user.categoryId("SHOPPING"))));
+        assertEquals(0, user.bookings(Map.of("categoryId", user.categoryId("SHOPPING"))).getInt("totalCount"));
+    }
+
+    @Test
+    void missingIdIsAToolError() {
+        final TestUser user = this.withBookings();
+        final List<Integer> ids = new ArrayList<>(List.of(user.bookingIds("Laden").get(0)));
+        ids.add(null);
+
+        assertEquals("Transaction ids must not be empty", McpCalls.error(user, "categorizeTransactions",
+                Map.of("transactionIds", ids, "categoryId", user.categoryId("SHOPPING"))));
         assertEquals(0, user.bookings(Map.of("categoryId", user.categoryId("SHOPPING"))).getInt("totalCount"));
     }
 

@@ -40,7 +40,7 @@ public class RuleTools {
             + "category, and recategorizes all of the user's transactions that were not categorized by hand. If an "
             + "identical rule already exists, its category is changed and previousCategoryName names the old one. "
             + "Only call this after the user agreed to the rule.", structuredContent = true,
-            annotations = @Tool.Annotations(readOnlyHint = false, destructiveHint = false))
+            annotations = @Tool.Annotations(readOnlyHint = false, destructiveHint = true))
     public CreatedRule createRule(@ToolArg(description = "Id of the transaction the rule is derived from.")
             final long transactionId,
             @ToolArg(description = "Id of the category the rule assigns (see listCategories).") final long categoryId) {

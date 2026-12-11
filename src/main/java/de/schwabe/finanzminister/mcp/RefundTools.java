@@ -40,7 +40,7 @@ public class RefundTools {
     }
 
     @Tool(description = "Creates a refund link from at least one expense and one refund. " + LINKS,
-            structuredContent = true, annotations = @Tool.Annotations(readOnlyHint = false))
+            structuredContent = true, annotations = @Tool.Annotations(readOnlyHint = false, destructiveHint = false))
     public RefundLinkDto linkRefund(
             @ToolArg(description = "Ids of all expenses and refunds of the link") final List<Long> transactionIds) {
         return this.refundService.create(new SaveRefundLinkRequest(McpArguments.ids(transactionIds)));

@@ -32,6 +32,8 @@ public enum ErrorCode {
     REFUND_LINK_TRANSFER("Transfers between your own accounts cannot be linked as refunds"),
     REFUND_BOOKING_ALREADY_LINKED("A transaction is already linked to another refund"),
     TOO_MANY_IDS("At most 200 transactions per call"),
+    EMPTY_ID("Transaction ids must not be empty"),
+    TOO_MANY_MONTHS("At most 120 months per call"),
     RULE_NOT_FOUND("Rule not found"),
     NO_RULE_DERIVABLE("No rule can be derived from this transaction"),
     RULE_TRANSFER_REFUND_LINKED(
