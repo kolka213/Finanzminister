@@ -19,6 +19,8 @@
         <surefire-plugin.version>3.5.6</surefire-plugin.version>
         <jacoco.version>0.8.14</jacoco.version>
         <jetbrains-annotations.version>26.1.0</jetbrains-annotations.version>
+        <!-- Only release line for Quarkus 4 so far (alpha), see docs/superpowers/specs/2026-12-11-mcp-server-design.md -->
+        <quarkiverse-mcp.version>3.0.0.Alpha1</quarkiverse-mcp.version>
     </properties>
 
     <dependencyManagement>
@@ -82,6 +84,11 @@
             <groupId>io.quarkus</groupId>
             <artifactId>quarkus-arc</artifactId>
         </dependency>
+        <dependency>
+            <groupId>io.quarkiverse.mcp</groupId>
+            <artifactId>quarkus-mcp-server-http</artifactId>
+            <version>${quarkiverse-mcp.version}</version>
+        </dependency>
         <!-- @Nullable on DTO record components: SmallRye OpenAPI marks these properties as nullable,
              which the generated TypeScript client turns into "T | null" -->
         <dependency>
@@ -102,6 +109,12 @@
         <dependency>
             <groupId>io.quarkus</groupId>
             <artifactId>quarkus-test-security</artifactId>
+            <scope>test</scope>
+        </dependency>
+        <dependency>
+            <groupId>io.quarkiverse.mcp</groupId>
+            <artifactId>quarkus-mcp-server-test</artifactId>
+            <version>${quarkiverse-mcp.version}</version>
             <scope>test</scope>
         </dependency>
         <dependency>

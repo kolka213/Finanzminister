@@ -2,6 +2,7 @@ package de.schwabe.finanzminister.testsupport;
 
 import static io.restassured.RestAssured.given;
 
+import io.quarkiverse.mcp.server.test.McpAssured;
 import io.restassured.http.ContentType;
 import io.restassured.path.json.JsonPath;
 import io.restassured.specification.RequestSpecification;
@@ -38,6 +39,20 @@ public final class TestUser {
                 .when().post("/api/users")
                 .then().statusCode(201);
         return new TestUser(username, password);
+    }
+
+    public String username() {
+        return this.username;
+    }
+
+    /**
+     * MCP client over Streamable HTTP, logged in as this user.
+     */
+    public McpAssured.McpStreamableTestClient mcp() {
+        return McpAssured.newStreamableClient()
+                .setBasicAuth(this.username, this.password)
+                .build()
+                .connect();
     }
 
     public RequestSpecification request() {
