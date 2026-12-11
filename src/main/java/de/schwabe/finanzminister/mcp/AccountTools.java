@@ -4,15 +4,13 @@ import de.schwabe.finanzminister.account.AccountDto;
 import de.schwabe.finanzminister.account.AccountService;
 import de.schwabe.finanzminister.category.CategoryDto;
 import de.schwabe.finanzminister.category.CategoryResource;
-import de.schwabe.finanzminister.common.ApplicationException;
 import io.quarkiverse.mcp.server.Tool;
-import io.quarkiverse.mcp.server.WrapBusinessError;
 import java.util.List;
 
 /**
  * MCP tools for the master data that other tools refer to by id: accounts and categories.
  */
-@WrapBusinessError(ApplicationException.class)
+@McpToolErrors
 public class AccountTools {
 
     private final AccountService accountService;

@@ -3,6 +3,7 @@ package de.schwabe.finanzminister.booking;
 import de.schwabe.finanzminister.category.Category;
 import de.schwabe.finanzminister.category.CategoryKind;
 import de.schwabe.finanzminister.category.CategoryRepository;
+import de.schwabe.finanzminister.common.BadRequestMessageException;
 import de.schwabe.finanzminister.common.ErrorCode;
 import de.schwabe.finanzminister.common.ResourceNotFoundException;
 import de.schwabe.finanzminister.rule.CategorizationService;
@@ -121,6 +122,35 @@ public class BookingService {
                 .orElse(0);
         return new AssignCategoryResult(BookingDto.from(booking), rule.map(RuleDto::from).orElse(null),
                 recategorized);
+    }
+
+    /**
+     * Sets the same category by hand on several bookings, like the UI does without a rule. All or nothing: an
+     * unknown or foreign id changes nothing. A refund-linked booking cannot become a transfer, because transfers
+     * never count and the link would net out its other side alone.
+     *
+     * @param categoryId empty removes the category
+     */
+    @Transactional
+    public AssignCategoriesResult assignCategories(final List<Long> bookingIds, final Optional<Long> categoryId) {
+        final long userId = this.currentUser.id();
+        final List<Booking> bookings = bookingIds.stream()
+                .distinct()
+                .map(id -> this.bookingRepository.findByIdAndUser(id, userId)
+                        .orElseThrow(() -> new ResourceNotFoundException(ErrorCode.BOOKING_NOT_FOUND)))
+                .toList();
+        final Optional<Category> category = categoryId
+                .map(id -> this.categoryRepository.findByIdOptional(id)
+                        .orElseThrow(() -> new ResourceNotFoundException(ErrorCode.CATEGORY_NOT_FOUND)));
+        category.filter(selected -> selected.getKind() == CategoryKind.TRANSFER)
+                .flatMap(transfer -> bookings.stream()
+                        .filter(booking -> booking.getRefundLink().isPresent())
+                        .findAny())
+                .ifPresent(linked -> {
+                    throw new BadRequestMessageException(ErrorCode.REFUND_LINK_TRANSFER);
+                });
+        bookings.forEach(booking -> booking.assignCategoryManually(category.orElse(null)));
+        return new AssignCategoriesResult(bookings.size(), bookings.stream().map(BookingDto::from).toList());
     }
 
     /**

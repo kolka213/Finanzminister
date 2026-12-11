@@ -352,6 +352,7 @@ export const DE: Messages = {
     REFUND_LINK_TRANSFER:
       'Umbuchungen zwischen deinen eigenen Konten können nicht als Erstattung verknüpft werden',
     REFUND_BOOKING_ALREADY_LINKED: 'Ein Umsatz ist bereits mit einer anderen Erstattung verknüpft',
+    TOO_MANY_IDS: 'Höchstens 200 Umsätze pro Aufruf',
     RULE_NOT_FOUND: 'Regel nicht gefunden',
     RULE_DEFAULT_READ_ONLY: 'Nur ein Admin kann Standardregeln löschen',
     USER_NOT_FOUND: 'Benutzer nicht gefunden',
