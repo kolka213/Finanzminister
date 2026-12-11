@@ -31,19 +31,12 @@ final class HoldingCalculator {
      *
      * @param trades the security's trades; within a day, buys are replayed before sells, since the export does
      *               not tell the time and a sale cannot come before the purchase of its shares
-     * @param prices the user's own prices of the security
+     * @param prices the user's own and fetched market prices of the security
      */
     Optional<Holding> holding(final String isin, final List<SecurityTrade> trades, final List<PricePoint> prices,
             final LocalDate date) {
-        final List<SecurityTrade> tradesUntil = trades.stream()
-                .filter(trade -> !trade.date().isAfter(date))
-                .sorted(Comparator.comparing(SecurityTrade::date)
-                        .thenComparing(trade -> trade.quantity().signum(), Comparator.reverseOrder()))
-                .toList();
-        final Position position = tradesUntil.stream().reduce(Position.EMPTY, Position::apply, (first, second) -> {
-            throw new UnsupportedOperationException("trades are replayed sequentially");
-        });
-        return Optional.of(position)
+        final List<SecurityTrade> tradesUntil = this.tradesUntil(trades, date);
+        return Optional.of(this.position(tradesUntil))
                 .filter(Position::isOpen)
                 .flatMap(open -> this.latestPrice(tradesUntil, prices, date)
                         .map(price -> {
@@ -56,7 +49,29 @@ final class HoldingCalculator {
     }
 
     /**
-     * The newest price on or before the day; on the same day the user's price wins over the execution price.
+     * Whether any shares of the security are held on the day.
+     */
+    boolean isHeld(final List<SecurityTrade> trades, final LocalDate date) {
+        return this.position(this.tradesUntil(trades, date)).isOpen();
+    }
+
+    private List<SecurityTrade> tradesUntil(final List<SecurityTrade> trades, final LocalDate date) {
+        return trades.stream()
+                .filter(trade -> !trade.date().isAfter(date))
+                .sorted(Comparator.comparing(SecurityTrade::date)
+                        .thenComparing(trade -> trade.quantity().signum(), Comparator.reverseOrder()))
+                .toList();
+    }
+
+    private Position position(final List<SecurityTrade> tradesUntil) {
+        return tradesUntil.stream().reduce(Position.EMPTY, Position::apply, (first, second) -> {
+            throw new UnsupportedOperationException("trades are replayed sequentially");
+        });
+    }
+
+    /**
+     * The newest price on or before the day; on the same day the user's price wins over a
+     * market price, which wins over the execution price.
      */
     private Optional<PricePoint> latestPrice(final List<SecurityTrade> trades, final List<PricePoint> prices,
             final LocalDate date) {

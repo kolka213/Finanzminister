@@ -738,9 +738,72 @@
         },
         "required" : [ "holdings", "value", "netInvested", "gain" ]
       },
+      "PriceProviderStatus" : {
+        "type" : "object",
+        "properties" : {
+          "provider" : {
+            "anyOf" : [ {
+              "$ref" : "#/components/schemas/PriceProviderType"
+            }, {
+              "type" : "null"
+            } ]
+          },
+          "keyHint" : {
+            "type" : [ "string", "null" ]
+          },
+          "lastRefreshAt" : {
+            "anyOf" : [ {
+              "$ref" : "#/components/schemas/OffsetDateTime"
+            }, {
+              "type" : "null"
+            } ]
+          },
+          "lastError" : {
+            "anyOf" : [ {
+              "$ref" : "#/components/schemas/PriceRefreshError"
+            }, {
+              "type" : "null"
+            } ]
+          }
+        },
+        "required" : [ "provider", "keyHint", "lastRefreshAt", "lastError" ]
+      },
+      "PriceProviderType" : {
+        "type" : "string",
+        "enum" : [ "EODHD" ]
+      },
+      "PriceRefreshError" : {
+        "type" : "string",
+        "enum" : [ "INVALID_KEY", "LIMIT_REACHED", "UNAVAILABLE" ]
+      },
+      "PriceRefreshResult" : {
+        "type" : "object",
+        "properties" : {
+          "updated" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "notFound" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "remaining" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "error" : {
+            "anyOf" : [ {
+              "$ref" : "#/components/schemas/PriceRefreshError"
+            }, {
+              "type" : "null"
+            } ]
+          }
+        },
+        "required" : [ "updated", "notFound", "remaining", "error" ]
+      },
       "PriceSource" : {
         "type" : "string",
-        "enum" : [ "TRADE", "MANUAL" ]
+        "enum" : [ "TRADE", "MARKET", "MANUAL" ]
       },
       "RuleDto" : {
         "type" : "object",
@@ -793,6 +856,19 @@
           "monthlyLimit" : {
             "type" : "number",
             "minimum" : 0.01
+          }
+        }
+      },
+      "SavePriceProviderRequest" : {
+        "type" : "object",
+        "required" : [ "provider" ],
+        "properties" : {
+          "provider" : {
+            "$ref" : "#/components/schemas/PriceProviderType"
+          },
+          "apiKey" : {
+            "type" : [ "string", "null" ],
+            "maxLength" : 200
           }
         }
       },
@@ -1650,6 +1726,84 @@
           }
         },
         "summary" : "Get Net Worth"
+      }
+    },
+    "/api/portfolio/price-provider" : {
+      "put" : {
+        "operationId" : "savePriceProvider",
+        "tags" : [ "Portfolio" ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/SavePriceProviderRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/PriceProviderStatus"
+                }
+              }
+            }
+          },
+          "400" : {
+            "description" : "Bad Request"
+          }
+        },
+        "summary" : "Save Price Provider"
+      },
+      "get" : {
+        "operationId" : "getPriceProvider",
+        "tags" : [ "Portfolio" ],
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/PriceProviderStatus"
+                }
+              }
+            }
+          }
+        },
+        "summary" : "Get Price Provider"
+      },
+      "delete" : {
+        "operationId" : "deletePriceProvider",
+        "tags" : [ "Portfolio" ],
+        "responses" : {
+          "204" : {
+            "description" : "No Content"
+          }
+        },
+        "summary" : "Delete Price Provider"
+      }
+    },
+    "/api/portfolio/prices/refresh" : {
+      "post" : {
+        "operationId" : "refreshPrices",
+        "tags" : [ "Portfolio" ],
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/PriceRefreshResult"
+                }
+              }
+            }
+          }
+        },
+        "summary" : "Refresh Prices"
       }
     },
     "/api/portfolio/prices/{isin}" : {

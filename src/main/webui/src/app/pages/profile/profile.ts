@@ -2,8 +2,8 @@ import { DatePipe } from '@angular/common';
 import { HttpErrorResponse } from '@angular/common/http';
 import { Component, OnInit, inject, signal } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
-import { UserDto } from '../../api/models';
-import { MeService, UsersService } from '../../api/services';
+import { PriceProviderStatus, PriceProviderType, UserDto } from '../../api/models';
+import { MeService, PortfolioService, UsersService } from '../../api/services';
 import { Session } from '../../core/session';
 import { I18n } from '../../i18n/i18n';
 import { TranslatePipe } from '../../i18n/translate.pipe';
@@ -11,8 +11,11 @@ import { TranslatePipe } from '../../i18n/translate.pipe';
 /** Same minimum as the backend (UserService.MIN_PASSWORD_LENGTH). */
 const MIN_PASSWORD_LENGTH = 8;
 
+/** Providers offered for price data; the backend's PriceProviderType. */
+const PRICE_PROVIDERS: PriceProviderType[] = ['EODHD'];
+
 /**
- * The logged-in user's own password and, for admins, the user management.
+ * The logged-in user's own password, their price data provider and, for admins, the user management.
  */
 @Component({
   selector: 'app-profile',
@@ -24,11 +27,15 @@ export class ProfilePage implements OnInit {
   protected readonly session = inject(Session);
   private readonly meService = inject(MeService);
   private readonly usersService = inject(UsersService);
+  private readonly portfolioService = inject(PortfolioService);
   private readonly fb = inject(FormBuilder);
   private readonly i18n = inject(I18n);
 
   protected readonly minLength = MIN_PASSWORD_LENGTH;
   protected readonly users = signal<UserDto[]>([]);
+  protected readonly priceProviders = PRICE_PROVIDERS;
+  protected readonly priceProvider = signal<PriceProviderStatus | null>(null);
+  protected readonly providerMessage = signal<{ text: string; error: boolean } | null>(null);
   protected readonly passwordMessage = signal<{ text: string; error: boolean } | null>(null);
   protected readonly usersMessage = signal<{ text: string; error: boolean } | null>(null);
   /** User whose password the admin is resetting. */
@@ -49,11 +56,17 @@ export class ProfilePage implements OnInit {
     admin: [false],
   });
 
+  protected readonly providerForm = this.fb.nonNullable.group({
+    provider: [PRICE_PROVIDERS[0], Validators.required],
+    apiKey: ['', Validators.maxLength(200)],
+  });
+
   protected readonly resetForm = this.fb.nonNullable.group({
     password: ['', [Validators.required, Validators.minLength(MIN_PASSWORD_LENGTH)]],
   });
 
   ngOnInit(): void {
+    this.portfolioService.getPriceProvider().subscribe((status) => this.showProvider(status));
     if (this.session.user()) {
       this.reloadUsers();
     } else {
@@ -79,6 +92,42 @@ export class ProfilePage implements OnInit {
       },
       error: (err: HttpErrorResponse) =>
         this.passwordMessage.set({
+          text: this.i18n.errorMessage(err, 'common.serverUnreachable'),
+          error: true,
+        }),
+    });
+  }
+
+  protected saveProvider(): void {
+    const value = this.providerForm.getRawValue();
+    const apiKey = value.apiKey.trim();
+    if (!apiKey && !this.priceProvider()?.provider) {
+      this.providerMessage.set({ text: this.i18n.t('profile.keyMissing'), error: true });
+      return;
+    }
+    this.portfolioService
+      .savePriceProvider({ body: { provider: value.provider, apiKey: apiKey || null } })
+      .subscribe({
+        next: (status) => {
+          this.showProvider(status);
+          this.providerMessage.set({ text: this.i18n.t('profile.providerSaved'), error: false });
+        },
+        error: (err: HttpErrorResponse) =>
+          this.providerMessage.set({
+            text: this.i18n.errorMessage(err, 'common.serverUnreachable'),
+            error: true,
+          }),
+      });
+  }
+
+  protected removeProvider(): void {
+    this.portfolioService.deletePriceProvider().subscribe({
+      next: () => {
+        this.showProvider(null);
+        this.providerMessage.set({ text: this.i18n.t('profile.providerRemoved'), error: false });
+      },
+      error: (err: HttpErrorResponse) =>
+        this.providerMessage.set({
           text: this.i18n.errorMessage(err, 'common.serverUnreachable'),
           error: true,
         }),
@@ -144,6 +193,12 @@ export class ProfilePage implements OnInit {
       },
       error: (err: HttpErrorResponse) => this.showUsersError(err),
     });
+  }
+
+  /** Shows the stored provider; the API key itself never comes back from the server. */
+  private showProvider(status: PriceProviderStatus | null): void {
+    this.priceProvider.set(status);
+    this.providerForm.reset({ provider: status?.provider ?? PRICE_PROVIDERS[0], apiKey: '' });
   }
 
   private reloadUsers(): void {
