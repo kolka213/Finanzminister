@@ -34,7 +34,17 @@
 </section>
 
 <section class="card">
-  <h2>{{ 'portfolio.holdings' | t }}</h2>
+  <div class="card-header">
+    <h2>{{ 'portfolio.holdings' | t }}</h2>
+    @if (provider()?.provider) {
+      <button type="button" class="secondary" [disabled]="refreshing()" (click)="refreshPrices()">
+        {{ (refreshing() ? 'portfolio.refreshing' : 'portfolio.refresh') | t }}
+      </button>
+    }
+  </div>
+  @if (refreshMessage(); as message) {
+    <p [class.negative]="message.error" role="status">{{ message.text }}</p>
+  }
   @if (portfolio(); as data) {
     @if (data.holdings.length === 0) {
       <p class="muted">{{ 'portfolio.empty' | t }}</p>
@@ -70,12 +80,7 @@
                     (change)="updatePrice(holding, $any($event.target).valueAsNumber)"
                   />
                   <div class="muted small">
-                    {{
-                      (holding.priceSource === 'MANUAL'
-                        ? 'portfolio.priceManual'
-                        : 'portfolio.priceTrade'
-                      ) | t
-                    }}
+                    {{ priceSourceKey(holding) | t }}
                     {{ holding.priceDate | date: 'mediumDate' }}
                   </div>
                 </td>
@@ -106,6 +111,12 @@
         </table>
       </div>
       <p class="muted note">{{ 'portfolio.priceNote' | t }}</p>
+      @if (provider() && !provider()?.provider) {
+        <p class="muted note">
+          {{ 'portfolio.providerHintBefore' | t }}
+          <a routerLink="/profil">{{ 'nav.profile' | t }}</a>{{ 'portfolio.providerHintAfter' | t }}
+        </p>
+      }
     }
   }
 </section>

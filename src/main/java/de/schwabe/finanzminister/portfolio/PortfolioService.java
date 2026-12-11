@@ -19,7 +19,8 @@ import java.util.stream.Stream;
 
 /**
  * Portfolio holdings calculated from the securities trades in the bookings, valuated with the latest known price
- * (the user's own price or the execution price of the latest trade, whichever is newer), and the net worth
+ * (the user's own price, a fetched market price or the execution price of the latest trade, whichever is newer),
+ * and the net worth
  * (account balances plus portfolio value) over time.
  */
 @ApplicationScoped
@@ -38,7 +39,7 @@ public class PortfolioService {
     }
 
     public Portfolio portfolio() {
-        final Map<String, List<SecurityTrade>> trades = this.tradesByIsin();
+        final Map<String, List<SecurityTrade>> trades = this.tradesByIsin(this.currentUser.id());
         final Map<String, List<PricePoint>> prices = this.pricesByIsin();
         final LocalDate today = LocalDate.now();
         final List<Holding> holdings = trades.entrySet().stream()
@@ -61,9 +62,21 @@ public class PortfolioService {
         final long userId = this.currentUser.id();
         final LocalDate date = Optional.ofNullable(request.date()).orElseGet(LocalDate::now);
         this.priceRepository.findByDate(userId, isin, date)
-                .ifPresentOrElse(price -> price.setPrice(request.price()),
+                .ifPresentOrElse(price -> price.updateManual(request.price()),
                         () -> this.priceRepository.persist(
-                                new SecurityPrice(this.currentUser.reference(), isin, date, request.price())));
+                                SecurityPrice.manual(this.currentUser.reference(), isin, date, request.price())));
+    }
+
+    /**
+     * ISINs of the securities a user holds today.
+     */
+    public List<String> heldIsins(final long userId) {
+        final LocalDate today = LocalDate.now();
+        return this.tradesByIsin(userId).entrySet().stream()
+                .filter(entry -> this.holdingCalculator.isHeld(entry.getValue(), today))
+                .map(Map.Entry::getKey)
+                .sorted()
+                .toList();
     }
 
     /**
@@ -71,7 +84,7 @@ public class PortfolioService {
      */
     public List<NetWorthPoint> netWorth(final YearMonth fromMonth, final YearMonth toMonth) {
         final List<Account> accounts = this.accountRepository.listByUser(this.currentUser.id());
-        final Map<String, List<SecurityTrade>> trades = this.tradesByIsin();
+        final Map<String, List<SecurityTrade>> trades = this.tradesByIsin(this.currentUser.id());
         final Map<String, List<PricePoint>> prices = this.pricesByIsin();
         final LocalDate today = LocalDate.now();
         return Stream.iterate(fromMonth, month -> !month.isAfter(toMonth), month -> month.plusMonths(1))
@@ -94,7 +107,7 @@ public class PortfolioService {
                 .toList();
     }
 
-    private Map<String, List<SecurityTrade>> tradesByIsin() {
+    private Map<String, List<SecurityTrade>> tradesByIsin(final long userId) {
         return this.accountRepository.getEntityManager().createQuery("""
                         select b.securityIsin, b.securityName, b.bookingDate, b.securityQuantity, b.amount,
                             b.securityUnitPrice
@@ -102,7 +115,7 @@ public class PortfolioService {
                         where b.account.user.id = :userId and b.status = :booked and b.securityIsin is not null
                         order by b.bookingDate, b.id
                         """, Tuple.class)
-                .setParameter("userId", this.currentUser.id())
+                .setParameter("userId", userId)
                 .setParameter("booked", BookingStatus.BOOKED)
                 .getResultList().stream()
                 .map(row -> new SecurityTrade(row.get(0, String.class), row.get(1, String.class),
@@ -114,7 +127,7 @@ public class PortfolioService {
     private Map<String, List<PricePoint>> pricesByIsin() {
         return this.priceRepository.listByUser(this.currentUser.id()).stream()
                 .collect(Collectors.groupingBy(SecurityPrice::getIsin, Collectors.mapping(
-                        price -> new PricePoint(price.getPriceDate(), price.getPrice(), PriceSource.MANUAL),
+                        price -> new PricePoint(price.getPriceDate(), price.getPrice(), price.getSource()),
                         Collectors.toList())));
     }
 

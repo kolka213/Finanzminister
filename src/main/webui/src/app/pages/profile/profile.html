@@ -40,6 +40,61 @@
     </form>
   </section>
 
+  <section class="card">
+    <h2>{{ 'profile.priceData' | t }}</h2>
+    <p class="muted small">{{ 'profile.priceDataIntro' | t }}</p>
+    @if (providerMessage(); as message) {
+      <p [class.negative]="message.error" [class.positive]="!message.error" role="status">
+        {{ message.text }}
+      </p>
+    }
+    <form [formGroup]="providerForm" (ngSubmit)="saveProvider()" class="form">
+      <label>
+        {{ 'profile.provider' | t }}
+        <select formControlName="provider">
+          @for (provider of priceProviders; track provider) {
+            <option [value]="provider">{{ provider }}</option>
+          }
+        </select>
+      </label>
+      <label>
+        {{ 'profile.apiKey' | t }}
+        <input
+          type="password"
+          formControlName="apiKey"
+          autocomplete="off"
+          autocapitalize="none"
+          spellcheck="false"
+        />
+        @if (priceProvider()?.keyHint; as hint) {
+          <span class="small">{{ 'profile.apiKeySaved' | t: { hint: hint } }}</span>
+        }
+      </label>
+      @if (priceProvider(); as status) {
+        @if (status.provider) {
+          <p class="muted small">
+            @if (status.lastRefreshAt) {
+              {{ 'profile.lastRefresh' | t: { date: (status.lastRefreshAt | date: 'medium') } }}
+            } @else {
+              {{ 'profile.noRefreshYet' | t }}
+            }
+          </p>
+          @if (status.lastError) {
+            <p class="negative small">{{ 'portfolio.priceError.' + status.lastError | t }}</p>
+          }
+        }
+      }
+      <div class="actions">
+        <button type="submit">{{ 'profile.save' | t }}</button>
+        @if (priceProvider()?.provider) {
+          <button type="button" class="secondary" (click)="removeProvider()">
+            {{ 'profile.remove' | t }}
+          </button>
+        }
+      </div>
+    </form>
+  </section>
+
   @if (me.admin) {
     <section class="card">
       <h2>{{ 'profile.users' | t }}</h2>

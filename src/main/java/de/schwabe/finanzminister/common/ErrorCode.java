@@ -24,6 +24,8 @@ public enum ErrorCode {
     IMPORT_NOT_TRADE_REPUBLIC("The file is not a Trade Republic transaction export"),
     IMPORT_NOT_VR_BANK("The file is not a VR Bank CSV export"),
     IMPORT_FORMAT_MISSING("No import format is configured for this account"),
+    PRICE_PROVIDER_NOT_CONFIGURED("No price provider is configured"),
+    PRICE_PROVIDER_KEY_MISSING("Please enter an API key"),
     REFUND_LINK_NOT_FOUND("Refund link not found"),
     REFUND_LINK_NEEDS_BOTH_SIDES("A refund link needs at least one expense and one refund"),
     REFUND_LINK_TRANSFER("Transfers between your own accounts cannot be linked as refunds"),

@@ -1,5 +1,22 @@
 # Changelog
 
+## [3.3.0](https://github.com/kolka213/Finanzminister/compare/v3.2.2...v3.3.0) (2026-12-11)
+
+
+### Features
+
+* **portfolio:** fetch security prices from EODHD with the user's own API key ([38b0240](https://github.com/kolka213/Finanzminister/commit/38b0240578cd57429b11f0a5f72bd3fc588b0c4b))
+* **portfolio:** fetch security prices from EODHD with the user's own API key ([1319842](https://github.com/kolka213/Finanzminister/commit/1319842e39dab5a9d51e6c4d6e49dba3f02e2821))
+* **refund:** link refunds to advanced expenses ([f02cdac](https://github.com/kolka213/Finanzminister/commit/f02cdaca0c6c9d0b388ccab329a83bbc6c7afa8a))
+* **refund:** link refunds to advanced expenses ([1b340ec](https://github.com/kolka213/Finanzminister/commit/1b340ec503df217af564e6dadcda941ac40b1b05))
+
+
+### Bug Fixes
+
+* **portfolio:** run price refreshes one at a time ([5873ba5](https://github.com/kolka213/Finanzminister/commit/5873ba56239eea530dbb98b534aca146c967675c))
+* **refund:** reject transfers between own accounts in refund links ([9918a13](https://github.com/kolka213/Finanzminister/commit/9918a135b1aaf3ee1524c3d94725e1ccdec9c32c))
+* **refund:** use createStatement instead of deprecated executeUpdate ([69bf87e](https://github.com/kolka213/Finanzminister/commit/69bf87e51174a23266e10b0655e510880c9e16a5))
+
 ## [3.2.2](https://github.com/kolka213/Finanzminister/compare/v3.2.1...v3.2.2) (2026-12-07)
 
 

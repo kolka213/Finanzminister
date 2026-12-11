@@ -1,7 +1,14 @@
 import { CurrencyPipe, DatePipe, DecimalPipe } from '@angular/common';
+import { HttpErrorResponse } from '@angular/common/http';
 import { Component, LOCALE_ID, OnInit, computed, inject, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
-import { Holding, NetWorthPoint, Portfolio } from '../../api/models';
+import {
+  Holding,
+  NetWorthPoint,
+  Portfolio,
+  PriceProviderStatus,
+  PriceRefreshResult,
+} from '../../api/models';
 import { PortfolioService } from '../../api/services';
 import { I18n } from '../../i18n/i18n';
 import { TranslatePipe } from '../../i18n/translate.pipe';
@@ -34,6 +41,9 @@ export class PortfolioPage implements OnInit {
   protected readonly portfolio = signal<Portfolio | null>(null);
   protected readonly history = signal<NetWorthPoint[]>([]);
   protected readonly current = computed(() => this.history().at(-1) ?? null);
+  protected readonly provider = signal<PriceProviderStatus | null>(null);
+  protected readonly refreshing = signal(false);
+  protected readonly refreshMessage = signal<{ text: string; error: boolean } | null>(null);
 
   protected readonly historyOption = computed<ChartOption | null>(() => {
     const points = this.history();
@@ -96,6 +106,51 @@ export class PortfolioPage implements OnInit {
 
   ngOnInit(): void {
     this.reload();
+    this.portfolioService.getPriceProvider().subscribe((status) => this.provider.set(status));
+  }
+
+  /** Fetches market prices now with the user's API key. */
+  protected refreshPrices(): void {
+    this.refreshing.set(true);
+    this.refreshMessage.set(null);
+    this.portfolioService.refreshPrices().subscribe({
+      next: (result) => {
+        this.refreshing.set(false);
+        this.refreshMessage.set({ text: this.refreshText(result), error: result.error !== null });
+        this.reload();
+      },
+      error: (err: HttpErrorResponse) => {
+        this.refreshing.set(false);
+        this.refreshMessage.set({
+          text: this.i18n.errorMessage(err, 'common.serverUnreachable'),
+          error: true,
+        });
+      },
+    });
+  }
+
+  protected priceSourceKey(holding: Holding): string {
+    switch (holding.priceSource) {
+      case 'MANUAL':
+        return 'portfolio.priceManual';
+      case 'MARKET':
+        return 'portfolio.priceMarket';
+      default:
+        return 'portfolio.priceTrade';
+    }
+  }
+
+  private refreshText(result: PriceRefreshResult): string {
+    const parts = [this.i18n.t('portfolio.refreshUpdated', { count: result.updated })];
+    if (result.notFound > 0) {
+      parts.push(this.i18n.t('portfolio.refreshNotFound', { count: result.notFound }));
+    }
+    if (result.error !== null) {
+      parts.push(this.i18n.t(`portfolio.priceError.${result.error}`));
+    } else if (result.remaining > 0) {
+      parts.push(this.i18n.t('portfolio.refreshRemaining', { count: result.remaining }));
+    }
+    return parts.join(' ');
   }
 
   protected reload(): void {

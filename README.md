@@ -114,6 +114,17 @@ claude mcp add --transport http finanzminister http://localhost:8080/mcp \
 
 The endpoint only accepts requests without a browser origin or from the app itself, so web pages cannot call it. To switch it off, set `FINANZMINISTER_MCP_ENABLED=false`; `/mcp` then answers 404 and the rest of the app is unaffected.
 
+## Security prices
+
+The portfolio values holdings with the latest trade price, a price you enter, or a market price fetched with your own API key. Each user adds a provider and key under **Profile → Price data** (currently [EODHD](https://eodhd.com/financial-apis/), whose free plan allows 20 calls per day). Prices are fetched once a day at 23:00 and on demand with **Update prices** on the portfolio page; securities are found by ISIN on Xetra or another euro exchange.
+
+| Environment variable | Default | Meaning |
+|---|---|---|
+| `FINANZMINISTER_PRICES_REFRESH_CRON` | `0 0 23 * * ?` | When prices are fetched; `off` disables the daily run |
+| `FINANZMINISTER_PRICES_MAX_CALLS` | `20` | Provider calls per refresh and user; holdings left over follow next time |
+
+The API key is stored in the database and never returned by the API or logged.
+
 ## Tests
 
 ```bash
