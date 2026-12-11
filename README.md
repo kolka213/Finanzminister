@@ -85,6 +85,17 @@ Migrating existing data between PostgreSQL and MySQL is not supported.
 
 Transactions are categorized automatically by rules (default rules in `db/migration/<database>/V3__default_rules.sql`). Changing a category in the transaction list creates your own rule, which also re-sorts all similar transactions.
 
+## Security prices
+
+The portfolio values holdings with the latest trade price, a price you enter, or a market price fetched with your own API key. Each user adds a provider and key under **Profile → Price data** (currently [EODHD](https://eodhd.com/financial-apis/), whose free plan allows 20 calls per day). Prices are fetched once a day at 23:00 and on demand with **Update prices** on the portfolio page; securities are found by ISIN on Xetra or another euro exchange.
+
+| Environment variable | Default | Meaning |
+|---|---|---|
+| `FINANZMINISTER_PRICES_REFRESH_CRON` | `0 0 23 * * ?` | When prices are fetched; `off` disables the daily run |
+| `FINANZMINISTER_PRICES_MAX_CALLS` | `20` | Provider calls per refresh and user; holdings left over follow next time |
+
+The API key is stored in the database and never returned by the API or logged.
+
 ## Tests
 
 ```bash

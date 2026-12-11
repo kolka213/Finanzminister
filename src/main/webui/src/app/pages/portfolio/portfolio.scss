@@ -22,3 +22,15 @@
   font-size: 0.85rem;
   margin-top: 8px;
 }
+
+.card-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+
+  h2 {
+    margin-bottom: 0;
+  }
+}

@@ -1,6 +1,7 @@
 package de.schwabe.finanzminister.portfolio;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.math.BigDecimal;
@@ -169,6 +170,26 @@ class HoldingCalculatorTest {
     }
 
     @Test
+    void marketPriceBeatsTheTradePriceButNotTheUsersPriceOfTheSameDay() {
+        final List<SecurityTrade> trades = List.of(buy("2026-04-15", "10", "-500.00", "50"));
+        assertEquals(PriceSource.MARKET,
+                this.holding(trades, List.of(market("2026-04-15", "52"))).orElseThrow().priceSource());
+        assertEquals(PriceSource.MANUAL, this.holding(trades,
+                List.of(market("2026-04-15", "52"), manual("2026-04-15", "55"))).orElseThrow().priceSource());
+        assertEquals(PriceSource.MARKET, this.holding(trades,
+                List.of(market("2026-04-16", "52"), manual("2026-04-15", "55"))).orElseThrow().priceSource());
+    }
+
+    @Test
+    void positionIsHeldUntilSoldOut() {
+        final List<SecurityTrade> trades = List.of(buy("2026-01-05", "10", "-500.00", "50"),
+                sell("2026-03-10", "10", "600.00", "60"));
+        assertTrue(this.calculator.isHeld(trades, LocalDate.of(2026, 3, 9)));
+        assertFalse(this.calculator.isHeld(trades, LocalDate.of(2026, 3, 10)));
+        assertFalse(this.calculator.isHeld(List.of(), TODAY));
+    }
+
+    @Test
     void manualPriceAfterTheDayIsIgnored() {
         final Holding holding = this.calculator.holding(ISIN, List.of(buy("2026-01-05", "10", "-500.00", "50")),
                 List.of(manual("2026-04-15", "80")), LocalDate.of(2026, 2, 28)).orElseThrow();
@@ -213,6 +234,10 @@ class HoldingCalculatorTest {
             final String price) {
         return new SecurityTrade(ISIN, "Test ETF", LocalDate.parse(date), new BigDecimal(quantity),
                 new BigDecimal(amount), Optional.ofNullable(price).map(BigDecimal::new).orElse(null));
+    }
+
+    private static PricePoint market(final String date, final String price) {
+        return new PricePoint(LocalDate.parse(date), new BigDecimal(price), PriceSource.MARKET);
     }
 
     private static PricePoint manual(final String date, final String price) {
