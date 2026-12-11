@@ -67,4 +67,14 @@ class McpSecurityTest {
                 .thenAssertResults();
         assertTrue(names.get().containsAll(List.of("listAccounts", "listCategories")), names::toString);
     }
+
+    @Test
+    void reviewPromptIsListed() {
+        final AtomicReference<List<String>> names = new AtomicReference<>();
+        final McpAssured.McpStreamableTestClient client = TestUser.create().mcp();
+        client.when()
+                .promptsList(page -> names.set(page.prompts().stream().map(prompt -> prompt.name()).toList()))
+                .thenAssertResults();
+        assertTrue(names.get().contains("reviewMonth"), names::toString);
+    }
 }
