@@ -16,6 +16,7 @@ import org.junit.jupiter.api.Test;
 class RuleToolsTest {
 
     private static final String GIRO = "DE11100000000000000001";
+    private static final String FAMILY = "DE44100000000000000004";
     private static final String AIRLINE = "DE77100000000000000007";
 
     @Test
@@ -63,6 +64,23 @@ class RuleToolsTest {
         assertEquals(first.getString("rule.categoryName"), second.getString("previousCategoryName"));
         assertEquals(first.getInt("rule.id"), second.getInt("rule.id"));
         assertEquals("SHOPPING", second.getString("rule.categoryCode"));
+    }
+
+    @Test
+    void createRuleRejectsTransferWhenAMatchingTransactionIsRefundLinked() {
+        final TestUser user = this.withFlights();
+        final int giro = user.bookings(Map.of()).getInt("items[0].accountId");
+        user.importCsv(giro, new SparkasseCsv(GIRO).booked("2026-11-25", "Familie Beispiel", FAMILY, "120,00"));
+        final List<Integer> flights = user.bookingIds("Finnair");
+        user.linkRefund(flights.get(2), user.bookingIds("Familie Beispiel").get(0));
+        final int rulesBefore = this.ruleCount(user);
+
+        assertEquals("The rule would turn refund-linked transactions into transfers; remove their refund links first",
+                McpCalls.error(user, "createRule",
+                Map.of("transactionId", flights.get(0), "categoryId", user.categoryId("TRANSFERS"))));
+
+        assertEquals(rulesBefore, this.ruleCount(user));
+        assertEquals(List.of(), user.bookings(Map.of("categoryId", user.categoryId("TRANSFERS"))).getList("items"));
     }
 
     @Test

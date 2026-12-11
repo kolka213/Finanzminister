@@ -137,7 +137,8 @@ public class BookingService {
         final List<Booking> bookings = bookingIds.stream()
                 .distinct()
                 .map(id -> this.bookingRepository.findByIdAndUser(id, userId)
-                        .orElseThrow(() -> new ResourceNotFoundException(ErrorCode.BOOKING_NOT_FOUND)))
+                        .orElseThrow(() -> new ResourceNotFoundException(ErrorCode.BOOKING_ID_NOT_FOUND,
+                                Map.of("id", String.valueOf(id)))))
                 .toList();
         final Optional<Category> category = categoryId
                 .map(id -> this.categoryRepository.findByIdOptional(id)

@@ -87,7 +87,7 @@ class TransactionToolsTest {
         final TestUser user = this.withBookings();
         final int shop = user.bookingIds("Laden").get(0);
 
-        assertEquals("Transaction not found", McpCalls.error(user, "categorizeTransactions",
+        assertEquals("Transaction 999999999 not found", McpCalls.error(user, "categorizeTransactions",
                 Map.of("transactionIds", List.of(shop, 999_999_999), "categoryId", user.categoryId("SHOPPING"))));
         assertEquals(0, user.bookings(Map.of("categoryId", user.categoryId("SHOPPING"))).getInt("totalCount"));
     }
@@ -98,7 +98,7 @@ class TransactionToolsTest {
         final int foreign = owner.bookingIds("Laden").get(0);
         final TestUser other = TestUser.create();
 
-        assertEquals("Transaction not found", McpCalls.error(other, "categorizeTransactions",
+        assertEquals("Transaction " + foreign + " not found", McpCalls.error(other, "categorizeTransactions",
                 Map.of("transactionIds", List.of(foreign), "categoryId", other.categoryId("SHOPPING"))));
         assertEquals(0, owner.bookings(Map.of("categoryId", owner.categoryId("SHOPPING"))).getInt("totalCount"));
     }

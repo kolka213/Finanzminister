@@ -356,6 +356,7 @@ export const EN = {
     ACCOUNT_NOT_FOUND: 'Account not found',
     ACCOUNT_IBAN_EXISTS: 'An account with this IBAN already exists',
     BOOKING_NOT_FOUND: 'Transaction not found',
+    BOOKING_ID_NOT_FOUND: 'Transaction {id} not found',
     CATEGORY_NOT_FOUND: 'Category not found',
     BUDGET_NOT_FOUND: 'Budget not found',
     BUDGET_EXPENSE_CATEGORY_ONLY: 'Budgets can only be set for expense categories',
@@ -380,6 +381,8 @@ export const EN = {
     TOO_MANY_IDS: 'At most 200 transactions per call',
     RULE_NOT_FOUND: 'Rule not found',
     NO_RULE_DERIVABLE: 'No rule can be derived from this transaction',
+    RULE_TRANSFER_REFUND_LINKED:
+      'The rule would turn refund-linked transactions into transfers; remove their refund links first',
     RULE_DEFAULT_READ_ONLY: 'Only an admin can delete default rules',
     USER_NOT_FOUND: 'User not found',
     USERNAME_EXISTS: 'A user with this name already exists',
