@@ -172,6 +172,37 @@
   white-space: nowrap;
 }
 
+.link-action {
+  min-height: 0;
+  padding: 0;
+  margin-left: 8px;
+  background: none;
+  border: none;
+  color: var(--accent);
+  font-size: 0.75rem;
+  text-decoration: underline;
+
+  &.linked {
+    padding: 1px 6px;
+    border-radius: 999px;
+    background: var(--accent-soft);
+    text-decoration: none;
+  }
+}
+
+.amount {
+  .struck {
+    text-decoration: line-through;
+    opacity: 0.6;
+  }
+
+  .counted {
+    display: block;
+    font-size: 0.75rem;
+    font-weight: 500;
+  }
+}
+
 .pager {
   display: flex;
   justify-content: space-between;

@@ -49,14 +49,18 @@
       <input type="month" [(ngModel)]="month" (ngModelChange)="filterChanged()" />
     </label>
     @if (activeFilters() > 0) {
-      <button type="button" class="secondary reset" (click)="resetFilters()">{{ 'bookings.resetFilters' | t }}</button>
+      <button type="button" class="secondary reset" (click)="resetFilters()">
+        {{ 'bookings.resetFilters' | t }}
+      </button>
     }
   </div>
 
   @if (contractId !== null) {
     <div class="chip">
       {{ 'bookings.contractOnly' | t }}
-      <button type="button" class="secondary" (click)="clearContract()">{{ 'common.remove' | t }}</button>
+      <button type="button" class="secondary" (click)="clearContract()">
+        {{ 'common.remove' | t }}
+      </button>
     </div>
   }
 </section>
@@ -112,10 +116,39 @@
               @if (booking.purpose) {
                 <div class="purpose muted" [title]="booking.purpose">{{ booking.purpose }}</div>
               }
-              <div class="account muted">{{ booking.accountName }}</div>
+              <div class="account muted">
+                {{ booking.accountName }}
+                @if (booking.refundLinkId !== null) {
+                  <button
+                    type="button"
+                    class="link-action linked"
+                    (click)="refundBooking.set(booking)"
+                  >
+                    {{ 'bookings.refunded' | t }}
+                  </button>
+                } @else if (booking.amount !== 0 && !isTransfer(booking)) {
+                  <button type="button" class="link-action" (click)="refundBooking.set(booking)">
+                    {{ (booking.amount > 0 ? 'bookings.refundFor' : 'bookings.linkRefund') | t }}
+                  </button>
+                }
+              </div>
             </div>
-            <span class="amount" [class.positive]="booking.amount > 0" [class.negative]="booking.amount < 0">
-              {{ booking.amount | currency: booking.currency }}
+            <span
+              class="amount"
+              [class.positive]="booking.amount > 0"
+              [class.negative]="booking.amount < 0"
+            >
+              <span [class.struck]="booking.refundLinkId !== null">{{
+                booking.amount | currency: booking.currency
+              }}</span>
+              @if (booking.refundLinkId !== null) {
+                <span class="counted muted">
+                  {{
+                    'bookings.counts'
+                      | t: { amount: (booking.countedAmount | currency: booking.currency) }
+                  }}
+                </span>
+              }
             </span>
             <div class="category">
               <span class="dot" [style.background]="booking.categoryColor ?? 'transparent'"></span>
@@ -134,14 +167,30 @@
         }
       </ul>
       <div class="pager">
-        <button type="button" class="secondary" [disabled]="page.page === 0" (click)="goTo(page.page - 1)">
+        <button
+          type="button"
+          class="secondary"
+          [disabled]="page.page === 0"
+          (click)="goTo(page.page - 1)"
+        >
           {{ 'bookings.previous' | t }}
         </button>
-        <span class="muted">{{ 'bookings.pageOf' | t: { page: page.page + 1, pages: pageCount() } }}</span>
-        <button type="button" class="secondary" [disabled]="page.page + 1 >= pageCount()" (click)="goTo(page.page + 1)">
+        <span class="muted">{{
+          'bookings.pageOf' | t: { page: page.page + 1, pages: pageCount() }
+        }}</span>
+        <button
+          type="button"
+          class="secondary"
+          [disabled]="page.page + 1 >= pageCount()"
+          (click)="goTo(page.page + 1)"
+        >
           {{ 'bookings.next' | t }}
         </button>
       </div>
     }
   </section>
+}
+
+@if (refundBooking(); as booking) {
+  <app-refund-dialog [booking]="booking" (closed)="refundClosed($event)" />
 }

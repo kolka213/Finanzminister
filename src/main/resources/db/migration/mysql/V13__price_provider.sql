@@ -1,4 +1,4 @@
--- Prices fetched from a market data provider (MySQL variant of postgresql/V12__price_provider.sql).
+-- Prices fetched from a market data provider (MySQL variant of postgresql/V13__price_provider.sql).
 -- source is MANUAL (entered by the user) or MARKET (fetched with the user's API key);
 -- fetched_at is when a MARKET price was last fetched, so a refresh skips prices that are still fresh.
 ALTER TABLE security_price ADD COLUMN source VARCHAR(10) NOT NULL DEFAULT 'MANUAL';

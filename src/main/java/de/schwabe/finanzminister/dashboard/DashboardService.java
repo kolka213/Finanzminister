@@ -21,7 +21,7 @@ import java.util.stream.Stream;
 
 /**
  * Key figures for the dashboard. Transfers between own accounts and securities transactions
- * do not count as income or expenses.
+ * do not count as income or expenses; expenses and refunds linked to each other only count with their remainder.
  */
 @ApplicationScoped
 public class DashboardService {
@@ -61,8 +61,8 @@ public class DashboardService {
     private List<MonthlyCashflow> monthlyCashflow(final YearMonth fromMonth, final YearMonth toMonth) {
         final Map<YearMonth, Tuple> rows = this.em().createQuery("""
                         select year(b.bookingDate), month(b.bookingDate),
-                            coalesce(sum(case when b.amount > 0 then b.amount else 0 end), 0),
-                            coalesce(sum(case when b.amount < 0 then b.amount else 0 end), 0)
+                            coalesce(sum(case when b.amount > 0 then b.amount - b.nettedAmount else 0 end), 0),
+                            coalesce(sum(case when b.amount < 0 then b.amount - b.nettedAmount else 0 end), 0)
                         from Booking b left join b.category c
                         where b.account.user.id = :userId and b.bookingDate between :from and :to and\s"""
                         + NOT_TRANSFER + """
@@ -89,12 +89,13 @@ public class DashboardService {
 
     /**
      * Net spending per expense category (refunds reduce it) plus the debits without a category.
-     * Uncategorized credits are income, so they must not offset the uncategorized spending.
+     * Uncategorized credits are income, so they must not offset the uncategorized spending. Linked refunds
+     * reduce the expense they belong to, in its category, through its netted amount.
      */
     private List<CategorySpending> categorySpending(final LocalDate from, final LocalDate to) {
         return this.em().createQuery("""
                         select c.id, c.name, c.code, c.color,
-                            sum(case when c is not null or b.amount < 0 then b.amount else 0 end)
+                            sum(case when c is not null or b.amount < 0 then b.amount - b.nettedAmount else 0 end)
                         from Booking b left join b.category c
                         where b.account.user.id = :userId and b.bookingDate between :from and :to
                             and (c is null or c.kind = :expense)

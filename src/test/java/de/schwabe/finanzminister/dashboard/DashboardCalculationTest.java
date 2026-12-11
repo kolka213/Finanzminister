@@ -9,6 +9,7 @@ import de.schwabe.finanzminister.testsupport.TestUser;
 import io.quarkus.test.junit.QuarkusTest;
 import io.restassured.path.json.JsonPath;
 import java.util.List;
+import java.util.stream.Stream;
 import org.junit.jupiter.api.Test;
 
 /**
@@ -120,6 +121,73 @@ class DashboardCalculationTest {
         assertEquals(List.of(), june.getList("categories"));
         assertAmount("30.00", june, "income");
         assertAmount("10.00", june, "expenses");
+    }
+
+    @Test
+    void linkedRefundNetsOutOfCashflowSavingsRateAndCategories() {
+        final TestUser user = TestUser.create();
+        final int giro = user.createAccount("Giro", GIRO);
+        user.importCsv(giro, new SparkasseCsv(GIRO)
+                .booked("2026-11-01", "2026-11-01", "Lohn/Gehalt/Rente", "Arbeitgeber Beispiel AG", EMPLOYER,
+                        "3.000,00")
+                .booked("2026-11-19", "Familie Beispiel", LANDLORD, "6.817,12")
+                .booked("2026-11-21", "Airline", SHOP, "-1.732,35")
+                .booked("2026-11-21", "Airline", SHOP, "-1.732,35")
+                .booked("2026-11-21", "Airline", SHOP, "-1.732,35")
+                .booked("2026-11-21", "Airline", SHOP, "-1.300,47")
+                .booked("2026-11-21", "Airline", SHOP, "-79,90")
+                .booked("2026-11-21", "Airline", SHOP, "-79,90")
+                .booked("2026-11-21", "Airline", SHOP, "-79,90")
+                .booked("2026-11-21", "Airline", SHOP, "-79,90")
+                .booked("2026-11-22", "REWE Markt", SHOP, "-600,00"));
+        final List<Integer> flights = user.bookingIds("Airline");
+        flights.forEach(flight -> user.assignCategory(flight, user.categoryId("LEISURE")));
+        final Integer[] linked = Stream.concat(flights.stream(),
+                Stream.of(user.bookingId(giro, "Familie"))).toArray(Integer[]::new);
+        user.linkRefund(linked);
+
+        final JsonPath november = user.dashboard("2026-11", "2026-11");
+        assertAmount("3000.00", november, "months[0].income");
+        assertAmount("600.00", november, "months[0].expenses");
+        assertAmount("3000.00", november, "income");
+        assertAmount("600.00", november, "expenses");
+        // (3000.00 - 600.00) / 3000.00 = 80 %
+        assertEquals(80, november.getInt("savingsRate"));
+        assertEquals(List.of("Lebensmittel"), november.getList("categories.name"));
+        assertAmount("600.00", november, "categories[0].amount");
+    }
+
+    @Test
+    void partlyRefundedExpenseKeepsItsRemainderInItsCategory() {
+        final TestUser user = TestUser.create();
+        final int giro = user.createAccount("Giro", GIRO);
+        user.importCsv(giro, new SparkasseCsv(GIRO)
+                .booked("2026-07-01", "Restaurant", SHOP, "-90,00")
+                .booked("2026-07-02", "Freund Anteil", LANDLORD, "60,00"));
+        user.assignCategory(user.bookingId(giro, "Restaurant"), user.categoryId("EATING_OUT"));
+        user.linkRefund(user.bookingId(giro, "Restaurant"), user.bookingId(giro, "Freund"));
+
+        final JsonPath july = user.dashboard("2026-07", "2026-07");
+        assertAmount("0", july, "income");
+        assertAmount("30.00", july, "expenses");
+        assertNull(july.get("savingsRate"));
+        assertAmount("30.00", july, "categories[0].amount");
+    }
+
+    @Test
+    void refundInTheNextMonthReducesThatMonthsIncome() {
+        final TestUser user = TestUser.create();
+        final int giro = user.createAccount("Giro", GIRO);
+        user.importCsv(giro, new SparkasseCsv(GIRO)
+                .booked("2026-08-30", "Airline", SHOP, "-400,00")
+                .booked("2026-09-02", "Familie Beispiel", LANDLORD, "500,00"));
+        user.linkRefund(user.bookingId(giro, "Airline"), user.bookingId(giro, "Familie"));
+
+        final JsonPath dashboard = user.dashboard("2026-08", "2026-09");
+        assertAmount("0", dashboard, "months[0].expenses");
+        assertAmount("100.00", dashboard, "months[1].income");
+        assertAmount("100.00", dashboard, "income");
+        assertEquals(List.of(), dashboard.getList("categories"));
     }
 
     @Test

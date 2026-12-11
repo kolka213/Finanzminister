@@ -77,6 +77,7 @@ public class UserService {
         final EntityManager em = this.userRepository.getEntityManager();
         List.of(
                 "delete from Booking b where b.account.id in (select a.id from Account a where a.user.id = :user)",
+                "delete from RefundLink l where l.user.id = :user",
                 "delete from Contract c where c.user.id = :user",
                 "delete from Budget b where b.user.id = :user",
                 "delete from CategoryRule r where r.user.id = :user",

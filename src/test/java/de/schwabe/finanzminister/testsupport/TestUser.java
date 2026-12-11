@@ -6,7 +6,10 @@ import io.restassured.http.ContentType;
 import io.restassured.path.json.JsonPath;
 import io.restassured.specification.RequestSpecification;
 import java.math.BigDecimal;
+import java.util.ArrayList;
+import java.util.Collections;
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
 import java.util.UUID;
 import org.eclipse.microprofile.config.ConfigProvider;
@@ -114,5 +117,48 @@ public final class TestUser {
         return this.request().queryParam("month", month)
                 .when().get("/api/budgets")
                 .then().statusCode(200).extract().jsonPath();
+    }
+
+    /**
+     * Links expenses and refunds, as "Refund for ..." in the UI.
+     *
+     * @return id of the new refund link
+     */
+    public int linkRefund(final Integer... bookingIds) {
+        return this.request().contentType(ContentType.JSON)
+                .body(Map.of("bookingIds", List.of(bookingIds)))
+                .when().post("/api/refund-links")
+                .then().statusCode(201).extract().path("id");
+    }
+
+    public JsonPath updateRefundLink(final int linkId, final Integer... bookingIds) {
+        return this.request().contentType(ContentType.JSON)
+                .body(Map.of("bookingIds", List.of(bookingIds)))
+                .when().put("/api/refund-links/" + linkId)
+                .then().statusCode(200).extract().jsonPath();
+    }
+
+    public void deleteRefundLink(final int linkId) {
+        this.request().when().delete("/api/refund-links/" + linkId).then().statusCode(204);
+    }
+
+    public JsonPath refundLink(final int linkId) {
+        return this.request().when().get("/api/refund-links/" + linkId)
+                .then().statusCode(200).extract().jsonPath();
+    }
+
+    public JsonPath refundCandidates(final int bookingId) {
+        return this.request().when().get("/api/refund-links/candidates/" + bookingId)
+                .then().statusCode(200).extract().jsonPath();
+    }
+
+    /**
+     * Ids of the user's bookings with this counterparty, oldest first.
+     */
+    public List<Integer> bookingIds(final String counterpartyName) {
+        final List<Integer> ids = new ArrayList<>(this.bookings(Map.of("search", counterpartyName,
+                "size", 500)).getList("items.id", Integer.class));
+        Collections.reverse(ids);
+        return ids;
     }
 }

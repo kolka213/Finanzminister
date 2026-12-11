@@ -21,6 +21,8 @@
   }, {
     "name" : "Portfolio"
   }, {
+    "name" : "Refund Links"
+  }, {
     "name" : "Rules"
   }, {
     "name" : "Savings Goals"
@@ -191,9 +193,19 @@
           },
           "categoryManual" : {
             "type" : "boolean"
+          },
+          "refundLinkId" : {
+            "type" : [ "integer", "null" ],
+            "format" : "int64"
+          },
+          "nettedAmount" : {
+            "type" : "number"
+          },
+          "countedAmount" : {
+            "type" : "number"
           }
         },
-        "required" : [ "id", "accountId", "accountName", "bookingDate", "valueDate", "amount", "currency", "bookingText", "purpose", "counterpartyName", "counterpartyIban", "creditorId", "mccCode", "status", "categoryId", "categoryName", "categoryCode", "categoryColor", "categoryManual" ]
+        "required" : [ "id", "accountId", "accountName", "bookingDate", "valueDate", "amount", "currency", "bookingText", "purpose", "counterpartyName", "counterpartyIban", "creditorId", "mccCode", "status", "categoryId", "categoryName", "categoryCode", "categoryColor", "categoryManual", "refundLinkId", "nettedAmount", "countedAmount" ]
       },
       "BookingPage" : {
         "type" : "object",
@@ -805,6 +817,53 @@
         "type" : "string",
         "enum" : [ "TRADE", "MARKET", "MANUAL" ]
       },
+      "RefundCandidates" : {
+        "type" : "object",
+        "properties" : {
+          "candidates" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/BookingDto"
+            }
+          },
+          "suggestedBookingIds" : {
+            "type" : "array",
+            "items" : {
+              "type" : "integer",
+              "format" : "int64"
+            }
+          }
+        },
+        "required" : [ "candidates", "suggestedBookingIds" ]
+      },
+      "RefundLinkDto" : {
+        "type" : "object",
+        "properties" : {
+          "id" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "bookings" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/BookingDto"
+            }
+          },
+          "expenses" : {
+            "type" : "number"
+          },
+          "refunds" : {
+            "type" : "number"
+          },
+          "netted" : {
+            "type" : "number"
+          },
+          "remainder" : {
+            "type" : "number"
+          }
+        },
+        "required" : [ "id", "bookings", "expenses", "refunds", "netted", "remainder" ]
+      },
       "RuleDto" : {
         "type" : "object",
         "properties" : {
@@ -886,6 +945,21 @@
             }, {
               "type" : "null"
             } ]
+          }
+        }
+      },
+      "SaveRefundLinkRequest" : {
+        "type" : "object",
+        "required" : [ "bookingIds" ],
+        "properties" : {
+          "bookingIds" : {
+            "type" : "array",
+            "items" : {
+              "type" : "integer",
+              "format" : "int64"
+            },
+            "minItems" : 2,
+            "maxItems" : 200
           }
         }
       },
@@ -1838,6 +1912,152 @@
           }
         },
         "summary" : "Save Price"
+      }
+    },
+    "/api/refund-links" : {
+      "post" : {
+        "operationId" : "createRefundLink",
+        "tags" : [ "Refund Links" ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/SaveRefundLinkRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "201" : {
+            "description" : "Created",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/RefundLinkDto"
+                }
+              }
+            }
+          },
+          "400" : {
+            "description" : "Bad Request"
+          }
+        },
+        "summary" : "Create Refund Link"
+      }
+    },
+    "/api/refund-links/candidates/{bookingId}" : {
+      "get" : {
+        "operationId" : "refundCandidates",
+        "tags" : [ "Refund Links" ],
+        "parameters" : [ {
+          "name" : "bookingId",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int64"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/RefundCandidates"
+                }
+              }
+            }
+          }
+        },
+        "summary" : "Refund Candidates"
+      }
+    },
+    "/api/refund-links/{id}" : {
+      "put" : {
+        "operationId" : "updateRefundLink",
+        "tags" : [ "Refund Links" ],
+        "parameters" : [ {
+          "name" : "id",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int64"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/SaveRefundLinkRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/RefundLinkDto"
+                }
+              }
+            }
+          },
+          "400" : {
+            "description" : "Bad Request"
+          }
+        },
+        "summary" : "Update Refund Link"
+      },
+      "get" : {
+        "operationId" : "getRefundLink",
+        "tags" : [ "Refund Links" ],
+        "parameters" : [ {
+          "name" : "id",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int64"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/RefundLinkDto"
+                }
+              }
+            }
+          }
+        },
+        "summary" : "Get Refund Link"
+      },
+      "delete" : {
+        "operationId" : "deleteRefundLink",
+        "tags" : [ "Refund Links" ],
+        "parameters" : [ {
+          "name" : "id",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int64"
+          }
+        } ],
+        "responses" : {
+          "204" : {
+            "description" : "No Content"
+          }
+        },
+        "summary" : "Delete Refund Link"
       }
     },
     "/api/rules" : {

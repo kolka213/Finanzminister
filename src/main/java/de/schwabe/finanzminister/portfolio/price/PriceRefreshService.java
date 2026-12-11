@@ -19,7 +19,6 @@ import java.util.Map;
 import java.util.Optional;
 import java.util.concurrent.locks.ReentrantLock;
 import java.util.function.BooleanSupplier;
-import java.util.stream.Collectors;
 import java.util.regex.Pattern;
 import org.eclipse.microprofile.config.inject.ConfigProperty;
 import org.jboss.logging.Logger;
@@ -120,10 +119,10 @@ public class PriceRefreshService {
                     .toList();
         });
         final Run run = new Run(provider, credentials.apiKey(), userId, now);
-        // collect, not count(): count() may skip the pipeline
-        due.stream().takeWhile(run::fetch).collect(Collectors.counting());
+        // fetch() returns true exactly for each processed security; takeWhile keeps count() from skipping it
+        final long processed = due.stream().takeWhile(run::fetch).count();
         final PriceRefreshResult result = new PriceRefreshResult(run.updated, run.notFound,
-                due.size() - run.processed, run.error.orElse(null));
+                due.size() - (int) processed, run.error.orElse(null));
         QuarkusTransaction.requiringNew().run(() -> this.settingRepository.findByUser(userId)
                 .ifPresent(setting -> setting.refreshed(now, run.error)));
         return result;
@@ -162,7 +161,6 @@ public class PriceRefreshService {
         private final long userId;
         private final OffsetDateTime now;
         private int calls;
-        private int processed;
         private int updated;
         private int notFound;
         private Optional<PriceRefreshError> error = Optional.empty();
@@ -237,7 +235,6 @@ public class PriceRefreshService {
          * Counts a processed security.
          */
         private boolean done(final Optional<Quote> quote) {
-            this.processed++;
             quote.ifPresentOrElse(found -> this.updated++, () -> this.notFound++);
             return true;
         }

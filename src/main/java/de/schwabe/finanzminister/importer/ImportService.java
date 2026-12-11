@@ -7,6 +7,7 @@ import de.schwabe.finanzminister.booking.BookingRepository;
 import de.schwabe.finanzminister.common.ErrorCode;
 import de.schwabe.finanzminister.common.ResourceNotFoundException;
 import de.schwabe.finanzminister.contract.ContractDetectionService;
+import de.schwabe.finanzminister.refund.RefundService;
 import de.schwabe.finanzminister.rule.CategorizationService;
 import de.schwabe.finanzminister.user.CurrentUser;
 import jakarta.enterprise.context.ApplicationScoped;
@@ -28,17 +29,19 @@ public class ImportService {
     private final BookingRepository bookingRepository;
     private final CategorizationService categorizationService;
     private final ContractDetectionService contractDetectionService;
+    private final RefundService refundService;
     private final Instance<BookingParser> parsers;
     private final CurrentUser currentUser;
 
     public ImportService(final AccountRepository accountRepository, final BookingRepository bookingRepository,
             final CategorizationService categorizationService,
-            final ContractDetectionService contractDetectionService, final Instance<BookingParser> parsers,
-            final CurrentUser currentUser) {
+            final ContractDetectionService contractDetectionService, final RefundService refundService,
+            final Instance<BookingParser> parsers, final CurrentUser currentUser) {
         this.accountRepository = accountRepository;
         this.bookingRepository = bookingRepository;
         this.categorizationService = categorizationService;
         this.contractDetectionService = contractDetectionService;
+        this.refundService = refundService;
         this.parsers = parsers;
         this.currentUser = currentUser;
     }
@@ -80,6 +83,8 @@ public class ImportService {
 
         created.forEach(categorizer::apply);
         this.bookingRepository.persist(created);
+        // Replaced pending bookings may have been part of a refund link.
+        this.refundService.recalculate(userId);
         this.contractDetectionService.detect(userId);
 
         final int uncategorized = (int) created.stream().filter(booking -> booking.getCategory().isEmpty()).count();

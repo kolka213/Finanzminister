@@ -293,6 +293,93 @@ class BookingTotalsTest {
         assertAmount("0", totals, "expenses");
     }
 
+    @Test
+    void linkedRefundNetsTheExpenseOutOfBothTotals() {
+        final TestUser user = TestUser.create();
+        final int giro = user.createAccount("Giro", GIRO);
+        user.importCsv(giro, new SparkasseCsv(GIRO)
+                .booked("2026-03-01", "Arbeitgeber Beispiel AG", EMPLOYER, "3.000,00")
+                .booked("2026-03-02", "Familie Beispiel", BANK, "1.812,25")
+                .booked("2026-03-03", "Airline", SHOP, "-79,90")
+                .booked("2026-03-03", "Airline", SHOP, "-1.732,35")
+                .booked("2026-03-04", "REWE Markt", SHOP, "-50,25"));
+        final List<Integer> flights = user.bookingIds("Airline");
+        user.linkRefund(flights.get(0), flights.get(1), user.bookingId(giro, "Familie"));
+
+        final JsonPath all = user.bookings(Map.of());
+        assertEquals(5, all.getInt("totalCount"));
+        assertAmount("3000.00", all, "income");
+        assertAmount("-50.25", all, "expenses");
+    }
+
+    @Test
+    void partlyRefundedExpenseKeepsItsRemainder() {
+        final TestUser user = TestUser.create();
+        final int giro = user.createAccount("Giro", GIRO);
+        user.importCsv(giro, new SparkasseCsv(GIRO)
+                .booked("2026-03-01", "Restaurant", SHOP, "-90,00")
+                .booked("2026-03-02", "Freund Anteil", BANK, "60,00"));
+        user.linkRefund(user.bookingId(giro, "Restaurant"), user.bookingId(giro, "Freund"));
+
+        final JsonPath all = user.bookings(Map.of());
+        assertAmount("0", all, "income");
+        assertAmount("-30.00", all, "expenses");
+    }
+
+    @Test
+    void refundLargerThanTheExpenseKeepsTheRestAsIncome() {
+        final TestUser user = TestUser.create();
+        final int giro = user.createAccount("Giro", GIRO);
+        user.importCsv(giro, new SparkasseCsv(GIRO)
+                .booked("2026-03-01", "Konzertkarten", SHOP, "-100,00")
+                .booked("2026-03-02", "Freund Karten", BANK, "150,00"));
+        user.linkRefund(user.bookingId(giro, "Konzertkarten"), user.bookingId(giro, "Freund"));
+
+        final JsonPath all = user.bookings(Map.of());
+        assertAmount("50.00", all, "income");
+        assertAmount("0", all, "expenses");
+    }
+
+    @Test
+    void linkAcrossAccountsAndMonthsNetsEachBookingWhereItIs() {
+        final TestUser user = TestUser.create();
+        final int giro = user.createAccount("Giro", GIRO);
+        final int card = user.createAccount("Karte", SAVINGS);
+        user.importCsv(card, new SparkasseCsv(SAVINGS)
+                .booked("2026-03-30", "Airline", SHOP, "-400,00"));
+        user.importCsv(giro, new SparkasseCsv(GIRO)
+                .booked("2026-04-02", "Familie Beispiel", BANK, "400,00")
+                .booked("2026-04-03", "REWE Markt", SHOP, "-20,00"));
+        user.linkRefund(user.bookingId(card, "Airline"), user.bookingId(giro, "Familie"));
+
+        final JsonPath march = user.bookings(Map.of("from", "2026-03-01", "to", "2026-03-31"));
+        assertAmount("0", march, "expenses");
+        final JsonPath april = user.bookings(Map.of("from", "2026-04-01", "to", "2026-04-30"));
+        assertAmount("0", april, "income");
+        assertAmount("-20.00", april, "expenses");
+        final JsonPath cardOnly = user.bookings(Map.of("accountId", card));
+        assertEquals(1, cardOnly.getInt("totalCount"));
+        assertAmount("0", cardOnly, "expenses");
+    }
+
+    @Test
+    void categoryFilterSumsTheRemainderOfLinkedBookings() {
+        final TestUser user = TestUser.create();
+        final int giro = user.createAccount("Giro", GIRO);
+        user.importCsv(giro, new SparkasseCsv(GIRO)
+                .booked("2026-03-01", "Hotel", SHOP, "-300,00")
+                .booked("2026-03-02", "Familie Beispiel", BANK, "200,00"));
+        user.assignCategory(user.bookingId(giro, "Hotel"), user.categoryId("LEISURE"));
+        user.assignCategory(user.bookingId(giro, "Familie"), user.categoryId("REFUNDS"));
+        user.linkRefund(user.bookingId(giro, "Hotel"), user.bookingId(giro, "Familie"));
+
+        final JsonPath leisure = user.bookings(Map.of("categoryId", user.categoryId("LEISURE")));
+        assertEquals(1, leisure.getInt("totalCount"));
+        assertAmount("-100.00", leisure, "expenses");
+        final JsonPath refunds = user.bookings(Map.of("categoryId", user.categoryId("REFUNDS")));
+        assertAmount("0", refunds, "income");
+    }
+
     private void assertExpenses(final TestUser user, final int count, final String expenses) {
         final JsonPath totals = user.bookings(Map.of());
         assertEquals(count, totals.getInt("totalCount"));

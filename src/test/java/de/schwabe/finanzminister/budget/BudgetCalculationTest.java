@@ -17,9 +17,11 @@ class BudgetCalculationTest {
 
     private static final String GIRO = "DE11100000000000000001";
     private static final String SHOP = "DE66100000000000000006";
+    private static final String NEIGHBOUR = "DE77100000000000000007";
     private static final String GROCERIES = "budgets.find { it.categoryCode == 'GROCERIES' }.";
     private static final String SUBSCRIPTIONS = "budgets.find { it.categoryCode == 'SUBSCRIPTIONS' }.";
     private static final String HOUSING = "budgets.find { it.categoryCode == 'HOUSING' }.";
+    private static final String LEISURE = "budgets.find { it.categoryCode == 'LEISURE' }.";
 
     @Test
     void spentNetsRefundsWithinTheMonth() {
@@ -84,6 +86,39 @@ class BudgetCalculationTest {
         other.importCsv(otherGiro, new SparkasseCsv(GIRO).booked("2026-01-10", "REWE Markt", SHOP, "-1.000,00"));
 
         assertAmount("280.00", user.budgets("2026-01"), GROCERIES + "spent");
+    }
+
+    @Test
+    void linkedRefundReducesTheBudgetOfTheExpense() {
+        final TestUser user = this.withBudgets();
+        final int giro = user.request().when().get("/api/accounts").then().statusCode(200).extract().path("[0].id");
+        user.importCsv(giro, new SparkasseCsv(GIRO)
+                .booked("2026-01-20", "Grillfest Einkauf", SHOP, "-150,00")
+                .booked("2026-01-22", "Nachbar Anteil", NEIGHBOUR, "100,00"));
+        user.assignCategory(user.bookingId(giro, "Grillfest"), user.categoryId("GROCERIES"));
+        user.linkRefund(user.bookingId(giro, "Grillfest"), user.bookingId(giro, "Nachbar"));
+
+        final JsonPath january = user.budgets("2026-01");
+        // 280.00 as before plus the 50.00 that the neighbour did not pay back
+        assertAmount("330.00", january, GROCERIES + "spent");
+        assertAmount("70.00", january, GROCERIES + "remaining");
+    }
+
+    @Test
+    void refundInAnotherCategoryStillNetsTheExpense() {
+        final TestUser user = TestUser.create();
+        final int giro = user.createAccount("Giro", GIRO);
+        user.importCsv(giro, new SparkasseCsv(GIRO)
+                .booked("2026-05-03", "Hotel", SHOP, "-300,00")
+                .booked("2026-06-01", "Familie Beispiel", NEIGHBOUR, "300,00"));
+        user.assignCategory(user.bookingId(giro, "Hotel"), user.categoryId("LEISURE"));
+        user.assignCategory(user.bookingId(giro, "Familie"), user.categoryId("REFUNDS"));
+        user.saveBudget("LEISURE", "200.00");
+        user.linkRefund(user.bookingId(giro, "Hotel"), user.bookingId(giro, "Familie"));
+
+        final JsonPath may = user.budgets("2026-05");
+        assertAmount("0", may, LEISURE + "spent");
+        assertEquals(0, may.getInt(LEISURE + "percent"));
     }
 
     /**

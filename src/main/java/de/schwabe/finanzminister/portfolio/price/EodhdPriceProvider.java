@@ -23,7 +23,7 @@ import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.ObjectMapper;
 
 /**
- * Prices from EODHD (https://eodhd.com/financial-apis/). The free plan allows 20 calls per day; the search and
+ * Prices from <a href="https://eodhd.com/financial-apis/">EODHD</a>. The free plan allows 20 calls per day; the search and
  * end-of-day endpoints used here cost one call each.
  *
  * <p>A security is found by ISIN with the search API, which also returns the previous close, so the first price
