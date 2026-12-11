@@ -166,6 +166,15 @@ public class RefundService {
                 .map(id -> this.bookingRepository.findByIdAndUser(id, userId)
                         .orElseThrow(() -> new ResourceNotFoundException(ErrorCode.BOOKING_NOT_FOUND)))
                 .toList();
+        // A transfer never counts as income or expense, so netting it would remove its counterpart one-sided.
+        bookings.stream()
+                .filter(booking -> booking.getCategory()
+                        .filter(category -> category.getKind() == CategoryKind.TRANSFER)
+                        .isPresent())
+                .findAny()
+                .ifPresent(booking -> {
+                    throw new BadRequestMessageException(ErrorCode.REFUND_LINK_TRANSFER);
+                });
         return Optional.of(bookings)
                 .filter(RefundService::hasBothSides)
                 .orElseThrow(() -> new BadRequestMessageException(ErrorCode.REFUND_LINK_NEEDS_BOTH_SIDES));

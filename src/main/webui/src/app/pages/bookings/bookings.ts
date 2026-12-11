@@ -129,6 +129,13 @@ export class BookingsPage implements OnInit {
     }
   }
 
+  /** Transfers between own accounts never count, so they cannot be linked as refunds. */
+  protected isTransfer(booking: BookingDto): boolean {
+    return this.categories().some(
+      (cat) => cat.id === booking.categoryId && cat.kind === 'TRANSFER',
+    );
+  }
+
   protected title(booking: BookingDto): string {
     return booking.counterpartyName ?? booking.bookingText ?? this.i18n.t('common.unknown');
   }

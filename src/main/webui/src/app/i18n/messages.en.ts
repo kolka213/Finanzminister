@@ -346,6 +346,7 @@ export const EN = {
     IMPORT_FORMAT_MISSING: 'No import format is configured for this account',
     REFUND_LINK_NOT_FOUND: 'Refund link not found',
     REFUND_LINK_NEEDS_BOTH_SIDES: 'A refund link needs at least one expense and one refund',
+    REFUND_LINK_TRANSFER: 'Transfers between your own accounts cannot be linked as refunds',
     REFUND_BOOKING_ALREADY_LINKED: 'A transaction is already linked to another refund',
     RULE_NOT_FOUND: 'Rule not found',
     RULE_DEFAULT_READ_ONLY: 'Only an admin can delete default rules',

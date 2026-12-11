@@ -126,7 +126,7 @@
                   >
                     {{ 'bookings.refunded' | t }}
                   </button>
-                } @else if (booking.amount !== 0) {
+                } @else if (booking.amount !== 0 && !isTransfer(booking)) {
                   <button type="button" class="link-action" (click)="refundBooking.set(booking)">
                     {{ (booking.amount > 0 ? 'bookings.refundFor' : 'bookings.linkRefund') | t }}
                   </button>

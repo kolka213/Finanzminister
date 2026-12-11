@@ -349,6 +349,8 @@ export const DE: Messages = {
     REFUND_LINK_NOT_FOUND: 'Verknüpfung nicht gefunden',
     REFUND_LINK_NEEDS_BOTH_SIDES:
       'Eine Verknüpfung braucht mindestens eine Ausgabe und eine Erstattung',
+    REFUND_LINK_TRANSFER:
+      'Umbuchungen zwischen deinen eigenen Konten können nicht als Erstattung verknüpft werden',
     REFUND_BOOKING_ALREADY_LINKED: 'Ein Umsatz ist bereits mit einer anderen Erstattung verknüpft',
     RULE_NOT_FOUND: 'Regel nicht gefunden',
     RULE_DEFAULT_READ_ONLY: 'Nur ein Admin kann Standardregeln löschen',

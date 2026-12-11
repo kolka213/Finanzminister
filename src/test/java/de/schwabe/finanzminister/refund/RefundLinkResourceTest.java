@@ -80,6 +80,21 @@ class RefundLinkResourceTest {
     }
 
     @Test
+    void transfersBetweenOwnAccountsCannotBeLinked() {
+        final TestUser user = this.flightsAndRefund("1.000,00");
+        final int giro = this.giro(user);
+        user.importCsv(giro, new SparkasseCsv(GIRO).booked("2026-03-07", "Eigene Karte", CARD, "300,00"));
+        user.createAccount("Karte", CARD);
+
+        user.request().contentType(ContentType.JSON)
+                .body(Map.of("bookingIds", List.of(user.bookingIds("Airline").get(0),
+                        user.bookingId(giro, "Eigene Karte"))))
+                .when().post("/api/refund-links")
+                .then().statusCode(400)
+                .body("code", equalTo("REFUND_LINK_TRANSFER"));
+    }
+
+    @Test
     void bookingCanOnlyBelongToOneLink() {
         final TestUser user = this.flightsAndRefund("1.000,00");
         final List<Integer> flights = user.bookingIds("Airline");
