@@ -1,0 +1,7 @@
+"Umsatz getätigt von";"Belegdatum";"Buchungsdatum";"Originalbetrag";"Originalwährung";"Umrechnungskurs";"Buchungsbetrag";"Buchungswährung";"Transaktionsbeschreibung";"Transaktionsbeschreibung Zusatz";"Buchungsreferenz";"Gebührenschlüssel";"Länderkennzeichen";"BAR-Entgelt+Buchungsreferenz";"AEE+Buchungsreferenz";"Abrechnungskennzeichen"
+"5100 **** **** 0001";"09.12.26";"10.12.26";"0,00";"";"1,00";"-29,00";"EUR";"MUSTER INTERNET   Musterstadt   DE";"";"20260000000000000001";"4812";"";"";"";"20261214"
+"5100 **** **** 0001";"01.12.26";"02.12.26";"12,00";"USD";"1,0823";"-11,09";"EUR";"Beispiel Cloud    San Francisco US";"Abo Dezember";"20260000000000000002";"5817";"US";"";"";"20261214"
+"5100 **** **** 0001";"13.11.26";"13.11.26";"0,00";"";"1,00";"30,32";"EUR";"Einzug des Rechnungsbetrages";"";"20260000000000000003";"";"";"";"";"20261114"
+"5100 **** **** 0001";"08.11.26";"09.11.26";"0,00";"";"1,00";"6,00";"EUR";"MUSTER INTERNET   Musterstadt   DE";"";"20260000000000000004";"4812";"";"";"";"20261114"
+"5100 **** **** 0001";"03.11.26";"03.11.26";"0,00";"";"1,00";"-40,00";"EUR";"KARTENPREIS";"";"20260000000000000005";"";"";"";"";"20261114"
+"5100 **** **** 0001";"21.10.26";"22.10.26";"0,00";"";"1,00";"-3,80";"EUR";"Bahn Beispiel GmbH 0000000000 DE";"";"20260000000000000006";"4112";"";"";"";"20261114"

@@ -24,6 +24,7 @@ public enum ErrorCode {
     IMPORT_NOT_SPARKASSE("The file is not a Sparkasse export in CSV-CAMT V2 format"),
     IMPORT_NOT_TRADE_REPUBLIC("The file is not a Trade Republic transaction export"),
     IMPORT_NOT_VR_BANK("The file is not a VR Bank CSV export"),
+    IMPORT_NOT_SPARKASSE_CREDIT_CARD("The file is not a Sparkasse credit card CSV export"),
     IMPORT_FORMAT_MISSING("No import format is configured for this account"),
     PRICE_PROVIDER_NOT_CONFIGURED("No price provider is configured"),
     PRICE_PROVIDER_KEY_MISSING("Please enter an API key"),
