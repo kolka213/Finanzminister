@@ -1,5 +1,19 @@
 # Changelog
 
+## [3.5.0](https://github.com/kolka213/Finanzminister/compare/v3.4.1...v3.5.0) (2026-12-12)
+
+
+### Features
+
+* **importer:** add Sparkasse credit card CSV import ([388a981](https://github.com/kolka213/Finanzminister/commit/388a9819cebd2c3cc1f00910d1e943bc58973575))
+* **importer:** add Sparkasse credit card import ([40b6c62](https://github.com/kolka213/Finanzminister/commit/40b6c62c666ef2079156582ba2a491ed83e7fdb0))
+
+
+### Bug Fixes
+
+* **rule:** categorize Sparkasse salary booking text LOHN GEHALT as salary ([e7094c0](https://github.com/kolka213/Finanzminister/commit/e7094c04f2cd4b252c927e5bb23cda70c916865c))
+* **rule:** categorize Sparkasse salary booking text LOHN GEHALT as salary ([65aff81](https://github.com/kolka213/Finanzminister/commit/65aff81d5ae1fbff2cbfecbfbfed7f75c95933f1))
+
 ## [3.4.1](https://github.com/kolka213/Finanzminister/compare/v3.4.0...v3.4.1) (2026-12-12)
 
 
