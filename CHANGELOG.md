@@ -1,5 +1,12 @@
 # Changelog
 
+## [3.4.1](https://github.com/kolka213/Finanzminister/compare/v3.4.0...v3.4.1) (2026-12-12)
+
+
+### Bug Fixes
+
+* **mcp:** allow null in output schemas for nullable fields ([b60a71b](https://github.com/kolka213/Finanzminister/commit/b60a71bf86b7cc1b692dd2d195e0e52db5cce3fc))
+
 ## [3.4.0](https://github.com/kolka213/Finanzminister/compare/v3.3.0...v3.4.0) (2026-12-11)
 
 
