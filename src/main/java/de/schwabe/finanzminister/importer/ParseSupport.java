@@ -1,8 +1,15 @@
 package de.schwabe.finanzminister.importer;
 
 import de.schwabe.finanzminister.common.ErrorCode;
+import java.io.IOException;
+import java.io.InputStream;
 import java.math.BigDecimal;
 import java.math.RoundingMode;
+import java.nio.ByteBuffer;
+import java.nio.charset.CharacterCodingException;
+import java.nio.charset.Charset;
+import java.nio.charset.CodingErrorAction;
+import java.nio.charset.StandardCharsets;
 import java.time.LocalDate;
 import java.time.format.DateTimeFormatter;
 import java.time.format.DateTimeParseException;
@@ -19,7 +26,32 @@ public final class ParseSupport {
     private static final Pattern IBAN = Pattern.compile("^[A-Z]{2}[0-9]{2}[A-Z0-9]{11,30}$");
     private static final Pattern BIC = Pattern.compile("^[A-Z]{6}[A-Z0-9]{2}([A-Z0-9]{3})?$");
 
+    private static final Charset WINDOWS_1252 = Charset.forName("windows-1252");
+
     private ParseSupport() {
+    }
+
+    public static byte[] readAll(final InputStream input) {
+        try (InputStream stream = input) {
+            return stream.readAllBytes();
+        } catch (final IOException e) {
+            throw new ImportException(ErrorCode.IMPORT_UNREADABLE_FILE, Map.of(), e);
+        }
+    }
+
+    /**
+     * UTF-8 if the content is valid UTF-8, otherwise Windows-1252 as used by older German bank exports.
+     */
+    public static Charset detectCharset(final byte[] content) {
+        try {
+            StandardCharsets.UTF_8.newDecoder()
+                    .onMalformedInput(CodingErrorAction.REPORT)
+                    .onUnmappableCharacter(CodingErrorAction.REPORT)
+                    .decode(ByteBuffer.wrap(content));
+            return StandardCharsets.UTF_8;
+        } catch (final CharacterCodingException e) {
+            return WINDOWS_1252;
+        }
     }
 
     /**

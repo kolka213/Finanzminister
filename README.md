@@ -81,6 +81,7 @@ Migrating existing data between PostgreSQL and MySQL is not supported.
    - **Sparkasse / Ospa:** online banking → Umsätze → export "Excel (CSV-CAMT V2)"
    - **Trade Republic:** transaction export as CSV
    - **VR Bank / Volksbank Raiffeisenbank:** online banking → Umsätze → export as CSV
+   - **Sparkasse credit card:** online banking → credit card → Umsätze → export as CSV. A credit card account needs no IBAN; the monthly settlement ("Einzug des Rechnungsbetrages") is categorized as a transfer on both sides, card payments by their merchant category code.
 3. Importing the same file several times is safe, duplicates are detected. Pending transactions are replaced by the booked ones on the next import.
 
 Transactions are categorized automatically by rules (default rules in `db/migration/<database>/V3__default_rules.sql`). Changing a category in the transaction list creates your own rule, which also re-sorts all similar transactions.

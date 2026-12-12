@@ -4,16 +4,9 @@ import de.schwabe.finanzminister.account.BankFormat;
 import de.schwabe.finanzminister.common.ErrorCode;
 import jakarta.enterprise.context.ApplicationScoped;
 import java.io.ByteArrayInputStream;
-import java.io.IOException;
 import java.io.InputStream;
-import java.nio.ByteBuffer;
-import java.nio.charset.CharacterCodingException;
-import java.nio.charset.Charset;
-import java.nio.charset.CodingErrorAction;
-import java.nio.charset.StandardCharsets;
 import java.time.format.DateTimeFormatter;
 import java.util.List;
-import java.util.Map;
 import java.util.Optional;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
@@ -30,7 +23,6 @@ import java.util.regex.Pattern;
 public class VrBankCsvParser implements BookingParser {
 
     private static final DateTimeFormatter DATE = DateTimeFormatter.ofPattern("dd.MM.yyyy");
-    private static final Charset WINDOWS_1252 = Charset.forName("windows-1252");
     private static final Pattern SEPA_TAG = Pattern.compile("\\b(?:EREF|MREF|CRED|IBAN|BIC|ABWA|ABWE|KREF|SVWZ|TAN\\d?):");
     private static final Pattern END_TO_END = Pattern.compile("\\bEREF:\\s*(.*?)\\s*(?=" + SEPA_TAG.pattern() + "|$)");
     private static final Pattern WHITESPACE = Pattern.compile("\\s+");
@@ -43,8 +35,8 @@ public class VrBankCsvParser implements BookingParser {
 
     @Override
     public List<ParsedBooking> parse(final InputStream input) {
-        final byte[] content = this.readAll(input);
-        final CsvReader csvReader = new CsvReader(';', this.detectCharset(content));
+        final byte[] content = ParseSupport.readAll(input);
+        final CsvReader csvReader = new CsvReader(';', ParseSupport.detectCharset(content));
         final List<CsvReader.Row> rows = csvReader.read(new ByteArrayInputStream(content));
         rows.stream().findFirst()
                 .filter(row -> row.hasColumn("Buchungstag") && row.hasColumn("Betrag")
@@ -91,28 +83,5 @@ public class VrBankCsvParser implements BookingParser {
 
     private String collapseWhitespace(final String value) {
         return WHITESPACE.matcher(value).replaceAll(" ").strip();
-    }
-
-    private byte[] readAll(final InputStream input) {
-        try (InputStream stream = input) {
-            return stream.readAllBytes();
-        } catch (final IOException e) {
-            throw new ImportException(ErrorCode.IMPORT_UNREADABLE_FILE, Map.of(), e);
-        }
-    }
-
-    /**
-     * UTF-8 if the content is valid UTF-8, otherwise Windows-1252 as used by older exports.
-     */
-    private Charset detectCharset(final byte[] content) {
-        try {
-            StandardCharsets.UTF_8.newDecoder()
-                    .onMalformedInput(CodingErrorAction.REPORT)
-                    .onUnmappableCharacter(CodingErrorAction.REPORT)
-                    .decode(ByteBuffer.wrap(content));
-            return StandardCharsets.UTF_8;
-        } catch (final CharacterCodingException e) {
-            return WINDOWS_1252;
-        }
     }
 }

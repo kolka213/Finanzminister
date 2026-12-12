@@ -12,6 +12,7 @@ import java.io.File;
 import java.net.URISyntaxException;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 import java.util.stream.Collectors;
 import org.junit.jupiter.api.Test;
 
@@ -93,6 +94,31 @@ class ImportResourceTest {
     }
 
     @Test
+    void importsSparkasseCreditCardFileIdempotentlyAndCategorizesIt() {
+        final int card = this.createAccount("Kreditkarte", null, "SPARKASSE_CREDIT_CARD_CSV");
+
+        this.importFile(card, "sparkasse-credit-card.csv")
+                .body("total", equalTo(6))
+                .body("imported", equalTo(6))
+                .body("duplicates", equalTo(0));
+
+        this.importFile(card, "sparkasse-credit-card.csv")
+                .body("imported", equalTo(0))
+                .body("duplicates", equalTo(6));
+
+        final List<Map<String, Object>> items = given().queryParam("accountId", card).queryParam("size", 100)
+                .when().get("/api/bookings")
+                .then().statusCode(200).extract().jsonPath().getList("items");
+        final Map<String, String> categoryByText = items.stream()
+                .collect(Collectors.toMap(item -> item.get("bookingText") + "|" + item.get("counterpartyName"),
+                        item -> String.valueOf(item.get("categoryName")), (first, second) -> first));
+        assertEquals("Umbuchung & Sparen", this.categoryOf(categoryByText, "Einzug des Rechnungsbetrages"));
+        assertEquals("Bankgebühren", this.categoryOf(categoryByText, "KARTENPREIS"));
+        assertEquals("Software & Internet", this.categoryOf(categoryByText, "Kartenumsatz|MUSTER INTERNET"));
+        assertEquals("Mobilität", this.categoryOf(categoryByText, "Kartenumsatz|Bahn Beispiel"));
+    }
+
+    @Test
     void rejectsWrongFormat() {
         final int giro = this.createAccount("Giro falsch", "DE75512108001245126199", "SPARKASSE_CSV_CAMT_V2");
         this.importFile(giro, "trade-republic.csv", 400);
@@ -108,7 +134,9 @@ class ImportResourceTest {
 
     private int createAccount(final String name, final String iban, final String format) {
         return given().contentType(ContentType.JSON)
-                .body(Map.of("name", name, "iban", iban, "bankFormat", format))
+                .body(Optional.ofNullable(iban)
+                        .<Map<String, String>>map(value -> Map.of("name", name, "iban", value, "bankFormat", format))
+                        .orElse(Map.of("name", name, "bankFormat", format)))
                 .when().post("/api/accounts")
                 .then().statusCode(201)
                 .extract().path("id");

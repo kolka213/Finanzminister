@@ -60,6 +60,7 @@ export const EN = {
     SPARKASSE_CSV_CAMT_V2: 'Sparkasse / Ospa (CSV-CAMT V2)',
     TRADE_REPUBLIC_CSV: 'Trade Republic (CSV)',
     VR_BANK_CSV: 'VR Bank / Volksbank Raiffeisenbank (CSV)',
+    SPARKASSE_CREDIT_CARD_CSV: 'Sparkasse credit card (CSV)',
     MANUAL: 'Manual',
   },
   bookings: {
@@ -371,6 +372,7 @@ export const EN = {
     IMPORT_NOT_SPARKASSE: 'The file is not a Sparkasse export in CSV-CAMT V2 format',
     IMPORT_NOT_TRADE_REPUBLIC: 'The file is not a Trade Republic transaction export',
     IMPORT_NOT_VR_BANK: 'The file is not a VR Bank CSV export',
+    IMPORT_NOT_SPARKASSE_CREDIT_CARD: 'The file is not a Sparkasse credit card CSV export',
     IMPORT_FORMAT_MISSING: 'No import format is configured for this account',
     PRICE_PROVIDER_NOT_CONFIGURED: 'No price provider is configured',
     PRICE_PROVIDER_KEY_MISSING: 'Please enter an API key',
