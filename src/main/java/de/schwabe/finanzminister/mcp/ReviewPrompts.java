@@ -18,7 +18,9 @@ public class ReviewPrompts {
                 1. Call listCategories and listAccounts so you know the ids.
                 2. Call searchTransactions for %1$s with uncategorizedOnly=true. Propose a category for each \
                 transaction as a table; after I confirm, call categorizeTransactions (one call per category). \
-                If a counterparty recurs, offer a rule via suggestRule and only call createRule if I agree.
+                If a counterparty recurs, offer a rule via suggestRule and only call createRule if I agree. \
+                For recurring booking or reference texts without a usable counterparty, check a rule with \
+                previewPatternRule and only call createPatternRule if I agree.
                 3. Look at the large incoming payments of %1$s (searchTransactions for the month). For each one \
                 that could pay back an expense I advanced, call findRefundCandidates and propose a link; after I \
                 confirm, call linkRefund.

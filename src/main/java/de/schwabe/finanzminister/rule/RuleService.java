@@ -16,6 +16,8 @@ import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.transaction.Transactional;
 import java.util.List;
 import java.util.Optional;
+import java.util.regex.Pattern;
+import java.util.regex.PatternSyntaxException;
 
 @ApplicationScoped
 public class RuleService {
@@ -52,13 +54,16 @@ public class RuleService {
      */
     @Transactional
     public RuleProposal propose(final long bookingId) {
-        final RuleSuggestion suggestion = this.suggestionFor(this.booking(bookingId));
-        final CategoryRule probe = this.probe(suggestion);
-        final RuleMatcher matcher = new RuleMatcher();
-        final long matching = this.bookingRepository.stream("account.user.id = ?1", this.currentUser.id())
-                .filter(booking -> matcher.matches(probe, booking))
-                .count();
-        return new RuleProposal(suggestion.field(), suggestion.matchType(), suggestion.pattern(), matching);
+        return this.proposal(this.suggestionFor(this.booking(bookingId)));
+    }
+
+    /**
+     * Counts the user's transactions that a rule with the given field, match type and pattern would match,
+     * without saving anything.
+     */
+    @Transactional
+    public RuleProposal proposePattern(final RuleField field, final MatchType matchType, final String pattern) {
+        return this.proposal(RuleService.checked(field, matchType, pattern));
     }
 
     /**
@@ -67,7 +72,29 @@ public class RuleService {
      */
     @Transactional
     public CreatedRule createFromBooking(final long bookingId, final long categoryId) {
-        final RuleSuggestion suggestion = this.suggestionFor(this.booking(bookingId));
+        return this.create(this.suggestionFor(this.booking(bookingId)), categoryId);
+    }
+
+    /**
+     * Creates a user rule with the given field, match type and pattern (or changes the category of an identical
+     * rule) and recategorizes the user's transactions that were not categorized by hand.
+     */
+    @Transactional
+    public CreatedRule createFromPattern(final RuleField field, final MatchType matchType, final String pattern,
+            final long categoryId) {
+        return this.create(RuleService.checked(field, matchType, pattern), categoryId);
+    }
+
+    private RuleProposal proposal(final RuleSuggestion suggestion) {
+        final CategoryRule probe = this.probe(suggestion);
+        final RuleMatcher matcher = new RuleMatcher();
+        final long matching = this.bookingRepository.stream("account.user.id = ?1", this.currentUser.id())
+                .filter(booking -> matcher.matches(probe, booking))
+                .count();
+        return new RuleProposal(suggestion.field(), suggestion.matchType(), suggestion.pattern(), matching);
+    }
+
+    private CreatedRule create(final RuleSuggestion suggestion, final long categoryId) {
         final Category category = this.categoryRepository.findByIdOptional(categoryId)
                 .orElseThrow(() -> new ResourceNotFoundException(ErrorCode.CATEGORY_NOT_FOUND));
         if (category.getKind() == CategoryKind.TRANSFER && this.matchesRefundLinked(suggestion)) {
@@ -80,6 +107,28 @@ public class RuleService {
         this.ruleRepository.flush();
         final int recategorized = this.categorizationService.recategorizeAll(this.currentUser.id());
         return new CreatedRule(RuleDto.from(rule), previousCategory.orElse(null), recategorized);
+    }
+
+    /**
+     * A user-given pattern must not be blank, and a regular expression must compile: the matcher silently
+     * ignores invalid ones, so such a rule would never match.
+     */
+    private static RuleSuggestion checked(final RuleField field, final MatchType matchType, final String pattern) {
+        return Optional.ofNullable(pattern)
+                .map(String::strip)
+                .filter(text -> !text.isEmpty())
+                .filter(text -> matchType != MatchType.REGEX || RuleService.compiles(text))
+                .map(text -> new RuleSuggestion(field, matchType, text))
+                .orElseThrow(() -> new BadRequestMessageException(ErrorCode.INVALID_RULE_PATTERN));
+    }
+
+    private static boolean compiles(final String regex) {
+        try {
+            Pattern.compile(regex);
+            return true;
+        } catch (final PatternSyntaxException e) {
+            return false;
+        }
     }
 
     /**

@@ -386,6 +386,7 @@ export const EN = {
     RULE_TRANSFER_REFUND_LINKED:
       'The rule would turn refund-linked transactions into transfers; remove their refund links first',
     RULE_DEFAULT_READ_ONLY: 'Only an admin can delete default rules',
+    INVALID_RULE_PATTERN: 'The rule pattern is empty or not a valid regular expression',
     USER_NOT_FOUND: 'User not found',
     USERNAME_EXISTS: 'A user with this name already exists',
     USER_DELETE_SELF: 'You cannot delete your own user',

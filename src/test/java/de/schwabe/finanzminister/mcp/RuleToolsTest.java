@@ -18,6 +18,8 @@ class RuleToolsTest {
     private static final String GIRO = "DE11100000000000000001";
     private static final String FAMILY = "DE44100000000000000004";
     private static final String AIRLINE = "DE77100000000000000007";
+    private static final String EMPLOYER = "DE55100000000000000005";
+    private static final String SALARY_TEXT = "LOHN  GEHALT";
 
     @Test
     void suggestRuleChangesNothing() {
@@ -94,6 +96,77 @@ class RuleToolsTest {
                 McpCalls.error(user, "suggestRule", Map.of("transactionId", booking)));
         assertEquals("Transaction not found",
                 McpCalls.error(TestUser.create(), "suggestRule", Map.of("transactionId", booking)));
+    }
+
+    @Test
+    void previewPatternRuleCountsMatchesAndChangesNothing() {
+        final TestUser user = this.withSalaries();
+        final int rulesBefore = this.ruleCount(user);
+
+        final JsonPath preview = McpCalls.call(user, "previewPatternRule",
+                Map.of("field", "BOOKING_TEXT", "matchType", "EQUALS", "pattern", " lohn  gehalt "));
+
+        assertEquals("BOOKING_TEXT", preview.getString("field"));
+        assertEquals("lohn  gehalt", preview.getString("pattern"));
+        assertEquals(2, preview.getInt("matchingTransactions"));
+        assertEquals(rulesBefore, this.ruleCount(user));
+    }
+
+    @Test
+    void createPatternRuleRecategorizesNonManual() {
+        final TestUser user = this.withSalaries();
+        final List<Integer> salaries = user.bookingIds("Arbeitgeber");
+        user.assignCategory(salaries.get(1), user.categoryId("OTHER_INCOME"));
+
+        final JsonPath created = McpCalls.call(user, "createPatternRule", Map.of("field", "BOOKING_TEXT",
+                "matchType", "CONTAINS", "pattern", "LOHN  GEHALT", "categoryId", user.categoryId("SALARY")));
+
+        assertEquals("BOOKING_TEXT", created.getString("rule.field"));
+        assertEquals("CONTAINS", created.getString("rule.matchType"));
+        assertEquals("LOHN  GEHALT", created.getString("rule.pattern"));
+        assertNull(created.get("previousCategoryName"));
+        final JsonPath bookings = user.bookings(Map.of("search", "Arbeitgeber"));
+        assertEquals("SALARY", this.categoryCode(bookings, salaries.get(0)));
+        assertEquals("OTHER_INCOME", this.categoryCode(bookings, salaries.get(1)));
+    }
+
+    @Test
+    void patternRulesRejectBlankAndInvalidPatterns() {
+        final TestUser user = TestUser.create();
+        final int rulesBefore = this.ruleCount(user);
+        final String message = "The rule pattern is empty or not a valid regular expression";
+
+        assertEquals(message, McpCalls.error(user, "previewPatternRule",
+                Map.of("field", "PURPOSE", "matchType", "CONTAINS", "pattern", "  ")));
+        assertEquals(message, McpCalls.error(user, "createPatternRule", Map.of("field", "PURPOSE",
+                "matchType", "REGEX", "pattern", "(unclosed", "categoryId", user.categoryId("SALARY"))));
+        assertEquals(rulesBefore, this.ruleCount(user));
+    }
+
+    @Test
+    void createPatternRuleRejectsTransferWhenAMatchingTransactionIsRefundLinked() {
+        final TestUser user = this.withFlights();
+        final int giro = user.bookings(Map.of()).getInt("items[0].accountId");
+        user.importCsv(giro, new SparkasseCsv(GIRO).booked("2026-11-25", "Familie Beispiel", FAMILY, "120,00"));
+        user.linkRefund(user.bookingIds("Finnair").get(2), user.bookingIds("Familie Beispiel").get(0));
+
+        assertEquals("The rule would turn refund-linked transactions into transfers; remove their refund links first",
+                McpCalls.error(user, "createPatternRule", Map.of("field", "COUNTERPARTY_NAME", "matchType",
+                        "CONTAINS", "pattern", "finnair", "categoryId", user.categoryId("TRANSFERS"))));
+    }
+
+    private TestUser withSalaries() {
+        final TestUser user = TestUser.create();
+        final int giro = user.createAccount("Giro", GIRO);
+        user.importCsv(giro, new SparkasseCsv(GIRO)
+                .booked("2026-10-30", "2026-10-30", SALARY_TEXT, "Arbeitgeber Beispiel GmbH", EMPLOYER, "2.500,00")
+                .booked("2026-11-27", "2026-11-27", SALARY_TEXT, "Arbeitgeber Beispiel GmbH", EMPLOYER, "2.500,00")
+                .booked("2026-11-28", "Finnair Oyj", AIRLINE, "-120,00"));
+        return user;
+    }
+
+    private String categoryCode(final JsonPath bookings, final int bookingId) {
+        return bookings.getString("items.find { it.id == " + bookingId + " }.categoryCode");
     }
 
     private int ruleCount(final TestUser user) {

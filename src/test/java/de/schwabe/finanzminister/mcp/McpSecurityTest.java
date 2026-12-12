@@ -81,7 +81,8 @@ class McpSecurityTest {
                 .map(McpAssured.ToolInfo::name)
                 .sorted()
                 .toList();
-        assertEquals(List.of("categorizeTransactions", "createRule", "removeRefundLink", "updateRefundLink"),
+        assertEquals(List.of("categorizeTransactions", "createPatternRule", "createRule", "removeRefundLink",
+                "updateRefundLink"),
                 destructive);
     }
 

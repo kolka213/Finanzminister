@@ -391,6 +391,7 @@ export const DE: Messages = {
     RULE_TRANSFER_REFUND_LINKED:
       'Die Regel würde Umsätze mit Erstattungsverknüpfung zu Umbuchungen machen; entferne zuerst die Verknüpfungen',
     RULE_DEFAULT_READ_ONLY: 'Nur ein Admin kann Standardregeln löschen',
+    INVALID_RULE_PATTERN: 'Das Muster der Regel ist leer oder kein gültiger regulärer Ausdruck',
     USER_NOT_FOUND: 'Benutzer nicht gefunden',
     USERNAME_EXISTS: 'Ein Benutzer mit diesem Namen existiert bereits',
     USER_DELETE_SELF: 'Du kannst deinen eigenen Benutzer nicht löschen',
