@@ -1,5 +1,14 @@
 # Changelog
 
+## [3.6.0](https://github.com/kolka213/Finanzminister/compare/v3.5.0...v3.6.0) (2026-12-14)
+
+
+### Features
+
+* **account:** exclude accounts from net worth and forecast ([433d2e7](https://github.com/kolka213/Finanzminister/commit/433d2e7dc0a1248907cb6ebac57340050b711583))
+* **account:** exclude accounts from net worth and forecast ([2fd671c](https://github.com/kolka213/Finanzminister/commit/2fd671c3ae6a151374e6f929d0eb5573cccacf86))
+* **webui:** replace Angular favicon with Finanzminister icon ([80740ed](https://github.com/kolka213/Finanzminister/commit/80740ed6406453dec8ddb0aaab1bbf66a5d2baa4))
+
 ## [3.5.0](https://github.com/kolka213/Finanzminister/compare/v3.4.1...v3.5.0) (2026-12-12)
 
 
