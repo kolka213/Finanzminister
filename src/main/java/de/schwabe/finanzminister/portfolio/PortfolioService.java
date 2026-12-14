@@ -83,7 +83,7 @@ public class PortfolioService {
      * Net worth at each month end from {@code fromMonth} to {@code toMonth}; the current month ends today.
      */
     public List<NetWorthPoint> netWorth(final YearMonth fromMonth, final YearMonth toMonth) {
-        final List<Account> accounts = this.accountRepository.listByUser(this.currentUser.id());
+        final List<Account> accounts = this.accountRepository.listIncludedInNetWorth(this.currentUser.id());
         final Map<String, List<SecurityTrade>> trades = this.tradesByIsin(this.currentUser.id());
         final Map<String, List<PricePoint>> prices = this.pricesByIsin();
         final LocalDate today = LocalDate.now();

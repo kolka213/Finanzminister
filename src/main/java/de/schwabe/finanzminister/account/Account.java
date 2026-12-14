@@ -51,6 +51,9 @@ public class Account {
     @Column(name = "balance_date")
     private LocalDate balanceDate;
 
+    @Column(name = "excluded_from_net_worth", nullable = false)
+    private boolean excludedFromNetWorth;
+
     protected Account() {
     }
 
@@ -108,5 +111,16 @@ public class Account {
     public void setBalance(final BigDecimal balance, final LocalDate balanceDate) {
         this.balance = balance;
         this.balanceDate = balanceDate;
+    }
+
+    /**
+     * Excluded accounts (for example loans) do not count towards net worth, the balance history and the forecast.
+     */
+    public boolean isExcludedFromNetWorth() {
+        return this.excludedFromNetWorth;
+    }
+
+    public void setExcludedFromNetWorth(final boolean excludedFromNetWorth) {
+        this.excludedFromNetWorth = excludedFromNetWorth;
     }
 }

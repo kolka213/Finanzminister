@@ -59,6 +59,15 @@ public class AccountResource {
                 .orElseGet(RestResponse::notFound);
     }
 
+    @PUT
+    @Path("/{id}/net-worth-exclusion")
+    public RestResponse<AccountDto> updateAccountNetWorthExclusion(@PathParam("id") final long id,
+            @Valid final UpdateNetWorthExclusionRequest request) {
+        return this.accountService.updateNetWorthExclusion(id, request)
+                .map(RestResponse::ok)
+                .orElseGet(RestResponse::notFound);
+    }
+
     @DELETE
     @Path("/{id}")
     public RestResponse<Void> deleteAccount(@PathParam("id") final long id) {

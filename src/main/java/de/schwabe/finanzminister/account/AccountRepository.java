@@ -19,6 +19,13 @@ public class AccountRepository implements PanacheRepository<Account> {
         return this.list("user.id", Sort.by("id"), userId);
     }
 
+    /**
+     * Accounts that count towards net worth, the balance history and the forecast.
+     */
+    public List<Account> listIncludedInNetWorth(final long userId) {
+        return this.list("user.id = ?1 and excludedFromNetWorth = false", Sort.by("id"), userId);
+    }
+
     public Optional<Account> findByIdAndUser(final long id, final long userId) {
         return this.find("id = ?1 and user.id = ?2", id, userId).firstResultOptional();
     }

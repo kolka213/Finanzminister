@@ -89,6 +89,15 @@ export class AccountsPage implements OnInit {
       .subscribe(() => this.reload());
   }
 
+  protected saveNetWorthExclusion(account: AccountDto, excluded: boolean): void {
+    this.accountService
+      .updateAccountNetWorthExclusion({ id: account.id, body: { excluded } })
+      .subscribe({
+        next: () => this.reload(),
+        error: (err: HttpErrorResponse) => this.error.set(this.describe(err)),
+      });
+  }
+
   protected remove(account: AccountDto): void {
     this.accountService.deleteAccount({ id: account.id }).subscribe(() => this.reload());
   }

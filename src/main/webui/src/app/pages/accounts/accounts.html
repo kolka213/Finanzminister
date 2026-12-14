@@ -15,6 +15,14 @@
             <div class="name">{{ account.name }}</div>
             <div class="mono muted">{{ account.iban ?? ('accounts.withoutIban' | t) }}</div>
             <div class="format muted">{{ 'bankFormat.' + account.bankFormat | t }}</div>
+            <label class="exclude" [title]="'accounts.excludeFromNetWorthHint' | t">
+              <input
+                type="checkbox"
+                [checked]="account.excludedFromNetWorth"
+                (change)="saveNetWorthExclusion(account, $any($event.target).checked)"
+              />
+              {{ 'accounts.excludeFromNetWorth' | t }}
+            </label>
           </div>
           <label class="balance">
             <span class="muted">{{ 'accounts.balance' | t }}</span>

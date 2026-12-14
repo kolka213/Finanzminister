@@ -62,9 +62,12 @@
             }, {
               "type" : "null"
             } ]
+          },
+          "excludedFromNetWorth" : {
+            "type" : "boolean"
           }
         },
-        "required" : [ "id", "name", "iban", "bankFormat", "currency", "createdAt", "balance", "balanceDate" ]
+        "required" : [ "id", "name", "iban", "bankFormat", "currency", "createdAt", "balance", "balanceDate", "excludedFromNetWorth" ]
       },
       "AppInfo" : {
         "type" : "object",
@@ -1096,6 +1099,15 @@
           }
         }
       },
+      "UpdateNetWorthExclusionRequest" : {
+        "type" : "object",
+        "required" : [ "excluded" ],
+        "properties" : {
+          "excluded" : {
+            "type" : "boolean"
+          }
+        }
+      },
       "UserDto" : {
         "type" : "object",
         "properties" : {
@@ -1307,6 +1319,47 @@
           }
         },
         "summary" : "Update Account Balance"
+      }
+    },
+    "/api/accounts/{id}/net-worth-exclusion" : {
+      "put" : {
+        "operationId" : "updateAccountNetWorthExclusion",
+        "tags" : [ "Accounts" ],
+        "parameters" : [ {
+          "name" : "id",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int64"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/UpdateNetWorthExclusionRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/AccountDto"
+                }
+              }
+            }
+          },
+          "400" : {
+            "description" : "Bad Request"
+          }
+        },
+        "summary" : "Update Account Net Worth Exclusion"
       }
     },
     "/api/bookings" : {

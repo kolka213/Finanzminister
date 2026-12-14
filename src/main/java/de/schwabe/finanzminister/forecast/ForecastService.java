@@ -18,12 +18,17 @@ import java.time.YearMonth;
 import java.time.temporal.ChronoUnit;
 import java.util.List;
 import java.util.Optional;
+import java.util.Set;
 import java.util.stream.Stream;
 
 /**
  * Collects the inputs of the balance forecast for the current user: today's balance of all accounts with a
  * balance set, active contracts, recurring income and the variable spending of the last full months.
  * Transfers between own accounts are ignored throughout.
+ * <p>
+ * Accounts excluded from net worth (for example loans) are outside the forecast: their balances and bookings are
+ * ignored, and transfers from a forecast account to an excluded one (for example a loan instalment) count as
+ * spending.
  */
 @ApplicationScoped
 public class ForecastService {
@@ -56,7 +61,7 @@ public class ForecastService {
     public Forecast forecast(final int months) {
         final LocalDate today = LocalDate.now();
         final LocalDate until = YearMonth.from(today).plusMonths(months - 1L).atEndOfMonth();
-        final List<Account> accounts = this.accountRepository.listByUser(this.currentUser.id());
+        final List<Account> accounts = this.accountRepository.listIncludedInNetWorth(this.currentUser.id());
         final List<BigDecimal> balances = accounts.stream()
                 .map(account -> this.accountRepository.balanceAt(account, today))
                 .flatMap(Optional::stream)
@@ -72,11 +77,27 @@ public class ForecastService {
     }
 
     private List<RecurringItem> contracts() {
+        final Set<Long> excluded = this.contractsOfExcludedAccounts();
         return this.contractRepository.listSorted(this.currentUser.id()).stream()
                 .filter(contract -> contract.isActive() && !contract.isIgnored())
+                .filter(contract -> !excluded.contains(contract.getId()))
                 .map(contract -> contract.getNextDue().map(nextDue -> this.toItem(contract, nextDue)))
                 .flatMap(Optional::stream)
                 .toList();
+    }
+
+    /**
+     * Contracts whose payments were all booked on accounts excluded from net worth, such as loan interest.
+     */
+    private Set<Long> contractsOfExcludedAccounts() {
+        return Set.copyOf(this.entityManager.createQuery("""
+                        select b.contract.id from Booking b
+                        where b.account.user.id = :userId and b.contract is not null
+                        group by b.contract.id
+                        having sum(case when b.account.excludedFromNetWorth = true then 0 else 1 end) = 0
+                        """, Long.class)
+                .setParameter("userId", this.currentUser.id())
+                .getResultList());
     }
 
     private RecurringItem toItem(final Contract contract, final LocalDate nextDue) {
@@ -95,7 +116,10 @@ public class ForecastService {
                             b.mandateReference, c.id)
                         from Booking b left join b.category c
                         where b.account.user.id = :userId and b.amount > 0 and b.bookingDate >= :from
-                            and (c is null or c.kind <> :transfer) and b.refundLink is null
+                            and b.account.excludedFromNetWorth = false and b.refundLink is null
+                            and (c is null or c.kind <> :transfer or exists (
+                                select a.id from Account a where a.user.id = b.account.user.id
+                                    and a.excludedFromNetWorth = true and a.iban = b.counterpartyIban))
                         """, Payment.class)
                 .setParameter("userId", this.currentUser.id())
                 .setParameter("from", today.minusMonths(INCOME_MONTHS))
@@ -134,7 +158,8 @@ public class ForecastService {
 
     private Optional<LocalDate> firstBookingDate() {
         return Optional.ofNullable(this.entityManager
-                .createQuery("select min(b.bookingDate) from Booking b where b.account.user.id = :userId",
+                .createQuery("select min(b.bookingDate) from Booking b where b.account.user.id = :userId "
+                                + "and b.account.excludedFromNetWorth = false",
                         LocalDate.class)
                 .setParameter("userId", this.currentUser.id())
                 .getSingleResult());
@@ -144,7 +169,10 @@ public class ForecastService {
         return this.entityManager.createQuery("""
                         select coalesce(sum(b.amount - b.nettedAmount), 0) from Booking b left join b.category c
                         where b.account.user.id = :userId and b.amount < 0 and b.contract is null
-                            and b.bookingDate between :from and :to and (c is null or c.kind <> :transfer)
+                            and b.bookingDate between :from and :to and b.account.excludedFromNetWorth = false
+                            and (c is null or c.kind <> :transfer or exists (
+                                select a.id from Account a where a.user.id = b.account.user.id
+                                    and a.excludedFromNetWorth = true and a.iban = b.counterpartyIban))
                         """, BigDecimal.class)
                 .setParameter("userId", this.currentUser.id())
                 .setParameter("from", from)

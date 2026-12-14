@@ -114,6 +114,25 @@ public final class TestUser {
                 .then().statusCode(200);
     }
 
+    public void excludeFromNetWorth(final int accountId, final boolean excluded) {
+        this.request().contentType(ContentType.JSON)
+                .body(Map.of("excluded", excluded))
+                .when().put("/api/accounts/" + accountId + "/net-worth-exclusion")
+                .then().statusCode(200);
+    }
+
+    public JsonPath netWorth(final String fromMonth, final String toMonth) {
+        return this.request().queryParam("from", fromMonth).queryParam("to", toMonth)
+                .when().get("/api/portfolio/net-worth")
+                .then().statusCode(200).extract().jsonPath();
+    }
+
+    public JsonPath forecast(final int months) {
+        return this.request().queryParam("months", months)
+                .when().get("/api/forecast")
+                .then().statusCode(200).extract().jsonPath();
+    }
+
     public JsonPath dashboard(final String fromMonth, final String toMonth) {
         return this.request().queryParam("from", fromMonth).queryParam("to", toMonth)
                 .when().get("/api/dashboard")
