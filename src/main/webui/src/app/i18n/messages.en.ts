@@ -39,6 +39,8 @@ export const EN = {
     withoutIban: 'no IBAN',
     balance: 'Balance',
     balancePlaceholder: 'current, in €',
+    excludeFromNetWorth: 'Exclude from net worth and forecast',
+    excludeFromNetWorthHint: 'For loans and other accounts that would distort your totals.',
     importing: 'Importing…',
     importCsv: 'Import CSV',
     importFailed: 'Import failed.',

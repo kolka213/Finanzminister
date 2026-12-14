@@ -51,6 +51,20 @@ label {
   font-size: 0.8rem;
 }
 
+.exclude {
+  flex-direction: row;
+  align-items: center;
+  gap: 8px;
+  margin-top: 6px;
+  font-size: 0.8rem;
+  cursor: pointer;
+
+  input {
+    width: auto;
+    margin: 0;
+  }
+}
+
 .balance input {
   width: 100%;
   text-align: right;

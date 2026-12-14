@@ -63,6 +63,15 @@ public class AccountService {
     }
 
     @Transactional
+    public Optional<AccountDto> updateNetWorthExclusion(final long id, final UpdateNetWorthExclusionRequest request) {
+        return this.accountRepository.findByIdAndUser(id, this.currentUser.id())
+                .map(account -> {
+                    account.setExcludedFromNetWorth(request.excluded());
+                    return AccountDto.from(account);
+                });
+    }
+
+    @Transactional
     public boolean delete(final long id) {
         return this.accountRepository.findByIdAndUser(id, this.currentUser.id())
                 .map(account -> {

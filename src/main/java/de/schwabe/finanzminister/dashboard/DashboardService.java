@@ -129,9 +129,10 @@ public class DashboardService {
 
     /**
      * Calculates the balance at each month end backwards or forwards from the reference date using the booked transactions.
+     * Accounts excluded from net worth (for example loans) are left out.
      */
     private List<BalancePoint> balances(final YearMonth fromMonth, final YearMonth toMonth) {
-        final List<Account> accounts = this.accountRepository.listByUser(this.currentUser.id()).stream()
+        final List<Account> accounts = this.accountRepository.listIncludedInNetWorth(this.currentUser.id()).stream()
                 .filter(account -> account.getBalance().isPresent() && account.getBalanceDate().isPresent())
                 .toList();
         if (accounts.isEmpty()) {

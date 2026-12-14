@@ -38,6 +38,8 @@ export const DE: Messages = {
     withoutIban: 'ohne IBAN',
     balance: 'Kontostand',
     balancePlaceholder: 'aktuell in €',
+    excludeFromNetWorth: 'Nicht in Vermögen und Prognose einrechnen',
+    excludeFromNetWorthHint: 'Für Kredite und andere Konten, die deine Summen verfälschen würden.',
     importing: 'Importiere…',
     importCsv: 'CSV importieren',
     importFailed: 'Import fehlgeschlagen.',
