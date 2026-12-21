@@ -7,7 +7,14 @@ import { DashboardService } from '../../api/services';
 import { ChartComponent, ChartOption } from '../../shared/chart';
 import { I18n } from '../../i18n/i18n';
 import { TranslatePipe } from '../../i18n/translate.pipe';
-import { CHART_FONT, currentChartTheme, formatEuro, formatEuroShort, tooltipStyle } from '../../shared/chart-theme';
+import {
+  CHART_FONT,
+  currentChartTheme,
+  escapeHtml,
+  formatEuro,
+  formatEuroShort,
+  tooltipStyle,
+} from '../../shared/chart-theme';
 
 const MAX_CATEGORIES = 10;
 
@@ -117,7 +124,7 @@ export class DashboardPage implements OnInit {
       grid: { left: 8, right: 72, top: 4, bottom: 4, containLabel: true },
       tooltip: {
         trigger: 'item',
-        formatter: (params: { name: string; value: number }) => `${params.name}<br/><b>${formatEuro(params.value, this.locale)}</b>`,
+        formatter: (params: { name: string; value: number }) => `${escapeHtml(params.name)}<br/><b>${formatEuro(params.value, this.locale)}</b>`,
         ...tooltipStyle(theme),
       },
       xAxis: { type: 'value', show: false },

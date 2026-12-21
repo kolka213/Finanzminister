@@ -59,6 +59,22 @@ export function formatEuroShort(value: number, locale: string): string {
   return euroFormat(locale, Math.abs(value) >= 100000 ? 'compact' : 'whole').format(value);
 }
 
+const HTML_ESCAPES: Record<string, string> = {
+  '&': '&amp;',
+  '<': '&lt;',
+  '>': '&gt;',
+  '"': '&quot;',
+  "'": '&#39;',
+};
+
+/**
+ * ECharts renders tooltip formatter results as HTML, so every text from data must be escaped before it is put into
+ * such a string; otherwise a name like `<img onerror=...>` would run as script.
+ */
+export function escapeHtml(text: string): string {
+  return text.replace(/[&<>"']/g, (character) => HTML_ESCAPES[character]);
+}
+
 export function tooltipStyle(theme: ChartTheme): Record<string, unknown> {
   return {
     backgroundColor: theme.surface,

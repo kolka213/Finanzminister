@@ -60,7 +60,17 @@ can set new passwords and delete users together with all their data. Every user 
 To sign out, close the browser.
 
 HTTP Basic sends the password with every request, so outside your own machine only run the app behind HTTPS
-(e.g. a reverse proxy).
+(e.g. a reverse proxy) and publish its port only on `127.0.0.1` (see [Docker image](#docker-image)).
+Behind a reverse proxy also set `QUARKUS_HTTP_PROXY_PROXY_ADDRESS_FORWARDING=true`, so the app sees the real client
+addresses for the login lockout.
+
+After too many wrong passwords from one address for one username, that address is locked out for that username and
+gets `429 Too Many Requests` until the lock ends, even with the right password. Other addresses are not affected.
+
+| Environment variable | Default | Meaning |
+|---|---|---|
+| `FINANZMINISTER_LOGIN_MAX_FAILURES` | `10` | Failed logins per address and username before the lockout |
+| `FINANZMINISTER_LOGIN_LOCK_DURATION` | `15M` | How long failures are counted and the lockout lasts |
 
 ### MySQL instead of PostgreSQL
 
@@ -88,7 +98,7 @@ Transactions are categorized automatically by rules (default rules in `db/migrat
 
 ## Using Finanzminister from Claude
 
-The app has a built-in [MCP](https://modelcontextprotocol.io) server at `/mcp`, so Claude Code or Claude Desktop on the same machine can search your transactions, categorize them, link refunds, create rules and answer questions about cash flow, budgets, contracts, savings goals, forecast, portfolio and net worth. It uses the same login as the web app and only sees the data of that user. Claude asks before it changes anything; `reviewMonth` is a ready-made prompt for a monthly review.
+The app has a built-in [MCP](https://modelcontextprotocol.io) server at `/mcp`, so Claude Code or Claude Desktop on the same machine can search your transactions, categorize them, link refunds, create rules and answer questions about cash flow, budgets, contracts, savings goals, forecast, portfolio and net worth. It uses the same login as the web app and only sees the data of that user; use a user without admin rights for it, since the stored credentials also work for the whole REST API. Claude asks before it changes anything; `reviewMonth` is a ready-made prompt for a monthly review.
 
 The login is sent as an HTTP Basic header: `Basic ` followed by the Base64 encoding of `user:password`, e.g. `echo -n 'pascal:secret' | base64`.
 
@@ -165,11 +175,14 @@ Tags without a suffix are built for PostgreSQL, `-mysql` for MySQL, because the 
 All images are multi-arch (`linux/amd64` and `linux/arm64`, e.g. Apple Silicon or Raspberry Pi 4/5), Docker picks the right one automatically.
 
 ```bash
-docker run -p 8080:8080 \
+docker run -p 127.0.0.1:8080:8080 \
   -e DB_URL=jdbc:postgresql://<host>:5432/finanzminister \
   -e DB_USER=finanzminister -e DB_PASSWORD=<password> \
   ghcr.io/kolka213/finanzminister:latest
 ```
+
+`127.0.0.1:` keeps the app reachable only from this machine; a reverse proxy with HTTPS on the same machine can
+still forward to it. Use `-p 8080:8080` only in a network you trust, since the password travels unencrypted.
 
 If the database from `docker-compose.yml` runs on the same machine, `<host>` is simply `localhost` on Linux with `--network host`, otherwise `host.docker.internal`.
 
