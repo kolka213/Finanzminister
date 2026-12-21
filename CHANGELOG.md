@@ -1,5 +1,13 @@
 # Changelog
 
+## [3.6.1](https://github.com/kolka213/Finanzminister/compare/v3.6.0...v3.6.1) (2026-12-21)
+
+
+### Bug Fixes
+
+* **security:** lock out password guessing and escape chart tooltip ([037e5dd](https://github.com/kolka213/Finanzminister/commit/037e5dd3c378b877e31bc56ed02f6ae8231bcdf7))
+* **security:** lock out password guessing and escape chart tooltip ([3a22349](https://github.com/kolka213/Finanzminister/commit/3a22349a907ddb3ee851e0b7882b6aa2271384de))
+
 ## [3.6.0](https://github.com/kolka213/Finanzminister/compare/v3.5.0...v3.6.0) (2026-12-14)
 
 
