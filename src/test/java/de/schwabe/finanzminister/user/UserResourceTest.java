@@ -38,6 +38,26 @@ class UserResourceTest {
     }
 
     @Test
+    void locksOutPasswordGuessing() {
+        final String username = this.uniqueName("guess");
+        this.createUser(username, PASSWORD, false);
+        final int maxFailures = ConfigProvider.getConfig()
+                .getOptionalValue("finanzminister.login.max-failures", Integer.class)
+                .orElse(10);
+
+        for (int attempt = 0; attempt < maxFailures; attempt++) {
+            this.as(username, randomPassword()).when().get("/api/me").then().statusCode(401);
+        }
+        // Locked even with the right password, without checking it.
+        this.as(username, PASSWORD).when().get("/api/me")
+                .then()
+                .statusCode(429)
+                .header("Retry-After", not(equalTo("0")));
+        // Other users are not affected.
+        this.admin().when().get("/api/me").then().statusCode(200);
+    }
+
+    @Test
     void rejectsChangesFromOtherSites() {
         this.admin().header("Origin", "https://evil.example").contentType(ContentType.JSON)
                 .body("{\"name\": \"Fremd\", \"bankFormat\": \"MANUAL\"}")
